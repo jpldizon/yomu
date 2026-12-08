@@ -68,7 +68,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:20px 0 6px}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small style="font-size:12px;font-weight:400;color:var(--mute)">v1.4</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small style="font-size:12px;font-weight:400;color:var(--mute)">v1.5</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabSaved" aria-selected="false">Saved <span id="savedCount">0</span></button>
@@ -114,7 +114,9 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:20px 0 6px}
   <label class="field"><span>Password (the TOKEN you set in Script Properties)</span><input id="setTok" type="password" autocomplete="off"></label>
   <div class="row"><button id="setSave" class="primary" type="button">Save</button><button id="setTest" type="button">Test connection</button></div>
   <p id="setNote" class="note"></p>
-  <p class="note">Yomu v1.4</p>
+  <h3>Mic log</h3>
+  <pre id="micLog" class="note" style="white-space:pre-wrap;margin:0">Nothing yet.</pre>
+  <p class="note">Yomu v1.5</p>
 </section>
 </div>
 
@@ -153,38 +155,45 @@ async function call(body){
 
 // speech
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,active=false,pending=false,base='',prefix='',raw='',lastRaw='';
+let rec=null,listening=false,pending=false,base='',prefix='',raw='',lastRaw='';
+const micLog=[];function mlog(t){micLog.push(new Date().toLocaleTimeString()+' '+t);if(micLog.length>14)micLog.shift();const el=$('micLog');if(el)el.textContent=micLog.join('\n')}
 if(!SR){$('micBtn').disabled=true;$('hint').textContent='This browser has no speech recognition. Open the page in Safari, and turn on Dictation in Settings → General → Keyboard.'}
 function setMic(on){listening=on;$('micBtn').classList.toggle('on',on);$('micLabel').textContent=on?'Listening…':'Mic';$('src').classList.toggle('live',on)}
-// One recognizer is reused for every sentence (iPhone handles that better than making new ones).
-// A new sentence waits until the previous one has fully shut down before listening again.
-// Each session rebuilds its own text, and a leaked repeat of the last session is stripped
+// iPhone only lets the mic start straight from a tap, so every new sentence makes a fresh
+// recognizer and starts it inside the Mic tap. The old one is stopped gently (stop, not abort)
+// and anything it says afterwards is ignored. A leaked repeat of the last session is stripped
 // only when new words follow it, so reading the same line twice still works.
-function ensureRec(){
-  if(rec)return;
-  rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=true;
-  rec.onresult=ev=>{
-    if(!listening)return;
+function newRec(){
+  const r=new SR();r.lang='ja-JP';r.interimResults=true;r.continuous=true;
+  r.onstart=()=>mlog('start');
+  r.onaudiostart=()=>mlog('hearing audio');
+  r.onresult=ev=>{
+    if(r!==rec||!listening)return;
     let s='';for(let i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;
+    if(!raw)mlog('words arriving');
     raw=s;
     if(lastRaw&&s.length>lastRaw.length&&s.startsWith(lastRaw))s=s.slice(lastRaw.length);
     $('src').value=prefix+s;
   };
-  rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){pending=false;stopRec();setStatus('Mic blocked. Allow it for this site, and turn on Dictation in Settings → General → Keyboard.',true)}};
-  rec.onend=()=>{
-    active=false;if(raw)lastRaw=raw;
-    if(listening){prefix=$('src').value;raw='';begin()}
-    else if(pending){pending=false;listening=true;begin()}
+  r.onerror=ev=>{mlog('error: '+ev.error);if(r!==rec)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){stopRec();setStatus('Mic blocked. Allow it for this site, and turn on Dictation in Settings → General → Keyboard.',true)}};
+  r.onend=()=>{
+    mlog('end');
+    if(r!==rec)return;
+    if(raw)lastRaw=raw;
+    if(listening){prefix=$('src').value;raw='';try{r.start()}catch(e){mlog('restart failed');setMic(false)}}
   };
+  return r;
 }
-function begin(){raw='';try{rec.start();active=true}catch(e){if(!active){setMic(false);setStatus('Mic did not start. Tap Mic again.',true)}}}
-function stopRec(){if(raw)lastRaw=raw;setMic(false);pending=false;if(active){try{rec.stop()}catch(e){}}}
+function stopRec(){
+  if(raw)lastRaw=raw;setMic(false);
+  if(rec){const old=rec;rec=null;try{old.stop()}catch(e){}}
+}
 $('micBtn').onclick=()=>{
-  if(listening||pending){stopRec();return}
-  ensureRec();prefix=$('src').value;setStatus('');
-  setMic(true);
-  if(active){listening=false;pending=true;$('micBtn').classList.add('on');$('micLabel').textContent='Listening…';$('src').classList.add('live')} // wait for the last session to end
-  else begin();
+  if(listening){stopRec();return}
+  if(rec){const old=rec;rec=null;try{old.stop()}catch(e){}}
+  prefix=$('src').value;raw='';setStatus('');setMic(true);
+  rec=newRec();
+  try{rec.start();mlog('mic tapped')}catch(e){mlog('start failed: '+(e.message||e));setMic(false);setStatus('Mic did not start. Tap Mic again.',true)}
 };
 
 // screenshot
@@ -205,7 +214,7 @@ $('src').addEventListener('input',()=>{if(!listening)base=$('src').value});
 
 // analyze
 async function analyze(){
-  if(listening||pending)stopRec();
+  if(listening)stopRec();
   const text=$('src').value.trim();if(!text){setStatus('Read or type a sentence first.',true);return}
   $('doneBtn').disabled=true;setStatus('Breaking it down…');
   try{
