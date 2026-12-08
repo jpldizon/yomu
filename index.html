@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yomu</title>
+<meta name="apple-mobile-web-app-title" content="Yomu">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#17171a;--mute:#686870;--line:#e7e4df;--panel:#f6f4f0;--red:#d23a24;--redsoft:#fcebe6}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--ink:#ececef;--mute:#9b9ba4;--line:#2b2b30;--panel:#1b1b1f;--red:#ff6b52;--redsoft:#3a1d18}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) 48px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:500}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.hide{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:14px 0 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{font-weight:700;font-size:20px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.stamp{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--red);color:#fff;font-size:17px}
+.tabs{display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:3px}
+.tabs button{border:0;background:transparent;min-height:38px;padding:0 12px;border-radius:9px}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ctx{display:flex;align-items:center;gap:8px;margin:16px 0 10px;color:var(--mute);font-size:14px}
+.ctx input{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 2px;font-size:16px}
+textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 16px;font-size:22px;line-height:1.6}
+textarea.live{border-color:var(--red)}
+.hint{color:var(--mute);font-size:13px;margin:8px 2px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mic{display:flex;align-items:center;gap:8px;font-size:17px;padding:0 18px}
+.mic .dot{width:12px;height:12px;border-radius:50%;background:var(--mute)}
+.mic.on{background:var(--redsoft);border-color:var(--red);color:var(--red)}
+.mic.on .dot{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.done{margin-left:auto;background:var(--red);border-color:var(--red);color:#fff;font-size:17px;padding:0 20px;display:flex;align-items:center;gap:10px}
+.done b{font-size:30px;line-height:1;margin-top:-10px}
+.status{min-height:22px;color:var(--mute);font-size:14px;margin-top:10px}
+.status.err{color:var(--red)}
+.result{margin-top:18px;border-top:2px solid var(--ink);padding-top:18px}
+.jp{font-size:clamp(24px,6vw,32px);line-height:2.1;font-weight:500;margin:0 0 6px}
+ruby rt{font-size:.45em;color:var(--mute);font-weight:400}
+.changed{font-size:13px;color:var(--mute);background:var(--panel);border-radius:10px;padding:8px 12px;margin:6px 0 12px}
+.reveal{display:block;width:100%;text-align:left;border:1px dashed var(--red);background:var(--redsoft);border-radius:14px;padding:14px 16px;min-height:56px;font-size:17px}
+.reveal.shut{color:var(--red)}
+.reveal.open{border-style:solid;border-color:var(--line);background:var(--panel)}
+h3{font-size:13px;color:var(--mute);font-weight:500;margin:20px 0 6px}
+.words{list-style:none;margin:0;padding:0}
+.words li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.words .w{font-size:19px;font-weight:500}.words .r{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.gram{margin:0;padding:0;list-style:none}.gram li{padding:9px 0;border-bottom:1px solid var(--line)}.gram b{color:var(--red);margin-right:6px}
+.actions{margin-top:18px}.save{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.deckbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}.primary{background:var(--red);border-color:var(--red);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:4px 2px 12px}
+.card{border-bottom:1px solid var(--line);padding:12px 0}.card .jp{font-size:22px;line-height:2;margin:0}
+.card .reveal{min-height:44px;padding:10px 14px;font-size:15px}
+.meta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--mute);margin-top:6px}
+.meta button{min-height:36px;margin-left:auto;font-size:13px;padding:0 12px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.empty{color:var(--mute);text-align:center;padding:40px 12px}
+.field{display:block;margin:14px 0}.field span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.field input{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabRead" aria-selected="true">Read</button>
+    <button role="tab" id="tabSaved" aria-selected="false">Saved <span id="savedCount">0</span></button>
+    <button role="tab" id="tabSet" aria-selected="false" aria-label="Settings">⚙︎</button>
+  </div>
+</header>
+
+<section id="readView">
+  <label class="ctx">Reading <input id="ctx" placeholder="e.g. Frieren, chapter 1" autocomplete="off"></label>
+  <textarea id="src" lang="ja" placeholder="王都が見えてきたね" aria-label="Japanese sentence"></textarea>
+  <p id="hint" class="hint">Tap Mic and read the line aloud. Fix anything it mishears, then tap 。</p>
+  <div class="row">
+    <button id="micBtn" class="mic" type="button"><span class="dot"></span><span id="micLabel">Mic</span></button>
+    <button id="shotBtn" type="button">Screenshot</button>
+    <input id="shotFile" type="file" accept="image/*" class="hide">
+    <button id="clearBtn" type="button">Clear</button>
+    <button id="doneBtn" class="done" type="button"><b aria-hidden="true">。</b>Done</button>
+  </div>
+  <div id="status" class="status" role="status"></div>
+  <div id="result" class="result hide">
+    <p id="rJp" class="jp" lang="ja"></p>
+    <p id="rChanged" class="changed hide"></p>
+    <button id="rReveal" class="reveal shut" type="button">Tap to reveal the English</button>
+    <h3>Words</h3><ul id="rWords" class="words"></ul>
+    <h3>Grammar</h3><ul id="rGram" class="gram"></ul>
+    <div class="row actions"><button id="saveBtn" class="save" type="button">Save card</button><button id="nextBtn" type="button">Next sentence</button></div>
+  </div>
+</section>
+
+<section id="savedView" class="hide">
+  <div class="deckbar">
+    <button id="exportNew" class="primary" type="button">Export new to Anki</button>
+    <button id="exportAll" type="button">Export all</button>
+    <button id="backupBtn" type="button">Backup</button>
+  </div>
+  <p id="deckNote" class="note">Makes an .apkg that goes into your “Mined” deck. Cards are saved in this browser, so export regularly.</p>
+  <div id="list"></div>
+</section>
+
+<section id="setView" class="hide">
+  <h3>Connect to your Apps Script</h3>
+  <label class="field"><span>Web app URL (ends in /exec)</span><input id="setUrl" autocomplete="off" inputmode="url"></label>
+  <label class="field"><span>Password (the TOKEN you set in Script Properties)</span><input id="setTok" type="password" autocomplete="off"></label>
+  <div class="row"><button id="setSave" class="primary" type="button">Save</button><button id="setTest" type="button">Test connection</button></div>
+  <p id="setNote" class="note"></p>
+</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hasKanji=s=>/[\u3400-\u9fff\uf900-\ufaff々]/.test(s);
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let cards=[];try{cards=JSON.parse(ls.get('yomu.cards','[]'))}catch(e){cards=[]}
+const persist=()=>ls.set('yomu.cards',JSON.stringify(cards));
+let cur=null,lastJp='';
+const setStatus=(t,err)=>{$('status').textContent=t||'';$('status').classList.toggle('err',!!err)};
+$('savedCount').textContent=cards.length;
+$('ctx').value=ls.get('yomu.ctx','');$('ctx').onchange=()=>ls.set('yomu.ctx',$('ctx').value);
+
+// tabs
+const views={read:'readView',saved:'savedView',set:'setView'},tabs={read:'tabRead',saved:'tabSaved',set:'tabSet'};
+function show(v){for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v==='saved')renderList()}
+$('tabRead').onclick=()=>show('read');$('tabSaved').onclick=()=>show('saved');$('tabSet').onclick=()=>show('set');
+
+// settings
+$('setUrl').value=ls.get('yomu.url','');$('setTok').value=ls.get('yomu.tok','');
+$('setSave').onclick=()=>{ls.set('yomu.url',$('setUrl').value.trim());ls.set('yomu.tok',$('setTok').value);$('setNote').textContent='Saved.'};
+$('setTest').onclick=async()=>{$('setSave').onclick();$('setNote').textContent='Testing…';try{const r=await call({mode:'analyze',text:'こんにちは'});$('setNote').textContent=r.result?'Connected. You\'re good to go.':'Unexpected reply.'}catch(e){$('setNote').textContent=e.message}};
+if(!ls.get('yomu.url',''))show('set');
+
+async function call(body){
+  const url=ls.get('yomu.url','');if(!url)throw new Error('Add your Apps Script URL in Settings (⚙︎).');
+  const res=await fetch(url,{method:'POST',body:JSON.stringify({...body,token:ls.get('yomu.tok','')})});
+  const data=await res.json();
+  if(data.error==='bad_token')throw new Error('Password doesn\'t match the TOKEN in Apps Script.');
+  if(data.error)throw new Error(data.error.includes('quota')||data.error.includes('429')?'Gemini\'s free limit is used up for now. Try again later.':'Error: '+data.error);
+  return data;
+}
+
+// speech
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,base='';
+if(!SR){$('micBtn').disabled=true;$('hint').textContent='This browser has no speech recognition. Open the page in Safari, and turn on Dictation in Settings → General → Keyboard.'}
+function setMic(on){listening=on;$('micBtn').classList.toggle('on',on);$('micLabel').textContent=on?'Listening…':'Mic';$('src').classList.toggle('live',on)}
+function startRec(){
+  rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=true;
+  rec.onresult=ev=>{let fin='',int='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t;else int+=t}base+=fin;$('src').value=base+int};
+  rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){setMic(false);setStatus('Mic blocked. Allow it for this site, and turn on Dictation in Settings → General → Keyboard.',true)}};
+  rec.onend=()=>{if(listening){try{rec.start()}catch(e){setMic(false)}}};
+  rec.start();
+}
+function stopRec(){listening=false;setMic(false);if(rec){try{rec.stop()}catch(e){}}}
+$('micBtn').onclick=()=>{if(listening){stopRec();return}base=$('src').value;setMic(true);setStatus('');try{startRec()}catch(e){setMic(false);setStatus('Mic did not start.',true)}};
+
+// screenshot
+$('shotBtn').onclick=()=>$('shotFile').click();
+$('shotFile').onchange=async()=>{
+  const f=$('shotFile').files[0];$('shotFile').value='';if(!f)return;setStatus('Reading the screenshot…');
+  try{
+    const img=await shrink(f);
+    const r=await call({mode:'ocr',image:img.data,mime:img.mime});
+    $('src').value=r.text||'';base=$('src').value;setStatus('Delete the lines you don\'t need, then tap 。');
+  }catch(e){setStatus(e.message,true)}
+};
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({mime:'image/jpeg',data:c.toDataURL('image/jpeg',.9).split(',')[1]})};im.onerror=()=>no(new Error('Could not open that image.'));im.src=u})}
+
+$('clearBtn').onclick=()=>{$('src').value='';base=''};
+$('doneBtn').onclick=()=>analyze();
+$('src').addEventListener('input',()=>{if(!listening)base=$('src').value});
+
+// analyze
+async function analyze(){
+  if(listening)stopRec();
+  const text=$('src').value.trim();if(!text){setStatus('Read or type a sentence first.',true);return}
+  $('doneBtn').disabled=true;setStatus('Breaking it down…');
+  try{
+    const v=(await call({mode:'analyze',text,ctx:$('ctx').value.trim(),prev:lastJp})).result;
+    if(!v||!v.japanese)throw new Error('Something went wrong. Tap 。 to try again.');
+    cur={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),jp:String(v.japanese),
+      parts:Array.isArray(v.parts)&&v.parts.length?v.parts.map(p=>({t:String(p.t??''),r:p.r?String(p.r):''})):[{t:String(v.japanese),r:''}],
+      en:String(v.english||''),changed:String(v.changed||''),
+      words:(v.words||[]).slice(0,8).map(w=>({w:String(w.w||''),r:String(w.r||''),m:String(w.m||'')})),
+      grammar:(v.grammar||[]).slice(0,3).map(g=>({p:String(g.p||''),e:String(g.e||'')})),
+      src:$('ctx').value.trim(),ts:Date.now(),exported:false};
+    lastJp=cur.jp;renderResult();setStatus('');
+  }catch(e){setStatus(e.message||'Something went wrong.',true)}finally{$('doneBtn').disabled=false}
+}
+const rubyHtml=parts=>(parts||[]).map(p=>p.r&&hasKanji(p.t)?`<ruby>${esc(p.t)}<rt>${esc(p.r)}</rt></ruby>`:esc(p.t)).join('');
+function revealBtn(b,en){let o=false;b.onclick=()=>{o=!o;b.textContent=o?en:'Tap to reveal the English';b.classList.toggle('open',o);b.classList.toggle('shut',!o)}}
+function renderResult(){
+  $('result').classList.remove('hide');$('rJp').innerHTML=rubyHtml(cur.parts);
+  $('rChanged').textContent=cur.changed;$('rChanged').classList.toggle('hide',!cur.changed);
+  const rb=$('rReveal');rb.textContent='Tap to reveal the English';rb.className='reveal shut';revealBtn(rb,cur.en);
+  $('rWords').innerHTML=cur.words.map(w=>`<li><span class="w" lang="ja">${esc(w.w)}<span class="r">${esc(w.r)}</span></span><span>${esc(w.m)}</span></li>`).join('');
+  $('rGram').innerHTML=cur.grammar.map(g=>`<li><b lang="ja">${esc(g.p)}</b>${esc(g.e)}</li>`).join('')||'<li>Nothing new here.</li>';
+  $('saveBtn').disabled=false;$('saveBtn').textContent='Save card';
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('saveBtn').onclick=()=>{if(!cur)return;cards.unshift(cur);persist();$('savedCount').textContent=cards.length;$('saveBtn').disabled=true;$('saveBtn').textContent='Saved'};
+$('nextBtn').onclick=()=>{$('src').value='';base='';$('result').classList.add('hide');cur=null;setStatus('');window.scrollTo({top:0,behavior:'smooth'})};
+
+// saved list
+function renderList(){
+  const L=$('list');
+  if(!cards.length){L.innerHTML='<p class="empty">No saved cards yet. Tap “Save card” after a sentence you want to keep.</p>';return}
+  L.innerHTML=cards.map((c,i)=>`<div class="card"><p class="jp" lang="ja">${rubyHtml(c.parts)}</p><button class="reveal shut" type="button" data-i="${i}">Tap to reveal the English</button><div class="meta">${c.src?`<span>${esc(c.src)}</span>`:''}${c.exported?'<span class="badge">In Anki</span>':''}<button type="button" data-del="${i}">Delete</button></div></div>`).join('');
+  L.querySelectorAll('.reveal').forEach(b=>revealBtn(b,cards[+b.dataset.i].en));
+  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';return}cards.splice(+b.dataset.del,1);persist();$('savedCount').textContent=cards.length;renderList()});
+}
+
+// ---------- Anki .apkg export ----------
+const MID=1764600000001,DID=1764600000002;
+let sqlP=null;
+function loadSql(){if(!sqlP)sqlP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js';s.onload=()=>initSqlJs({locateFile:f=>'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'+f}).then(ok,no);s.onerror=()=>no(new Error('Could not load the Anki exporter. Check your connection.'));document.head.appendChild(s)});return sqlP}
+async function sha1hex(s){const b=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){
+  const enc=new TextEncoder(),chunks=[],cd=[];let off=0;
+  for(const f of files){
+    const name=enc.encode(f.name),d=f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(h.buffer),name,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),name);off+=30+name.length+d.length;
+  }
+  const cdSize=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob([...chunks,...cd,new Uint8Array(e.buffer)],{type:'application/octet-stream'});
+}
+async function buildApkg(list){
+  const SQL=await loadSql(),db=new SQL.Database(),now=Math.floor(Date.now()/1000);
+  db.run(`CREATE TABLE col (id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null);
+CREATE TABLE notes (id integer primary key, guid text not null, mid integer not null, mod integer not null, usn integer not null, tags text not null, flds text not null, sfld integer not null, csum integer not null, flags integer not null, data text not null);
+CREATE TABLE cards (id integer primary key, nid integer not null, did integer not null, ord integer not null, mod integer not null, usn integer not null, type integer not null, queue integer not null, due integer not null, ivl integer not null, factor integer not null, reps integer not null, lapses integer not null, left integer not null, odue integer not null, odid integer not null, flags integer not null, data text not null);
+CREATE TABLE revlog (id integer primary key, cid integer not null, usn integer not null, ivl integer not null, lastIvl integer not null, factor integer not null, time integer not null, type integer not null);
+CREATE TABLE graves (usn integer not null, oid integer not null, type integer not null);
+CREATE INDEX ix_notes_usn on notes (usn);CREATE INDEX ix_cards_usn on cards (usn);CREATE INDEX ix_revlog_usn on revlog (usn);CREATE INDEX ix_cards_nid on cards (nid);CREATE INDEX ix_cards_sched on cards (did, queue, due);CREATE INDEX ix_revlog_cid on revlog (cid);CREATE INDEX ix_notes_csum on notes (csum);`);
+  const css=".card{font-family:'Hiragino Sans','Noto Sans JP',sans-serif;font-size:22px;text-align:center;color:black;background:white;}.nightMode .card{color:#eee;background:#222;}.note{font-size:16px;text-align:left;display:inline-block;margin-top:8px;}";
+  const model={id:MID,name:"Mined Sentence (EN→JP)",type:0,mod:now,usn:-1,sortf:0,did:DID,
+    tmpls:[{name:"EN → JP",ord:0,qfmt:"{{English}}",afmt:"{{FrontSide}}<hr id=answer>{{Japanese}}<div class=note>{{Notes}}</div>",did:null,bqfmt:"",bafmt:""}],
+    flds:["English","Japanese","Notes"].map((n,i)=>({name:n,ord:i,sticky:false,rtl:false,font:"Arial",size:20,media:[]})),
+    css,latexPre:"\\documentclass[12pt]{article}\n\\special{papersize=3in,5in}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb,amsmath}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0in}\n\\begin{document}\n",latexPost:"\\end{document}",tags:[],vers:[],req:[[0,"any",[0]]]};
+  const deck=(id,name)=>({id,name,desc:"",mod:now,usn:-1,collapsed:false,browserCollapsed:false,newToday:[0,0],revToday:[0,0],lrnToday:[0,0],timeToday:[0,0],dyn:0,conf:1,extendNew:10,extendRev:50});
+  const dconf={"1":{id:1,name:"Default",mod:0,usn:0,maxTaken:60,autoplay:true,timer:0,replayq:true,dyn:false,new:{delays:[1,10],ints:[1,4,7],initialFactor:2500,order:1,perDay:20,bury:true,separate:true},lapse:{delays:[10],mult:0,minInt:1,leechFails:8,leechAction:0},rev:{perDay:200,ease4:1.3,fuzz:0.05,minSpace:1,ivlFct:1,maxIvl:36500,bury:true,hardFactor:1.2}}};
+  const conf={activeDecks:[1],curDeck:1,newSpread:0,collapseTime:1200,timeLim:0,estTimes:true,dueCounts:true,curModel:null,nextPos:1,sortType:"noteFld",sortBackwards:false,addToCur:true};
+  db.run("INSERT INTO col VALUES (1,?,?,?,11,0,0,0,?,?,?,?,?)",[now-86400,now*1000,now*1000,JSON.stringify(conf),JSON.stringify({[MID]:model}),JSON.stringify({"1":deck(1,"Default"),[DID]:deck(DID,"Mined")}),JSON.stringify(dconf),"{}"]);
+  const tag=s=>(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  const base=Date.now();
+  for(let i=0;i<list.length;i++){
+    const c=list[i],front=esc(c.en),jp=rubyHtml(c.parts);
+    const notes=[...c.words.map(w=>`★ ${esc(w.w)}${w.r?` (${esc(w.r)})`:''} = ${esc(w.m)}`),...c.grammar.map(g=>`★ ${esc(g.p)}: ${esc(g.e)}`)].join('<br>');
+    const guid=(await sha1hex('yomu|'+c.jp)).slice(0,10),csum=parseInt((await sha1hex(c.en)).slice(0,8),16);
+    const nid=base+i*2,cid=base+i*2+1;
+    db.run("INSERT INTO notes VALUES (?,?,?,?,-1,?,?,?,?,0,'')",[nid,guid,MID,now,` yomu ${tag(c.src)} `,[front,jp,notes].join('\x1f'),front,csum]);
+    db.run("INSERT INTO cards VALUES (?,?,?,0,?,-1,0,0,?,0,0,0,0,0,0,0,0,'')",[cid,nid,DID,now,i+1]);
+  }
+  const bytes=db.export();db.close();
+  return zip([{name:'collection.anki2',data:bytes},{name:'media',data:new TextEncoder().encode('{}')}]);
+}
+async function deliver(blob,name){
+  const file=new File([blob],name,{type:'application/octet-stream'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true;
+}
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+async function doExport(onlyNew){
+  const list=onlyNew?cards.filter(c=>!c.exported):cards;
+  if(!list.length){$('deckNote').textContent=onlyNew?'Everything is already exported.':'No cards yet.';return}
+  $('deckNote').textContent='Building your Anki file…';
+  try{
+    const ok=await deliver(await buildApkg(list),`yomu-${today()}.apkg`);
+    if(!ok){$('deckNote').textContent='Export cancelled.';return}
+    list.forEach(c=>c.exported=true);persist();renderList();
+    $('deckNote').textContent=`Exported ${list.length} card${list.length>1?'s':''}. Open it with Anki, then sync.`;
+  }catch(e){$('deckNote').textContent=e.message||'Export failed.'}
+}
+$('exportNew').onclick=()=>doExport(true);$('exportAll').onclick=()=>doExport(false);
+$('backupBtn').onclick=()=>deliver(new Blob([JSON.stringify(cards)],{type:'application/json'}),`yomu-backup-${today()}.json`);
+}
+</script>
+</body>
+</html>
