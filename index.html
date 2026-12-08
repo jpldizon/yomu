@@ -146,7 +146,7 @@ async function call(body){
   const res=await fetch(url,{method:'POST',body:JSON.stringify({...body,token:ls.get('yomu.tok','')})});
   const data=await res.json();
   if(data.error==='bad_token')throw new Error('Password doesn\'t match the TOKEN in Apps Script.');
-  if(data.error)throw new Error(data.error.includes('quota')||data.error.includes('429')?'Gemini\'s free limit is used up for now. Try again later.':'Error: '+data.error);
+  if(data.error){const e=data.error.toLowerCase();throw new Error(e.includes('quota')?'Gemini\'s free limit is used up for now. Try again later.':e.includes('demand')||e.includes('overload')||e.includes('busy')||e.includes('unavailable')?'Gemini is busy right now. Wait a few seconds and tap 。 again.':'Error: '+data.error)}
   return data;
 }
 
