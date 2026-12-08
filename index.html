@@ -164,7 +164,8 @@ function startRec(){
     if(my!==sid)return;
     let s='';for(let i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;
     raw=s;
-    if(lastRaw&&s.startsWith(lastRaw))s=s.slice(lastRaw.length);
+    // strip a leaked repeat only when new words follow it, so reading the same line twice still works
+    if(lastRaw&&s.length>lastRaw.length&&s.startsWith(lastRaw))s=s.slice(lastRaw.length);
     $('src').value=prefix+s;
   };
   rec.onerror=ev=>{if(my!==sid)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){stopRec();setStatus('Mic blocked. Allow it for this site, and turn on Dictation in Settings → General → Keyboard.',true)}};
