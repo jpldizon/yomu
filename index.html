@@ -68,7 +68,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:20px 0 6px}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small style="font-size:12px;font-weight:400;color:var(--mute)">v1.6</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small style="font-size:12px;font-weight:400;color:var(--mute)">v1.7</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabSaved" aria-selected="false">Saved <span id="savedCount">0</span></button>
@@ -79,9 +79,10 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:20px 0 6px}
 <section id="readView">
   <label class="ctx">Reading <input id="ctx" placeholder="e.g. Frieren, chapter 1" autocomplete="off"></label>
   <textarea id="src" lang="ja" placeholder="王都が見えてきたね" aria-label="Japanese sentence"></textarea>
-  <p id="hint" class="hint">Tap Mic and read the line aloud. It stops by itself when you pause; tap Mic again to add more. Fix anything it mishears, then tap 。</p>
+  <p id="hint" class="hint">Tap Mic once to turn it on, then read. Pauses are fine. Tap Mic to pause typing, 。 when the line is done. Next sentence starts typing again by itself.</p>
   <div class="row">
     <button id="micBtn" class="mic" type="button"><span class="dot"></span><span id="micLabel">Mic</span></button>
+    <button id="micOff" class="hide" type="button">Mic off</button>
     <button id="shotBtn" type="button">Screenshot</button>
     <input id="shotFile" type="file" accept="image/*" class="hide">
     <button id="clearBtn" type="button">Clear</button>
@@ -116,7 +117,7 @@ h3{font-size:13px;color:var(--mute);font-weight:500;margin:20px 0 6px}
   <p id="setNote" class="note"></p>
   <h3>Mic log</h3>
   <pre id="micLog" class="note" style="white-space:pre-wrap;margin:0">Nothing yet.</pre>
-  <p class="note">Yomu v1.6</p>
+  <p class="note">Yomu v1.7</p>
 </section>
 </div>
 
@@ -154,45 +155,56 @@ async function call(body){
 }
 
 // speech
+// The mic is turned on once (from a tap) and stays on. The Mic button only decides whether
+// what you say gets typed. Pauses don't stop anything, and the page never has to restart the
+// mic, which is the part iPhone handles badly. If iPhone ends the session itself, tap Mic again.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,pending=false,base='',prefix='',raw='',lastRaw='';
+let rec=null,running=false,listening=false,base='',prefix='',baseIdx=0,finals=0,lastRaw='',fresh=false;
 const micLog=[];function mlog(t){micLog.push(new Date().toLocaleTimeString()+' '+t);if(micLog.length>14)micLog.shift();const el=$('micLog');if(el)el.textContent=micLog.join('\n')}
 if(!SR){$('micBtn').disabled=true;$('hint').textContent='This browser has no speech recognition. Open the page in Safari, and turn on Dictation in Settings → General → Keyboard.'}
-function setMic(on){listening=on;$('micBtn').classList.toggle('on',on);$('micLabel').textContent=on?'Listening…':'Mic';$('src').classList.toggle('live',on)}
-// One recognizer for the whole page, started only from a tap. It listens for one stretch of
-// speech and stops by itself when you pause, which frees the mic cleanly for the next sentence.
-// If it hasn't finished shutting down yet, a tap resets it instead of stacking a second one.
-// A leaked repeat of the last session is stripped only when new words follow it.
-let running=false;
+function renderMic(){
+  $('micBtn').classList.toggle('on',listening);
+  $('micLabel').textContent=!running?'Mic':listening?'Typing…':'Paused';
+  $('src').classList.toggle('live',listening);
+  $('micOff').classList.toggle('hide',!running);
+}
+function capture(on){
+  listening=on;
+  if(on){prefix=$('src').value;baseIdx=finals}
+  renderMic();
+}
+function stopRec(){capture(false)}
 function getRec(){
   if(rec)return rec;
-  rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;
-  rec.onstart=()=>{running=true;mlog('start')};
-  rec.onaudiostart=()=>mlog('hearing audio');
+  rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=true;
+  rec.onstart=()=>{running=true;finals=0;baseIdx=0;fresh=true;mlog('mic on');renderMic()};
   rec.onresult=ev=>{
+    let f=0;for(let i=0;i<ev.results.length;i++)if(ev.results[i].isFinal)f=i+1;
+    finals=f;
     if(!listening)return;
-    let s='';for(let i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;
-    if(!raw)mlog('words arriving');
-    raw=s;
-    if(lastRaw&&s.length>lastRaw.length&&s.startsWith(lastRaw))s=s.slice(lastRaw.length);
+    let s='';for(let i=baseIdx;i<ev.results.length;i++)s+=ev.results[i][0].transcript;
+    if(fresh&&baseIdx===0&&lastRaw&&s.length>lastRaw.length&&s.startsWith(lastRaw))s=s.slice(lastRaw.length);
     $('src').value=prefix+s;
   };
   rec.onerror=ev=>{
     mlog('error: '+ev.error);
     if(ev.error==='not-allowed'||ev.error==='service-not-allowed')setStatus('Mic blocked. Allow it for this site, and turn on Dictation in Settings → General → Keyboard.',true);
-    else if(ev.error==='no-speech')setStatus('Didn\'t hear anything. Tap Mic and read again.',true);
   };
-  rec.onend=()=>{running=false;mlog('end');if(raw)lastRaw=raw;setMic(false)};
+  rec.onend=()=>{
+    mlog('mic off');
+    let s='';try{s=$('src').value}catch(e){}
+    lastRaw='';running=false;listening=false;renderMic();
+    setStatus('The mic turned off. Tap Mic to turn it back on.');
+  };
   return rec;
 }
-function stopRec(){setMic(false);if(rec&&running){try{rec.stop()}catch(e){}}}
 $('micBtn').onclick=()=>{
-  if(listening){stopRec();return}
-  const r=getRec();
-  if(running){try{r.abort()}catch(e){}mlog('reset');setStatus('Mic was still finishing. Tap Mic again.');return}
-  prefix=$('src').value;raw='';setStatus('');setMic(true);
-  try{r.start();mlog('mic tapped')}catch(e){mlog('start failed: '+(e.message||e));setMic(false);setStatus('Mic did not start. Tap Mic again.',true)}
+  if(running){capture(!listening);setStatus('');return}
+  const r=getRec();setStatus('');
+  prefix=$('src').value;listening=true;renderMic();
+  try{r.start();mlog('mic tapped')}catch(e){mlog('start failed: '+(e.message||e));listening=false;renderMic();setStatus('Mic did not start. Tap Mic again.',true)}
 };
+$('micOff').onclick=()=>{listening=false;if(rec&&running){try{rec.stop()}catch(e){}}renderMic()};
 
 // screenshot
 $('shotBtn').onclick=()=>$('shotFile').click();
@@ -206,9 +218,9 @@ $('shotFile').onchange=async()=>{
 };
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({mime:'image/jpeg',data:c.toDataURL('image/jpeg',.9).split(',')[1]})};im.onerror=()=>no(new Error('Could not open that image.'));im.src=u})}
 
-$('clearBtn').onclick=()=>{if(listening)stopRec();$('src').value='';base='';prefix='';raw=''};
+$('clearBtn').onclick=()=>{$('src').value='';base='';prefix='';baseIdx=finals};
 $('doneBtn').onclick=()=>analyze();
-$('src').addEventListener('input',()=>{if(!listening)base=$('src').value});
+$('src').addEventListener('input',()=>{if(listening){prefix=$('src').value;baseIdx=finals}});
 
 // analyze
 async function analyze(){
@@ -239,7 +251,7 @@ function renderResult(){
   $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('saveBtn').onclick=()=>{if(!cur)return;cards.unshift(cur);persist();$('savedCount').textContent=cards.length;$('saveBtn').disabled=true;$('saveBtn').textContent='Saved'};
-$('nextBtn').onclick=()=>{$('src').value='';base='';$('result').classList.add('hide');cur=null;setStatus('');window.scrollTo({top:0,behavior:'smooth'})};
+$('nextBtn').onclick=()=>{$('src').value='';base='';if(running)capture(true);$('result').classList.add('hide');cur=null;setStatus('');window.scrollTo({top:0,behavior:'smooth'})};
 
 // saved list
 function renderList(){
