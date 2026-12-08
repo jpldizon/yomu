@@ -152,18 +152,27 @@ async function call(body){
 
 // speech
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,base='';
+let rec=null,listening=false,base='',prefix='',sid=0,raw='',lastRaw='';
 if(!SR){$('micBtn').disabled=true;$('hint').textContent='This browser has no speech recognition. Open the page in Safari, and turn on Dictation in Settings → General → Keyboard.'}
 function setMic(on){listening=on;$('micBtn').classList.toggle('on',on);$('micLabel').textContent=on?'Listening…':'Mic';$('src').classList.toggle('live',on)}
+// Each listening session rebuilds its own text from scratch, so nothing gets added twice.
+// iPhone sometimes repeats the previous session's words at the start of a new one; those are stripped.
 function startRec(){
+  const my=++sid;raw='';
   rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=true;
-  rec.onresult=ev=>{let fin='',int='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t;else int+=t}base+=fin;$('src').value=base+int};
-  rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){setMic(false);setStatus('Mic blocked. Allow it for this site, and turn on Dictation in Settings → General → Keyboard.',true)}};
-  rec.onend=()=>{if(listening){try{rec.start()}catch(e){setMic(false)}}};
+  rec.onresult=ev=>{
+    if(my!==sid)return;
+    let s='';for(let i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;
+    raw=s;
+    if(lastRaw&&s.startsWith(lastRaw))s=s.slice(lastRaw.length);
+    $('src').value=prefix+s;
+  };
+  rec.onerror=ev=>{if(my!==sid)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){stopRec();setStatus('Mic blocked. Allow it for this site, and turn on Dictation in Settings → General → Keyboard.',true)}};
+  rec.onend=()=>{if(my!==sid)return;if(raw)lastRaw=raw;if(listening){prefix=$('src').value;try{startRec()}catch(e){setMic(false)}}};
   rec.start();
 }
-function stopRec(){listening=false;setMic(false);if(rec){try{rec.stop()}catch(e){}}}
-$('micBtn').onclick=()=>{if(listening){stopRec();return}base=$('src').value;setMic(true);setStatus('');try{startRec()}catch(e){setMic(false);setStatus('Mic did not start.',true)}};
+function stopRec(){listening=false;setMic(false);if(raw)lastRaw=raw;sid++;if(rec){try{rec.abort()}catch(e){try{rec.stop()}catch(e2){}}}rec=null}
+$('micBtn').onclick=()=>{if(listening){stopRec();return}prefix=$('src').value;setMic(true);setStatus('');try{startRec()}catch(e){setMic(false);setStatus('Mic did not start.',true)}};
 
 // screenshot
 $('shotBtn').onclick=()=>$('shotFile').click();
