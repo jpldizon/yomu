@@ -106,7 +106,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small>v2.0</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small>v2.1</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -128,7 +128,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <span><b lang="ja">以上</b> done</span><span><b lang="ja">答え</b> show English</span>
     <span><b lang="ja">クリア</b> / <b lang="ja">全部消して</b> clear</span><span><b lang="ja">取り消し</b> undo</span>
     <span><b lang="ja">訂正</b> + word: fix</span><span><b lang="ja">セーブ</b> save card</span>
-    <span><b lang="ja">ネクスト</b> next line</span></div></div>
+    <span><b lang="ja">ネクスト</b> next line</span><span><b lang="ja">保存</b> also saves</span></div></div>
   <div id="readStatus" class="status" role="status"></div>
   <div id="readResult" class="result hide"></div>
 </section>
@@ -207,7 +207,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <div class="row"><button id="setSave" class="primary" type="button">Save</button><button id="setTest" type="button">Test connection</button></div>
   <p id="setNote" class="note"></p>
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
-  <p class="note">Yomu v2.0</p>
+  <p class="note">Yomu v2.1</p>
 </section>
 </div>
 
@@ -267,10 +267,10 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,running=false,typing=false,last=null,hIdx=0,skipIdx=-1,skipText='',cmdTimer=null,box=null;
 const micLog=[];function mlog(t){micLog.push(new Date().toLocaleTimeString()+' '+t);if(micLog.length>16)micLog.shift();$('micLog').textContent=micLog.join('\n')}
 const CMD=[['done',['以上','いじょう','イジョウ']],['answer',['答え','こたえ','コタエ']],['undo',['取り消し','取消し','取消','とりけし','トリケシ']],
-  ['clear',['全部消して','ぜんぶけして','全部けして','クリア','くりあ']],['fix',['訂正','ていせい','テイセイ']],['save',['セーブ','せーぶ','セイブ','せいぶ']],
-  ['next',['ネクスト','ねくすと']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ']]];
-const CMD_RE=new RegExp('('+CMD.flatMap(c=>c[1]).sort((a,b)=>b.length-a.length).join('|')+')');
-const canon=w=>(CMD.find(c=>c[1].includes(w))||[''])[0];
+  ['clear',['全部消して','ぜんぶけして','全部けして','クリア','くりあ','clear']],['fix',['訂正','ていせい','テイセイ']],['save',['セーブ','せーぶ','セイブ','せいぶ','西部','西武','政府','保存','ほぞん','save']],
+  ['next',['ネクスト','ねくすと','next']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ','capture']]];
+const CMD_RE=new RegExp('('+CMD.flatMap(c=>c[1]).sort((a,b)=>b.length-a.length).join('|')+')','i');
+const canon=w=>(CMD.find(c=>c[1].some(x=>x.toLowerCase()===w.toLowerCase()))||[''])[0];
 const cleanSeg=s=>String(s||'').replace(/^[\s、。,.!?！？]+|[\s、,]+$/g,'');
 function segs(){const out=[];if(!last)return out;for(let i=hIdx;i<last.length;i++){let t=last[i][0].transcript;if(i===skipIdx)t=t.startsWith(skipText)?t.slice(skipText.length):'';if(t)out.push(t)}return out}
 function consume(){clearTimeout(cmdTimer);if(!last||!last.length){hIdx=0;skipIdx=-1;skipText='';return}hIdx=last.length-1;skipIdx=hIdx;skipText=last[hIdx][0].transcript}
