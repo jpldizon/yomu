@@ -106,7 +106,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small>v2.2</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.3</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -114,6 +114,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <button role="tab" id="tabSet" aria-selected="false" aria-label="Settings">⚙︎</button>
   </div>
 </header>
+<button id="updBanner" class="hide" type="button" style="width:100%;margin-top:8px;border:2px solid var(--red);background:var(--redsoft);color:var(--redink);font-weight:700"></button>
 <div id="micbar" class="micbar"><span class="dot"></span><span id="micText">Mic off</span><button id="micOff" class="hide" type="button">Mic off</button></div>
 
 <!-- READ -->
@@ -212,12 +213,15 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <div class="row"><button id="setSave" class="primary" type="button">Save</button><button id="setTest" type="button">Test connection</button></div>
   <p id="setNote" class="note"></p>
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
-  <p class="note">Yomu v2.2</p>
+  <h3>Updates</h3>
+  <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
+  <p id="updNote" class="note">You're on Yomu v2.3.</p>
 </section>
 </div>
 
 <script>
 {
+const VERSION='2.3';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -607,6 +611,29 @@ async function doExport(onlyNew){
 }
 $('exportNew').onclick=()=>doExport(true);$('exportAll').onclick=()=>doExport(false);
 $('backupBtn').onclick=()=>deliver(new Blob([JSON.stringify({cards,eps})],{type:'application/json'}),`yomu-backup-${today()}.json`);
+
+// ---------- updates ----------
+// Home Screen apps have no refresh button, so this fetches the newest page straight from GitHub
+// (skipping the cache) and reloads into it when its version number is different.
+async function latestVersion(){
+  const res=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});
+  const m=(await res.text()).match(/const VERSION='([^']+)'/);return m?m[1]:null;
+}
+function reloadFresh(){location.replace(location.pathname+'?v='+Date.now())}
+async function checkUpdate(manual){
+  try{
+    const v=await latestVersion();
+    if(v&&v!==VERSION){
+      $('updBanner').textContent=`New version v${v} is ready. Tap to update.`;$('updBanner').classList.remove('hide');
+      if(manual){$('updNote').textContent=`Updating to v${v}…`;reloadFresh()}
+    }else if(manual)$('updNote').textContent=`You're on the latest version (v${VERSION}).`;
+  }catch(e){if(manual)$('updNote').textContent='Could not check. Are you online?'}
+}
+$('updBtn').onclick=()=>{$('updNote').textContent='Checking…';checkUpdate(true)};
+$('updBanner').onclick=reloadFresh;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false)});
+checkUpdate(false);
+if(location.search)history.replaceState(null,'',location.pathname);
 
 setBox();micUI();
 if(!ls.get('yomu.url',''))show('set');
