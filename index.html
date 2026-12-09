@@ -106,7 +106,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.4</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.5</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -215,13 +215,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v2.4.</p>
+  <p id="updNote" class="note">You're on Yomu v2.5.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='2.4';
+const VERSION='2.5';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -318,14 +318,21 @@ function onTail(){
   clearTimeout(cmdTimer);
   if(m)cmdTimer=setTimeout(fireCmd,canon(m[1])==='fix'?1400:700);
 }
+// Handles every command in what was just said, in order, so "…を見ます 以上 スタート" does both.
 function fireCmd(){
-  const s=segs(),tail=s.join(''),m=tail.match(CMD_RE);if(!m)return;
-  const pos=m.index,before=[];let acc=0;
-  for(const t of s){if(acc+t.length<=pos)before.push(t);else{if(pos>acc)before.push(t.slice(0,pos-acc));break}acc+=t.length}
-  const after=cleanSeg(tail.slice(pos+m[1].length));
+  const s=segs(),tail=s.join(''),ms=[...tail.matchAll(new RegExp(CMD_RE.source,'gi'))];if(!ms.length)return;
   consume();liveTail='';
-  const cmd=canon(m[1]);mlog('command: '+cmd);
-  handleCmd(cmd,before.map(cleanSeg).filter(Boolean),after);
+  let prev=0;
+  ms.forEach((m,k)=>{
+    const pos=m.index;let before;
+    if(k===0){before=[];let acc=0;for(const t of s){if(acc+t.length<=pos)before.push(t);else{if(pos>acc)before.push(t.slice(0,pos-acc));break}acc+=t.length}}
+    else before=[tail.slice(prev,pos)];
+    const end=k+1<ms.length?ms[k+1].index:tail.length;
+    const after=cleanSeg(tail.slice(pos+m[0].length,end));
+    const cmd=canon(m[0]);mlog('command: '+cmd);
+    prev=cmd==='fix'?end:pos+m[0].length;
+    handleCmd(cmd,before.map(cleanSeg).filter(Boolean),after);
+  });
   renderBox();
 }
 // boxes
@@ -426,6 +433,8 @@ function renderWatch(){
   }
 }
 $('wStart').onclick=()=>{
+  // whatever you said but didn't confirm with 以上 gets read now, so the show name is never lost
+  if(wStage==='setup'){commitTail();if(boxes.setup.segs.join('').trim())parseSetup()}
   const show=$('wShow').value.trim()||'Show';ls.set('yomu.show',show);
   ep={id:'e'+Date.now().toString(36),show,season:$('wSeason').value.trim()||'1',ep:$('wEp').value.trim()||'1',pauses,lines:[],reviewed:false,ts:Date.now()};
   eps.unshift(ep);saveEps();startMic(false);boxes.cap.segs=[];boxes.cap.fixes=[];stage('capture');renderCapture();
