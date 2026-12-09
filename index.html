@@ -106,7 +106,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small>v2.1</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small>v2.2</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -137,6 +137,11 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <section id="watchView" class="hide">
   <div id="wSetup">
     <h1>Start an episode</h1>
+    <p class="note">Say it in Japanese, then <b lang="ja">以上</b>. For example: <span lang="ja">ハイキューの1期の3話を見ます。ポーズは4回にします。</span></p>
+    <div id="setupBox" class="box"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
+    <div class="row"><button id="setupMic" class="mic" type="button">Mic</button></div>
+    <div class="cheat"><p>Voice commands</p><div><span><b lang="ja">以上</b> fill in the details</span><span><b lang="ja">スタート</b> start watching</span><span><b lang="ja">クリア</b> clear</span><span><b lang="ja">取り消し</b> undo</span></div></div>
+    <div id="setupStatus" class="status" role="status"></div>
     <label class="field"><span>Show</span><input id="wShow" autocomplete="off" placeholder="Haikyu!!"></label>
     <div class="two">
       <label class="field"><span>Season</span><input id="wSeason" inputmode="numeric" autocomplete="off" value="1"></label>
@@ -207,7 +212,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <div class="row"><button id="setSave" class="primary" type="button">Save</button><button id="setTest" type="button">Test connection</button></div>
   <p id="setNote" class="note"></p>
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
-  <p class="note">Yomu v2.1</p>
+  <p class="note">Yomu v2.2</p>
 </section>
 </div>
 
@@ -268,7 +273,7 @@ let rec=null,running=false,typing=false,last=null,hIdx=0,skipIdx=-1,skipText='',
 const micLog=[];function mlog(t){micLog.push(new Date().toLocaleTimeString()+' '+t);if(micLog.length>16)micLog.shift();$('micLog').textContent=micLog.join('\n')}
 const CMD=[['done',['以上','いじょう','イジョウ']],['answer',['答え','こたえ','コタエ']],['undo',['取り消し','取消し','取消','とりけし','トリケシ']],
   ['clear',['全部消して','ぜんぶけして','全部けして','クリア','くりあ','clear']],['fix',['訂正','ていせい','テイセイ']],['save',['セーブ','せーぶ','セイブ','せいぶ','西部','西武','政府','保存','ほぞん','save']],
-  ['next',['ネクスト','ねくすと','next']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ','capture']]];
+  ['next',['ネクスト','ねくすと','next']],['start',['スタート','すたーと','start']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ','capture']]];
 const CMD_RE=new RegExp('('+CMD.flatMap(c=>c[1]).sort((a,b)=>b.length-a.length).join('|')+')','i');
 const canon=w=>(CMD.find(c=>c[1].some(x=>x.toLowerCase()===w.toLowerCase()))||[''])[0];
 const cleanSeg=s=>String(s||'').replace(/^[\s、。,.!?！？]+|[\s、,]+$/g,'');
@@ -276,7 +281,7 @@ function segs(){const out=[];if(!last)return out;for(let i=hIdx;i<last.length;i+
 function consume(){clearTimeout(cmdTimer);if(!last||!last.length){hIdx=0;skipIdx=-1;skipText='';return}hIdx=last.length-1;skipIdx=hIdx;skipText=last[hIdx][0].transcript}
 function micUI(){
   $('micbar').classList.toggle('on',running);$('micText').textContent=!running?'Mic off':typing?'Mic on · typing':'Mic on · listening for commands';$('micOff').classList.toggle('hide',!running);
-  for(const id of ['readMic','capMic','retellMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
+  for(const id of ['setupMic','readMic','capMic','retellMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
   renderBox();
 }
 function setTyping(on){if(on&&!typing)consume();typing=on;micUI()}
@@ -289,7 +294,7 @@ function getRec(){
   rec.onend=()=>{mlog('mic off');running=false;typing=false;micUI();alertS('The mic turned off. Tap Mic to turn it back on.')};
   return rec;
 }
-function alertS(t){const id=tab==='read'?'readStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
+function alertS(t){const id=tab==='read'?'readStatus':wStage==='setup'?'setupStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
 function startMic(withTyping){
   if(!SR){alertS('This browser has no speech recognition. Use Safari and turn on Dictation.');return false}
   if(running){if(withTyping!==undefined)setTyping(withTyping);return true}
@@ -298,7 +303,7 @@ function startMic(withTyping){
 }
 function micTap(){if(!running)startMic(true);else setTyping(!typing)}
 $('micOff').onclick=()=>{typing=false;if(rec&&running){try{rec.stop()}catch(e){}}micUI()};
-for(const id of ['readMic','capMic','retellMic'])$(id).onclick=micTap;
+for(const id of ['setupMic','readMic','capMic','retellMic'])$(id).onclick=micTap;
 
 let liveTail='';
 function onTail(){
@@ -320,8 +325,8 @@ function fireCmd(){
   renderBox();
 }
 // boxes
-const boxes={read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]}};
-function setBox(){box=tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
+const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]}};
+function setBox(){box=tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
 function renderBox(){
   for(const k in boxes){
     const b=boxes[k],el=$(b.el),on=box===b&&typing&&running;
@@ -376,6 +381,35 @@ let pauses=+ls.get('yomu.pauses','4')||4;
 $('wShow').value=ls.get('yomu.show','');
 function markPauses(){$('wPauses').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===pauses))}
 $('wPauses').querySelectorAll('button').forEach(b=>b.onclick=()=>{pauses=+b.dataset.n;ls.set('yomu.pauses',pauses);markPauses()});markPauses();
+// Reads "ハイキューの1期の3話を見ます。ポーズは4回にします。" into show / season / episode / pauses.
+const NUM='[0-9０-９〇一二三四五六七八九十]+';
+function toNum(s){
+  if(!s)return null;s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  if(/^[0-9]+$/.test(s))return +s;
+  const d={'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  if(s.includes('十')){const [a,b]=s.split('十');return (a?d[a]||0:1)*10+(b?d[b]||0:0)}
+  return s.split('').reduce((n,c)=>n*10+(d[c]??0),0);
+}
+function parseSetup(){
+  const raw=boxes.setup.segs.join('').trim();
+  if(!raw){setS('setupStatus','Say the show and episode first.',true);return}
+  const t=raw.replace(/\s+/g,'');
+  const mS=t.match(new RegExp('(?:シーズン|しーずん)('+NUM+')'))||t.match(new RegExp('第?('+NUM+')期'));
+  const mE=t.match(new RegExp('第?('+NUM+')(?:話|わ)'))||t.match(new RegExp('(?:エピソード|えぴそーど)('+NUM+')'));
+  const mP=t.match(new RegExp('(?:ポーズ|ぽーず|一時停止)[はをが]?('+NUM+')(?:回|かい)'))||t.match(new RegExp('('+NUM+')(?:回|かい)'));
+  let show='';
+  const cut=t.search(new RegExp('(?:シーズン|しーずん|第?'+NUM+'(?:期|話|わ)|エピソード)'));
+  if(cut>0)show=t.slice(0,cut);else{const k=t.search(/を見|をみ/);if(k>0)show=t.slice(0,k)}
+  show=show.replace(/^(?:今日は|きょうは|今から|いまから|私は|僕は|俺は|これから)/,'').replace(/[のを、,。]+$/,'');
+  const got=[];
+  if(show){$('wShow').value=show;ls.set('yomu.show',show);got.push(show)}
+  if(mS){$('wSeason').value=String(toNum(mS[1]));got.push('season '+toNum(mS[1]))}
+  if(mE){$('wEp').value=String(toNum(mE[1]));got.push('episode '+toNum(mE[1]))}
+  if(mP){const n=Math.min(9,Math.max(1,toNum(mP[1])||4));pauses=n;ls.set('yomu.pauses',n);markPauses();got.push(n+' pauses')}
+  boxes.setup.segs=[];renderBox();
+  if(got.length)setS('setupStatus','Got it: '+got.join(', ')+'. Check below, then say スタート.');
+  else setS('setupStatus','I couldn\'t pick out the details. Try: ハイキューの1期の3話を見ます。',true);
+}
 function epLabel(e){return `${e.show} S${e.season} E${e.ep}`}
 function stage(s){wStage=s;for(const id of ['wSetup','wCapture','wPrep','wQuiz','wAnswer','wRetell'])$(id).classList.add('hide');
   $({setup:'wSetup',capture:'wCapture',prep:'wPrep',quiz:'wQuiz',answer:'wAnswer',retell:'wRetell'}[s]).classList.remove('hide');consume();setBox();window.scrollTo({top:0})}
@@ -466,7 +500,9 @@ function answer(i,shown){
 }
 $('aSave').onclick=()=>watchCmd('save');$('aNext').onclick=()=>watchCmd('next');
 function watchCmd(cmd){
-  if(wStage==='capture'&&cmd==='capture')doCapture();
+  if(wStage==='setup'&&cmd==='done')parseSetup();
+  else if(wStage==='setup'&&cmd==='start')$('wStart').click();
+  else if(wStage==='capture'&&cmd==='capture')doCapture();
   else if(wStage==='quiz'&&(cmd==='answer'||cmd==='next'))answer(-1,true);
   else if(wStage==='answer'){
     const line=quiz&&quiz.cur&&ep.lines[quiz.cur.i].a;
