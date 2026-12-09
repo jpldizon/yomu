@@ -106,7 +106,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.3</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.4</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -215,13 +215,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v2.3.</p>
+  <p id="updNote" class="note">You're on Yomu v2.4.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='2.3';
+const VERSION='2.4';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -387,6 +387,7 @@ function markPauses(){$('wPauses').querySelectorAll('button').forEach(b=>b.setAt
 $('wPauses').querySelectorAll('button').forEach(b=>b.onclick=()=>{pauses=+b.dataset.n;ls.set('yomu.pauses',pauses);markPauses()});markPauses();
 // Reads "ハイキューの1期の3話を見ます。ポーズは4回にします。" into show / season / episode / pauses.
 const NUM='[0-9０-９〇一二三四五六七八九十]+';
+const KI='(?:期|気|騎|揆|機|き|キ)',WA='(?:話|羽|和|輪|わ|ワ)';
 function toNum(s){
   if(!s)return null;s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
   if(/^[0-9]+$/.test(s))return +s;
@@ -398,21 +399,21 @@ function parseSetup(){
   const raw=boxes.setup.segs.join('').trim();
   if(!raw){setS('setupStatus','Say the show and episode first.',true);return}
   const t=raw.replace(/\s+/g,'');
-  const mS=t.match(new RegExp('(?:シーズン|しーずん)('+NUM+')'))||t.match(new RegExp('第?('+NUM+')期'));
-  const mE=t.match(new RegExp('第?('+NUM+')(?:話|わ)'))||t.match(new RegExp('(?:エピソード|えぴそーど)('+NUM+')'));
+  const mS=t.match(new RegExp('(?:シーズン|しーずん)('+NUM+')'))||t.match(new RegExp('第?('+NUM+')'+KI));
+  const mE=t.match(new RegExp('第?('+NUM+')'+WA))||t.match(new RegExp('(?:エピソード|えぴそーど)('+NUM+')'));
   const mP=t.match(new RegExp('(?:ポーズ|ぽーず|一時停止)[はをが]?('+NUM+')(?:回|かい)'))||t.match(new RegExp('('+NUM+')(?:回|かい)'));
   let show='';
-  const cut=t.search(new RegExp('(?:シーズン|しーずん|第?'+NUM+'(?:期|話|わ)|エピソード)'));
+  const cut=t.search(new RegExp('(?:シーズン|しーずん|第?'+NUM+'(?:'+KI+'|'+WA+')|エピソード)'));
   if(cut>0)show=t.slice(0,cut);else{const k=t.search(/を見|をみ/);if(k>0)show=t.slice(0,k)}
-  show=show.replace(/^(?:今日は|きょうは|今から|いまから|私は|僕は|俺は|これから)/,'').replace(/[のを、,。]+$/,'');
+  show=show.replace(/^(?:今日は|今日わ|きょうは|きょうわ|今から|いまから|私は|僕は|俺は|これから)/,'').replace(/[のを、,。]+$/,'');
   const got=[];
   if(show){$('wShow').value=show;ls.set('yomu.show',show);got.push(show)}
   if(mS){$('wSeason').value=String(toNum(mS[1]));got.push('season '+toNum(mS[1]))}
   if(mE){$('wEp').value=String(toNum(mE[1]));got.push('episode '+toNum(mE[1]))}
   if(mP){const n=Math.min(9,Math.max(1,toNum(mP[1])||4));pauses=n;ls.set('yomu.pauses',n);markPauses();got.push(n+' pauses')}
-  boxes.setup.segs=[];renderBox();
-  if(got.length)setS('setupStatus','Got it: '+got.join(', ')+'. Check below, then say スタート.');
-  else setS('setupStatus','I couldn\'t pick out the details. Try: ハイキューの1期の3話を見ます。',true);
+  boxes.setup.segs=[];renderBox();mlog('setup heard: '+raw);
+  if(got.length)setS('setupStatus','Heard: '+raw+' → '+got.join(', ')+'. Check below, then say スタート.');
+  else setS('setupStatus','Heard: '+raw+'. I couldn\'t pick out the details. Try: ハイキューの1期の3話を見ます。',true);
 }
 function epLabel(e){return `${e.show} S${e.season} E${e.ep}`}
 function stage(s){wStage=s;for(const id of ['wSetup','wCapture','wPrep','wQuiz','wAnswer','wRetell'])$(id).classList.add('hide');
