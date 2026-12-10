@@ -124,7 +124,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.7</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.8</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -282,13 +282,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v2.7.</p>
+  <p id="updNote" class="note">You're on Yomu v2.8.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='2.7';
+const VERSION='2.8';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -547,6 +547,10 @@ function pastBank(){
 const kata2hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 const normJ=s=>kata2hira(String(s||'')).replace(/[\s、。！？!?「」『』…・,.〜~ー]/g,'');
 function dice(a,b){if(!a||!b)return 0;if(a.length<2||b.length<2)return a===b?1:0;const g=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};const A=g(a),B=g(b);let n=0;for(const [k,v] of A)n+=Math.min(v,B.get(k)||0);return 2*n/(a.length+b.length-2)}
+// How much of the option you've said so far (1 = the whole line).
+function cover(said,opt){if(!said||!opt)return 0;if(opt.length<2)return said.includes(opt)?1:0;const m=new Map();for(let i=0;i<said.length-1;i++){const k=said.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}let n=0;for(let i=0;i<opt.length-1;i++){const k=opt.slice(i,i+2),v=m.get(k)||0;if(v){n++;m.set(k,v-1)}}return n/(opt.length-1)}
+// Wait time before an answer goes through: quick once you've said the whole line, long if you've only said part of it.
+const SUBMIT_FULL=.8,WAIT_FULL=800,WAIT_PART=3500;
 const reading=parts=>(parts||[]).map(p=>p.r||p.t).join('');
 function nextQuestion(){
   if(!quiz.queue.length){startRetell();return}
@@ -572,7 +576,8 @@ function quizHear(text){
   const pick=best>=.3&&best-second>=.08;
   $('qOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',pick&&i===bi));
   clearTimeout(qTimer);
-  if(pick)qTimer=setTimeout(()=>{if(wStage==='quiz'&&!quiz.answered)answer(bi)},900);
+  const full=pick&&Math.max(cover(t,quiz.opts[bi].n1),cover(t,quiz.opts[bi].n2))>=SUBMIT_FULL;
+  if(pick)qTimer=setTimeout(()=>{if(wStage==='quiz'&&!quiz.answered)answer(bi)},full?WAIT_FULL:WAIT_PART);
 }
 function answer(i,shown){
   clearTimeout(qTimer);if(quiz.answered)return;quiz.answered=true;
@@ -795,7 +800,8 @@ function gameHear(text){
   const pick=bestV>=.3&&bestV-second>=.08;
   $('gOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',pick&&i===bi));
   clearTimeout(G.timer);
-  if(pick){const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q')answerG(bi)},G.kind==='speed'?550:900)}
+  if(pick){const o=G.opts[bi],full=Math.max(cover(t,o.n1),cover(t,o.n2))>=SUBMIT_FULL;const g=G;
+    G.timer=setTimeout(()=>{if(G===g&&g.state==='q')answerG(bi)},full?(G.kind==='speed'?500:WAIT_FULL):WAIT_PART)}
 }
 function answerG(i,shown){
   clearTimeout(G.timer);if(G.state!=='q')return;G.state='a';
