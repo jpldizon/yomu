@@ -124,7 +124,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.8</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.9</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -248,10 +248,10 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <div id="gTimer" class="timer hide"></div>
     <div id="gPrompt"></div>
     <div class="opts" id="gOpts" lang="ja"></div>
-    <div class="hear"><em id="gHearLabel">Listening</em><span id="gHear" lang="ja"></span></div>
+    <div id="gBox" class="box" style="margin-top:10px;min-height:80px"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
     <div id="gResult"></div>
     <div id="gStatus" class="status" role="status"></div>
-    <div class="row"><button id="gHint" type="button" style="flex:1">Hint</button><button id="gShow" type="button" style="flex:1">Answer</button><button id="gNext" class="go hide" type="button">Next</button></div>
+    <div class="row"><button id="gMic" class="mic" type="button" style="min-height:44px;font-size:15px">Mic</button><button id="gHint" type="button" style="flex:1">Hint</button><button id="gShow" type="button" style="flex:1">Answer</button><button id="gNext" class="go hide" type="button">Next</button></div>
     <div class="cheat" id="gCheat"></div>
     <div class="row"><button id="gQuit" type="button">Quit game</button></div>
   </div>
@@ -282,13 +282,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v2.8.</p>
+  <p id="updNote" class="note">You're on Yomu v2.9.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='2.8';
+const VERSION='2.9';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -353,7 +353,7 @@ function segs(){const out=[];if(!last)return out;for(let i=hIdx;i<last.length;i+
 function consume(){clearTimeout(cmdTimer);if(!last||!last.length){hIdx=0;skipIdx=-1;skipText='';return}hIdx=last.length-1;skipIdx=hIdx;skipText=last[hIdx][0].transcript}
 function micUI(){
   $('micbar').classList.toggle('on',running);$('micText').textContent=!running?'Mic off':typing?'Mic on · typing':'Mic on · listening for commands';$('micOff').classList.toggle('hide',!running);
-  for(const id of ['setupMic','readMic','capMic','retellMic','learnMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
+  for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
   renderBox();
 }
 function setTyping(on){if(on&&!typing)consume();typing=on;micUI()}
@@ -375,7 +375,7 @@ function startMic(withTyping){
 }
 function micTap(){if(!running)startMic(true);else setTyping(!typing)}
 $('micOff').onclick=()=>{typing=false;if(rec&&running){try{rec.stop()}catch(e){}}micUI()};
-for(const id of ['setupMic','readMic','capMic','retellMic','learnMic'])$(id).onclick=micTap;
+for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic'])$(id).onclick=micTap;
 
 let liveTail='';
 function onTail(){
@@ -383,7 +383,7 @@ function onTail(){
   liveTail=typing&&box?(m?tail.slice(0,m.index):tail):'';
   renderBox();
   if(tab==='watch'&&wStage==='quiz')quizHear(m?tail.slice(0,m.index):tail);
-  if(tab==='play'&&G&&G.state==='q'&&!G.speaking)gameHear(m?tail.slice(0,m.index):tail);
+  if(tab==='play'&&G){if(G.speaking){liveTail='';renderBox()}else if(G.state==='q')gameCheck()}
   clearTimeout(cmdTimer);
   if(m)cmdTimer=setTimeout(fireCmd,canon(m[1])==='fix'?1400:700);
 }
@@ -403,10 +403,11 @@ function fireCmd(){
     handleCmd(cmd,before.map(cleanSeg).filter(Boolean),after);
   });
   renderBox();
+  if(tab==='play'&&G&&G.state==='q')gameCheck();
 }
 // boxes
-const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]}};
-function setBox(){box=tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
+const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]}};
+function setBox(){box=tab==='play'&&G&&G.state==='q'&&!G.speaking?boxes.game:tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
 function renderBox(){
   for(const k in boxes){
     const b=boxes[k],el=$(b.el),on=box===b&&typing&&running;
@@ -699,8 +700,8 @@ function speak(text){
   if(!('speechSynthesis' in window)){setS('gStatus','This browser can\'t speak. Say ヒント to see the line.',true);return}
   const g=G;try{speechSynthesis.cancel()}catch(e){}
   const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.9;if(ttsVoice)u.voice=ttsVoice;
-  g.speaking=true;$('gHearLabel').textContent='Speaking…';$('gHear').textContent='';
-  let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>{consume();if(G===g){g.speaking=false;$('gHearLabel').textContent=running?'Your turn':'Mic off · tap a reply'}},300)};
+  g.speaking=true;setBox();setS('gStatus','Listen…');
+  let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>{consume();if(G===g){g.speaking=false;boxes.game.segs=[];setBox();if(g.state==='q')setS('gStatus','Your turn.')}},300)};
   u.onend=end;u.onerror=end;setTimeout(end,1500+text.length*260);
   speechSynthesis.speak(u);
 }
@@ -708,14 +709,14 @@ function speak(text){
 function startGame(kind){
   const all=pool();
   if(all.length<2){G=null;pShow('menu');$('pBank').textContent='Save at least 2 phrases first (Read, Watch or Learn), then come back.';return}
-  startMic(false);if(kind==='listen')primeTTS();
+  startMic(true);if(kind==='listen')primeTTS();
   let items;
   if(kind==='gap'){items=pickItems(all.filter(x=>gapPick(x)),10);if(!items.length){$('pBank').textContent='None of your phrases have a word to blank out yet. Save a few more.';return}}
   else items=kind==='speed'?shuffle(all):pickItems(all,10);
   G={kind,all,items,queue:items.map(x=>({x,retried:false})),total:items.length,done:0,score:0,streak:0,bestStreak:0,correct:0,missed:[],state:'load',cur:null,opts:[],hint:false,speaking:false,timer:null,auto:null,tick:null};
   pShow('game');$('gName').textContent=GAMES[kind].name;$('gResult').innerHTML='';$('gOpts').innerHTML='';setS('gStatus','');
   $('gTimer').classList.toggle('hide',kind!=='speed');$('gProgWrap').classList.toggle('hide',kind==='speed');
-  $('gCheat').innerHTML='<p>Say it instead of tapping</p><div>'+(kind==='speed'?'<span><b lang="ja">ネクスト</b> skip (breaks streak)</span><span><b lang="ja">答え</b> show it (breaks streak)</span>':
+  $('gCheat').innerHTML='<p>Say it instead of tapping</p><div>'+'<span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span>'+(kind==='speed'?'<span><b lang="ja">ネクスト</b> skip (breaks streak)</span><span><b lang="ja">答え</b> show it (breaks streak)</span>':
     (kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (half points)</span>':'<span><b lang="ja">ヒント</b> show furigana (half points)</span>')+'<span><b lang="ja">答え</b> show the answer</span><span><b lang="ja">ネクスト</b> skip / next</span>')+'</div>';
   $('gHint').classList.toggle('hide',kind==='speed');
   scoreUI();
@@ -749,21 +750,21 @@ function wordPool(except){const m=new Map();for(const y of G.all){if(y.jp===exce
 
 function optsFor(x){
   const others=shuffle(G.all.filter(y=>y.jp!==x.jp)).slice(0,3);
-  return shuffle([{...x,ans:true},...others]).map(o=>({jp:o.jp,parts:o.parts,ans:!!o.ans,n1:normJ(o.jp),n2:normJ(reading(o.parts))}));
+  return shuffle([{...x,ans:true},...others]).map(o=>({jp:o.jp,parts:o.parts,ans:!!o.ans,n1:normJ(o.jp),n2:normJ(reading(o.parts)),alts:altsOf(o.parts,o.jp)}));
 }
 function nextG(){
   clearTimeout(G.auto);clearTimeout(G.timer);
   if(G.kind==='speed'&&!G.queue.length)G.queue=shuffle(G.all).map(x=>({x,retried:false}));
   if(!G.queue.length){endGame();return}
   const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';
-  $('gResult').innerHTML='';setS('gStatus','');$('gHear').textContent='';
+  $('gResult').innerHTML='';setS('gStatus','');boxes.game.segs=[];boxes.game.fixes=[];
   $('gNext').classList.add('hide');$('gHint').disabled=false;$('gShow').disabled=false;
   $('gCount').textContent=G.kind==='speed'?`${G.correct} right`:`Question ${G.done+1} of ${G.total}`;
   $('gProg').style.width=(G.done/Math.max(1,G.total)*100)+'%';
   if(G.kind==='gap'){
     const w=gapPick(x),i=x.jp.indexOf(w.t);q.before=x.jp.slice(0,i);q.after=x.jp.slice(i+w.t.length);q.word=w;
     const wrong=shuffle(wordPool(x).filter(o=>o.t!==w.t&&!x.jp.includes(o.t))).sort((a,b)=>Math.abs(a.t.length-w.t.length)-Math.abs(b.t.length-w.t.length)).slice(0,3);
-    G.opts=shuffle([{...w,ans:true},...wrong]).map(o=>({t:o.t,r:o.r,ans:!!o.ans,n1:normJ(q.before+o.t+q.after),n2:normJ(q.before+(o.r||o.t)+q.after)}));
+    G.opts=shuffle([{...w,ans:true},...wrong]).map(o=>({t:o.t,r:o.r,ans:!!o.ans,n1:normJ(q.before+o.t+q.after),n2:normJ(q.before+(o.r||o.t)+q.after),alts:altsOf(gapParts(x,q.before.length,w.t.length,o),q.before+o.t+q.after)}));
     $('gPrompt').innerHTML=`<p class="note">Say the whole sentence with the right word</p><p class="gap" lang="ja">${esc(q.before)}<u>？</u>${esc(q.after)}</p><p style="font-size:16px;margin:0">“${esc(x.en)}”</p>`;
   }else{
     G.opts=optsFor(x);
@@ -773,8 +774,7 @@ function nextG(){
     }else $('gPrompt').innerHTML=`<p class="note">${G.kind==='speed'?'Say it fast':'Say the Japanese for'}</p><h1 style="margin-top:2px">“${esc(x.en)}”</h1>`;
   }
   renderOpts();
-  $('gHearLabel').textContent=running?'Listening':'Mic off · tap an answer';
-  consume();
+  consume();setBox();if(running&&!typing)setTyping(true);
   if(G.kind==='listen')speak(lq[x.jp].q);
 }
 // Furigana stays hidden so you practise reading; ヒント shows it (Speed Round always shows it).
@@ -792,19 +792,41 @@ function hintG(){
   else renderOpts();
   setS('gStatus','Hint used: this one is worth half.');
 }
-function gameHear(text){
-  $('gHear').textContent=text;
-  const t=normJ(text);const sc=G.opts.map(o=>Math.max(dice(t,o.n1),dice(t,o.n2)));
-  let bestV=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>bestV){second=Math.max(second,bestV);bestV=v;bi=i}else if(v>second)second=v});
-  // Whatever is highlighted is what you said, so it goes through once you stop talking.
-  const pick=bestV>=.3&&bestV-second>=.08;
-  $('gOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',pick&&i===bi));
+// An answer only goes through when what you said matches one option completely, then you pause.
+// Each piece of the line can be said in kanji or kana (王都 or おうと), and 1 counts as 一.
+const DIG='〇一二三四五六七八九';
+const normG=s=>normJ(String(s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[0-9]/g,d=>DIG[+d]));
+function altsOf(parts,jp){const a=(parts&&parts.length?parts:[{t:jp,r:''}]).map(p=>[...new Set([normG(p.t),p.r?normG(p.r):null].filter(x=>x!==null))]);return {parts:a,whole:normG(jp)}}
+function gapParts(x,i,len,o){
+  const out=[];let pos=0,placed=false;
+  for(const p of (x.parts&&x.parts.length?x.parts:[{t:x.jp,r:''}])){
+    const s0=pos,e0=pos+p.t.length;pos=e0;
+    if(e0<=i||s0>=i+len){if(s0>=i+len&&!placed){out.push({t:o.t,r:o.r});placed=true}out.push(p);continue}
+    if(s0<i)out.push({t:p.t.slice(0,i-s0),r:''});
+    if(!placed){out.push({t:o.t,r:o.r});placed=true}
+    if(e0>i+len)out.push({t:p.t.slice(i+len-s0),r:''});
+  }
+  if(!placed)out.push({t:o.t,r:o.r});
+  return out;
+}
+function fullMatch(t,alts){
+  if(!t)return false;if(t===alts.whole)return true;
+  let pos=new Set([0]);
+  for(const part of alts.parts){const nx=new Set();for(const p of pos)for(const a of part){if(!a)nx.add(p);else if(t.startsWith(a,p))nx.add(p+a.length)}pos=nx;if(!pos.size)return false}
+  return pos.has(t.length);
+}
+function gameCheck(){
+  const b=boxes.game,text=b.segs.join('')+(box===b?liveTail:''),t=normG(text),tj=normJ(text);
+  const mi=G.opts.findIndex(o=>fullMatch(t,o.alts));
+  let hot=mi;
+  if(mi<0&&tj){const sc=G.opts.map(o=>Math.max(dice(tj,o.n1),dice(tj,o.n2)));let bv=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>bv){second=Math.max(second,bv);bv=v;bi=i}else if(v>second)second=v});if(bv>=.3&&bv-second>=.08)hot=bi}
+  $('gOpts').querySelectorAll('[data-o]').forEach((el,i)=>el.classList.toggle('hot',i===hot));
   clearTimeout(G.timer);
-  if(pick){const o=G.opts[bi],full=Math.max(cover(t,o.n1),cover(t,o.n2))>=SUBMIT_FULL;const g=G;
-    G.timer=setTimeout(()=>{if(G===g&&g.state==='q')answerG(bi)},full?(G.kind==='speed'?500:WAIT_FULL):WAIT_PART)}
+  if(mi>=0){setS('gStatus','That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){commitTail();answerG(mi)}},G.kind==='speed'?500:800)}
+  else setS('gStatus',text?'Keep going. 取り消し undoes, 全部消して clears.':'');
 }
 function answerG(i,shown){
-  clearTimeout(G.timer);if(G.state!=='q')return;G.state='a';
+  clearTimeout(G.timer);if(G.state!=='q')return;G.state='a';setBox();
   const q=G.cur,x=q.x,ok=!shown&&G.opts[i]&&G.opts[i].ans;
   grade(x.jp,ok);
   let pts=0;
