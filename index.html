@@ -124,7 +124,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.6</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.7</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -282,13 +282,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v2.6.</p>
+  <p id="updNote" class="note">You're on Yomu v2.7.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='2.6';
+const VERSION='2.7';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -569,9 +569,10 @@ function quizHear(text){
   if(quiz.answered)return;$('qHear').textContent=text;
   const t=normJ(text);const sc=quiz.opts.map(o=>Math.max(dice(t,o.n1),dice(t,o.n2)));
   let best=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>best){second=Math.max(second,best);best=v;bi=i}else if(v>second)second=v});
-  $('qOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',i===bi&&best>=.3));
+  const pick=best>=.3&&best-second>=.08;
+  $('qOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',pick&&i===bi));
   clearTimeout(qTimer);
-  if(best>=.5&&best-second>=.12)qTimer=setTimeout(()=>{if(wStage==='quiz'&&!quiz.answered)answer(bi)},900);
+  if(pick)qTimer=setTimeout(()=>{if(wStage==='quiz'&&!quiz.answered)answer(bi)},900);
 }
 function answer(i,shown){
   clearTimeout(qTimer);if(quiz.answered)return;quiz.answered=true;
@@ -790,10 +791,11 @@ function gameHear(text){
   $('gHear').textContent=text;
   const t=normJ(text);const sc=G.opts.map(o=>Math.max(dice(t,o.n1),dice(t,o.n2)));
   let bestV=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>bestV){second=Math.max(second,bestV);bestV=v;bi=i}else if(v>second)second=v});
-  $('gOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',i===bi&&bestV>=.3));
+  // Whatever is highlighted is what you said, so it goes through once you stop talking.
+  const pick=bestV>=.3&&bestV-second>=.08;
+  $('gOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',pick&&i===bi));
   clearTimeout(G.timer);
-  const need=G.kind==='gap'?.6:.5;
-  if(bestV>=need&&bestV-second>=.1){const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q')answerG(bi)},G.kind==='speed'?550:900)}
+  if(pick){const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q')answerG(bi)},G.kind==='speed'?550:900)}
 }
 function answerG(i,shown){
   clearTimeout(G.timer);if(G.state!=='q')return;G.state='a';
