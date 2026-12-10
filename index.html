@@ -124,7 +124,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.1</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.2</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -282,13 +282,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v3.1.</p>
+  <p id="updNote" class="note">You're on Yomu v3.2.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='3.1';
+const VERSION='3.2';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -756,7 +756,7 @@ function nextG(){
   clearTimeout(G.auto);clearTimeout(G.timer);
   if(G.kind==='speed'&&!G.queue.length)G.queue=shuffle(G.all).map(x=>({x,retried:false}));
   if(!G.queue.length){endGame();return}
-  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';
+  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';G.heardAs='';G.judged='';
   $('gResult').innerHTML='';setS('gStatus','');boxes.game.segs=[];boxes.game.fixes=[];
   $('gNext').classList.add('hide');$('gHint').disabled=false;$('gShow').disabled=false;
   $('gCount').textContent=G.kind==='speed'?`${G.correct} right`:`Question ${G.done+1} of ${G.total}`;
@@ -816,7 +816,7 @@ function fullMatch(t,alts){
   return pos.has(t.length);
 }
 // Dictation often drops little particles (は, が, を…). If the only thing missing is up to
-// 3 of those inside the line (never the first or last sound), it still counts. Each option is tried in its kanji/kana mixes.
+// 3 of those inside the line (never the first or last sound), it still counts.
 const PART_CH='はがをにでともへのねよかなやわっ';
 function combos(alts,cap){let out=[''];for(const part of alts.parts){const nx=[];for(const o of out)for(const a of part)nx.push(o+a);out=nx.slice(0,cap)}return out}
 function looseMatch(t,alts){
@@ -834,16 +834,44 @@ function looseMatch(t,alts){
   }
   return false;
 }
+// Step 2: dictation sometimes hears a word wrong (森 for 盛り, 一足 for 一行). A line counts when you
+// said all of it, including the ending, and only a few characters are off: up to 1 in 5 (at least 2).
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const cur=[i];let lo=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,cur[j])}if(lo>max)return max+1;prev=cur}return prev[b.length]}
+function closeness(t,alts){
+  let bestD=99;
+  for(const c of [alts.whole,...combos(alts,64)]){
+    if(c.length<4||!t.endsWith(c.slice(-1)))continue; // you have to have said the ending
+    const max=Math.max(2,Math.floor(c.length/5));const d=lev(t,c,max);if(d<=max)bestD=Math.min(bestD,d);
+  }
+  return bestD;
+}
+// Step 3: still no match after you pause? Ask the AI whether what dictation wrote sounds like one of the
+// options said in full. It won't count a line you stopped early or a different sentence.
+async function judge(g,text){
+  if(G!==g||g.state!=='q'||g.judged===text)return;g.judged=text;
+  setS('gStatus','Checking what you said…');
+  try{
+    const r=(await call({mode:'judge',heard:text,options:g.opts.map(o=>g.kind==='gap'?{jp:g.cur.before+o.t+g.cur.after,reading:''}:{jp:o.jp,reading:reading(o.parts)})})).result;
+    if(G!==g||g.state!=='q'||curGameText()!==text)return;
+    if(!r||typeof r.choice!=='number'){setS('gStatus','Update Code.gs to the newest version so misheard answers can be checked.',true);return}
+    if(r.choice>=0&&r.choice<g.opts.length&&r.complete){g.heardAs=text;commitTail();answerG(r.choice)}
+    else setS('gStatus','That doesn\'t match an option yet. Keep going, or 取り消し / 全部消して.');
+  }catch(e){if(G===g)setS('gStatus',e.message,true)}
+}
+function curGameText(){const b=boxes.game;return b.segs.join('')+(box===b?liveTail:'')}
 function gameCheck(){
   const b=boxes.game,text=b.segs.join('')+(box===b?liveTail:''),t=normG(text),tj=normJ(text);
   let mi=G.opts.findIndex(o=>fullMatch(t,o.alts)),loose=false;
   if(mi<0){mi=G.opts.findIndex(o=>looseMatch(t,o.alts));loose=mi>=0}
+  if(mi<0&&t){const ds=G.opts.map(o=>closeness(t,o.alts));const m=Math.min(...ds);
+    if(m<99&&ds.filter(d=>d<=m+1).length===1){mi=ds.indexOf(m);loose=true}}
   let hot=mi;
   if(mi<0&&tj){const sc=G.opts.map(o=>Math.max(dice(tj,o.n1),dice(tj,o.n2)));let bv=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>bv){second=Math.max(second,bv);bv=v;bi=i}else if(v>second)second=v});if(bv>=.3&&bv-second>=.08)hot=bi}
   $('gOpts').querySelectorAll('[data-o]').forEach((el,i)=>el.classList.toggle('hot',i===hot));
   clearTimeout(G.timer);
-  if(mi>=0){setS('gStatus',loose?'That matches (the mic missed a particle). Pause to lock it in.':'That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){commitTail();answerG(mi)}},G.kind==='speed'?500:800)}
-  else setS('gStatus',text?'Keep going. 取り消し undoes, 全部消して clears.':'');
+  if(mi>=0){setS('gStatus',loose?'Close enough (the mic misheard a little). Pause to lock it in.':'That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){g.heardAs=curGameText();commitTail();answerG(mi)}},G.kind==='speed'?500:800)}
+  else{setS('gStatus',text?'Keep going. 取り消し undoes, 全部消して clears.':'');if(text){const g=G;G.timer=setTimeout(()=>judge(g,text),1500)}}
 }
 function answerG(i,shown){
   clearTimeout(G.timer);if(G.state!=='q')return;G.state='a';setBox();
@@ -862,6 +890,7 @@ function answerG(i,shown){
   const L=G.kind==='listen'?lq[x.jp]:null;
   const head=ok?`<div class="verdict ok">✓ Correct · +${pts}</div>`:shown?`<div class="verdict no">Here's the answer</div>`:`<div class="verdict no">Not quite</div>`;
   $('gResult').innerHTML=head+(L?`<p class="note" style="margin-top:8px">They said</p><p class="qline" lang="ja" style="margin:0">${rubyHtml(L.parts)}</p><p style="margin:0">${esc(L.en)}</p><p class="note" style="margin-top:8px">You reply</p>`:'')+
+    (ok&&G.heardAs&&normG(G.heardAs)!==normG(x.jp)?`<p class="note">The mic heard: <span lang="ja">${esc(G.heardAs)}</span></p>`:'')+
     `<p class="jp" lang="ja" style="font-size:24px">${rubyHtml(x.parts)}</p><p style="font-size:16px;margin:0">${esc(x.en)}</p>`+(ok?'':'<p class="note">This one comes back at the end.</p>');
   $('gNext').classList.remove('hide');setS('gStatus',ok?'':'Say ネクスト when you\'re ready.');
   if(ok){const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},1800)}
