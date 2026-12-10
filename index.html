@@ -83,6 +83,7 @@ h1{font-size:22px;line-height:1.25;margin:14px 0 10px}
 .caps li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:17px}
 .caps li small{margin-left:auto;font-size:12px;color:var(--mute)}
 .prog{height:4px;background:var(--panel);margin:0 0 12px}.prog i{display:block;height:4px;background:var(--red)}
+.prog.clock{height:8px;border-radius:999px;margin-top:10px}.prog.clock i{height:8px;border-radius:999px;background:var(--ok)}.prog.clock.low i{background:var(--red)}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .opts button{text-align:left;font-size:19px;line-height:2.05;padding:4px 14px;display:flex;align-items:center;gap:8px;border-radius:14px}
 .opts button span{flex:1}
@@ -124,7 +125,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.3</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.4</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -244,7 +245,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   </div>
   <div id="pGame" class="hide">
     <div class="gbar"><span><b id="gName"></b><small id="gCount"></small></span><span class="gsc"><b id="gScore">0</b><small id="gStreak"></small></span></div>
-    <div class="prog" id="gProgWrap"><i id="gProg"></i></div>
+    <div class="prog clock" id="gProgWrap"><i id="gProg"></i></div>
     <div id="gTimer" class="timer hide"></div>
     <div id="gPrompt"></div>
     <div class="opts" id="gOpts" lang="ja"></div>
@@ -282,13 +283,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v3.3.</p>
+  <p id="updNote" class="note">You're on Yomu v3.4.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='3.3';
+const VERSION='3.4';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -420,6 +421,7 @@ function commitTail(){const s=segs();consume();liveTail='';if(box&&typing)box.se
 function boxCmd(cmd,before,after){
   if(!box)return false;
   const commit=()=>{if(typing)box.segs.push(...before)};
+  if((cmd==='clear'||cmd==='undo')&&box===boxes.game&&G)G.used=true;
   if(cmd==='clear'){box.segs=[];box.fixes=[];return true}
   if(cmd==='undo'){if(typing&&before.length){before.pop();box.segs.push(...before)}else box.segs.pop();return true}
   if(cmd==='fix'){commit();if(after)box.fixes.push(after);return true}
@@ -670,12 +672,12 @@ function pickItems(list,n){
 }
 const dueCount=list=>{const now=Date.now();return list.filter(x=>!stats[x.jp]||stats[x.jp].d<=now).length};
 let best=jget('yomu.best',{});
-// v3.3 made the games endless, so old best scores (out of 10) are wiped once.
-if(ls.get('yomu.bestReset','')!=='3.3'){best={};ls.set('yomu.best','{}');ls.set('yomu.bestReset','3.3')}
+// The scoring changed (endless runs, the clock, the clean bonus), so old best scores are wiped once.
+if(ls.get('yomu.bestReset','')!=='3.4'){best={};ls.set('yomu.best','{}');ls.set('yomu.bestReset','3.4')}
 const GAMES={
-  say:{name:'Say It',desc:'See the English, say the Japanese line'},
-  gap:{name:'Fill the Gap',desc:'A word is missing. Say the whole sentence'},
-  listen:{name:'Listen & Answer',desc:'Hear a line in Japanese, say your reply'},
+  say:{name:'Say It',desc:'See the English, say the Japanese line. 15 s each, until you miss'},
+  gap:{name:'Fill the Gap',desc:'A word is missing. Say the whole sentence, until you miss'},
+  listen:{name:'Listen & Answer',desc:'Hear a line in Japanese, say your reply, until you miss'},
   speed:{name:'Speed Round',desc:'60 seconds of Say It. Keep the streak alive'}
 };
 function renderPlay(){
@@ -719,9 +721,9 @@ function startGame(kind){
   items=kind==='speed'?shuffle(all):pickItems(usable,usable.length);
   G={kind,all,usable,items,over:false,queue:items.map(x=>({x,retried:false})),total:items.length,done:0,score:0,streak:0,bestStreak:0,correct:0,missed:[],state:'load',cur:null,opts:[],hint:false,speaking:false,timer:null,auto:null,tick:null};
   pShow('game');$('gName').textContent=GAMES[kind].name;$('gResult').innerHTML='';$('gOpts').innerHTML='';setS('gStatus','');
-  $('gTimer').classList.toggle('hide',kind!=='speed');$('gProgWrap').classList.add('hide');
+  $('gTimer').classList.toggle('hide',kind!=='speed');$('gProgWrap').classList.toggle('hide',kind==='speed');
   $('gCheat').innerHTML='<p>Say it instead of tapping</p><div>'+'<span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span>'+(kind==='speed'?'<span><b lang="ja">ネクスト</b> skip (breaks streak)</span><span><b lang="ja">答え</b> show it (breaks streak)</span>':
-    (kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (half points)</span>':'<span><b lang="ja">ヒント</b> show furigana (half points)</span>')+'<span><b lang="ja">答え</b> show the answer (ends the run)</span><span><b lang="ja">ネクスト</b> skip (ends the run) / next</span>')+'</div>';
+    (kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (half points)</span>':'<span><b lang="ja">ヒント</b> show furigana (half points)</span>')+'<span>No undo or clear: +50 bonus</span>'+'<span><b lang="ja">答え</b> show the answer (ends the run)</span><span><b lang="ja">ネクスト</b> skip (ends the run) / next</span>')+'</div>';
   $('gHint').classList.toggle('hide',kind==='speed');
   scoreUI();
   nextG();
@@ -768,10 +770,10 @@ function nextG(){
       e=>{if(G===g){$('gPrompt').innerHTML='';setS('gStatus',e.message,true);g.state='err'}});
     return;
   }
-  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';G.heardAs='';G.judged='';
+  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';G.heardAs='';G.judged='';G.used=false;G.timedOut=false;G.lockPending=false;G.judging=false;
   $('gResult').innerHTML='';setS('gStatus','');boxes.game.segs=[];boxes.game.fixes=[];
   $('gNext').classList.add('hide');$('gHint').disabled=false;$('gShow').disabled=false;
-  $('gCount').textContent=G.kind==='speed'?`${G.correct} right`:`Question ${G.done+1} · miss one and it's over`;
+  $('gCount').textContent=G.kind==='speed'?`${G.correct} right`:`Question ${G.done+1}`;
   if(G.kind==='gap'){
     const w=gapPick(x),i=x.jp.indexOf(w.t);q.before=x.jp.slice(0,i);q.after=x.jp.slice(i+w.t.length);q.word=w;
     const wrong=shuffle(wordPool(x).filter(o=>o.t!==w.t&&!x.jp.includes(o.t))).sort((a,b)=>Math.abs(a.t.length-w.t.length)-Math.abs(b.t.length-w.t.length)).slice(0,3);
@@ -786,6 +788,7 @@ function nextG(){
   }
   renderOpts();
   consume();setBox();if(running&&!typing)setTyping(true);
+  startClock();
   if(G.kind==='listen')speak(lq[x.jp].q);
 }
 // Furigana stays hidden so you practise reading; ヒント shows it (Speed Round always shows it).
@@ -797,6 +800,22 @@ function renderOpts(){
   if(G.kind==='gap'||G.kind==='speed'){$('gOpts').style.display='grid';$('gOpts').style.gridTemplateColumns='repeat(2,minmax(0,1fr))'}else{$('gOpts').style.display='';$('gOpts').style.gridTemplateColumns=''}
   $('gOpts').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(G.state==='q')answerG(+b.dataset.o)});
 }
+// The clock: 15 seconds a line, 0.5 s less for every one you get right, never under 6 s.
+// It stops while the phone is talking and while the AI checks a misheard answer. Running out is a miss.
+function startClock(){
+  if(G.kind==='speed')return;
+  clearInterval(G.clk);G.limit=Math.max(6000,15000-500*G.correct);G.left=G.limit;
+  const g=G;let last=Date.now();
+  G.clk=setInterval(()=>{
+    const now=Date.now(),dt=now-last;last=now;
+    if(G!==g||g.state!=='q'){clearInterval(g.clk);return}
+    if(g.speaking||g.judging||tab!=='play')return;
+    g.left-=dt;drawClock();
+    if(g.left<=0&&!g.lockPending){clearInterval(g.clk);g.timedOut=true;g.heardAs=curGameText();commitTail();answerG(-1,true)}
+  },100);
+  drawClock();
+}
+function drawClock(){const l=Math.max(0,G.left);$('gProg').style.width=(l/G.limit*100)+'%';$('gProgWrap').classList.toggle('low',l<5000);$('gCount').textContent=`Question ${G.done+1} · ${Math.ceil(l/1000)}s`}
 function hintG(){
   if(!G||G.state!=='q'||G.hint||G.kind==='speed')return;G.hint=true;$('gHint').disabled=true;
   if(G.kind==='listen'){const L=lq[G.cur.x.jp];$('gQ').innerHTML=`<p class="qline" lang="ja">${rubyHtml(L.parts)}</p>`}
@@ -861,14 +880,14 @@ function closeness(t,alts){
 // options said in full. It won't count a line you stopped early or a different sentence.
 async function judge(g,text){
   if(G!==g||g.state!=='q'||g.judged===text)return;g.judged=text;
-  setS('gStatus','Checking what you said…');
+  setS('gStatus','Checking what you said… (clock paused)');g.judging=true;
   try{
     const r=(await call({mode:'judge',heard:text,options:g.opts.map(o=>g.kind==='gap'?{jp:g.cur.before+o.t+g.cur.after,reading:''}:{jp:o.jp,reading:reading(o.parts)})})).result;
     if(G!==g||g.state!=='q'||curGameText()!==text)return;
     if(!r||typeof r.choice!=='number'){setS('gStatus','Update Code.gs to the newest version so misheard answers can be checked.',true);return}
     if(r.choice>=0&&r.choice<g.opts.length&&r.complete){g.heardAs=text;commitTail();answerG(r.choice)}
     else setS('gStatus','That doesn\'t match an option yet. Keep going, or 取り消し / 全部消して.');
-  }catch(e){if(G===g)setS('gStatus',e.message,true)}
+  }catch(e){if(G===g)setS('gStatus',e.message,true)}finally{g.judging=false}
 }
 function curGameText(){const b=boxes.game;return b.segs.join('')+(box===b?liveTail:'')}
 function gameCheck(){
@@ -881,15 +900,16 @@ function gameCheck(){
   if(mi<0&&tj){const sc=G.opts.map(o=>Math.max(dice(tj,o.n1),dice(tj,o.n2)));let bv=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>bv){second=Math.max(second,bv);bv=v;bi=i}else if(v>second)second=v});if(bv>=.3&&bv-second>=.08)hot=bi}
   $('gOpts').querySelectorAll('[data-o]').forEach((el,i)=>el.classList.toggle('hot',i===hot));
   clearTimeout(G.timer);
+  G.lockPending=mi>=0;
   if(mi>=0){setS('gStatus',loose?'Close enough (the mic misheard a little). Pause to lock it in.':'That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){g.heardAs=curGameText();commitTail();answerG(mi)}},G.kind==='speed'?500:800)}
   else{setS('gStatus',text?'Keep going. 取り消し undoes, 全部消して clears.':'');if(text){const g=G;G.timer=setTimeout(()=>judge(g,text),1500)}}
 }
 function answerG(i,shown){
-  clearTimeout(G.timer);if(G.state!=='q')return;G.state='a';setBox();
+  clearTimeout(G.timer);clearInterval(G.clk);if(G.state!=='q')return;G.state='a';setBox();
   const q=G.cur,x=q.x,ok=!shown&&G.opts[i]&&G.opts[i].ans;
   grade(x.jp,ok);
   let pts=0;
-  if(ok){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):(G.hint?50:100);G.score+=pts}
+  if(ok){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):(G.used?100:150)/(G.hint?2:1);G.score+=pts}
   else{G.streak=0;if(!G.missed.some(m=>m.jp===x.jp))G.missed.push(x);if(G.kind!=='speed')G.over=true}
   G.done++;scoreUI();
   $('gOpts').querySelectorAll('[data-o]').forEach((b,j)=>{b.classList.remove('hot');if(G.opts[j].ans)b.classList.add('okb');else if(j===i)b.classList.add('bad')});
@@ -899,7 +919,8 @@ function answerG(i,shown){
     const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},ok?450:1400);return;
   }
   const L=G.kind==='listen'?lq[x.jp]:null;
-  const head=ok?`<div class="verdict ok">✓ Correct · +${pts}</div>`:shown?`<div class="verdict no">Here's the answer</div>`:`<div class="verdict no">Not quite</div>`;
+  const tag=G.hint?' · hint used':G.used?'':' · clean bonus';
+  const head=ok?`<div class="verdict ok">✓ Correct · +${pts}${tag}</div>`:G.timedOut?`<div class="verdict no">Time's up</div>`:shown?`<div class="verdict no">Here's the answer</div>`:`<div class="verdict no">Not quite</div>`;
   $('gResult').innerHTML=head+(L?`<p class="note" style="margin-top:8px">They said</p><p class="qline" lang="ja" style="margin:0">${rubyHtml(L.parts)}</p><p style="margin:0">${esc(L.en)}</p><p class="note" style="margin-top:8px">You reply</p>`:'')+
     (ok&&G.heardAs&&normG(G.heardAs)!==normG(x.jp)?`<p class="note">The mic heard: <span lang="ja">${esc(G.heardAs)}</span></p>`:'')+
     `<p class="jp" lang="ja" style="font-size:24px">${rubyHtml(x.parts)}</p><p style="font-size:16px;margin:0">${esc(x.en)}</p>`+(ok?'':`<p class="note">Run over: ${G.correct} in a row. Lines you miss come back sooner next time.</p>`);
@@ -908,7 +929,7 @@ function answerG(i,shown){
 }
 function scoreUI(){$('gScore').textContent=G.score.toLocaleString();$('gStreak').textContent=G.streak>=2?`Streak ${G.streak}${G.kind==='speed'&&G.streak>=3?` · ×${G.streak>=6?3:2}`:''}`:''}
 function endGame(){
-  if(!G)return;clearInterval(G.tick);clearTimeout(G.auto);clearTimeout(G.timer);try{speechSynthesis.cancel()}catch(e){}
+  if(!G)return;clearInterval(G.tick);clearInterval(G.clk);clearTimeout(G.auto);clearTimeout(G.timer);try{speechSynthesis.cancel()}catch(e){}
   G.state='end';const k=G.kind,isBest=G.score>(best[k]||0);if(isBest){best[k]=G.score;ls.set('yomu.best',JSON.stringify(best))}
   pShow('end');
   $('eTitle').textContent=GAMES[k].name+(isBest&&G.score?' · New best!':'');
