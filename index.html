@@ -124,7 +124,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.9</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.1</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -282,13 +282,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v2.9.</p>
+  <p id="updNote" class="note">You're on Yomu v3.1.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='2.9';
+const VERSION='3.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -815,14 +815,34 @@ function fullMatch(t,alts){
   for(const part of alts.parts){const nx=new Set();for(const p of pos)for(const a of part){if(!a)nx.add(p);else if(t.startsWith(a,p))nx.add(p+a.length)}pos=nx;if(!pos.size)return false}
   return pos.has(t.length);
 }
+// Dictation often drops little particles (は, が, を…). If the only thing missing is up to
+// 3 of those inside the line (never the first or last sound), it still counts. Each option is tried in its kanji/kana mixes.
+const PART_CH='はがをにでともへのねよかなやわっ';
+function combos(alts,cap){let out=[''];for(const part of alts.parts){const nx=[];for(const o of out)for(const a of part)nx.push(o+a);out=nx.slice(0,cap)}return out}
+function looseMatch(t,alts){
+  if(!t)return false;
+  for(const c of [alts.whole,...combos(alts,64)]){
+    if(t.length<c.length*.7||t.length>c.length)continue;
+    // dp[j] = fewest dropped particles to line up c[0..i) with t[0..j)
+    let dp=new Array(t.length+1).fill(99);dp[0]=0;
+    for(let i=0;i<c.length;i++){const nx=new Array(t.length+1).fill(99);
+      for(let j=0;j<=t.length;j++){if(dp[j]>3)continue;
+        if(j<t.length&&c[i]===t[j])nx[j+1]=Math.min(nx[j+1],dp[j]);
+        if(PART_CH.includes(c[i])&&i>0&&i<c.length-1&&c.length>=5)nx[j]=Math.min(nx[j],dp[j]+1)}
+      dp=nx}
+    if(dp[t.length]<=3)return true;
+  }
+  return false;
+}
 function gameCheck(){
   const b=boxes.game,text=b.segs.join('')+(box===b?liveTail:''),t=normG(text),tj=normJ(text);
-  const mi=G.opts.findIndex(o=>fullMatch(t,o.alts));
+  let mi=G.opts.findIndex(o=>fullMatch(t,o.alts)),loose=false;
+  if(mi<0){mi=G.opts.findIndex(o=>looseMatch(t,o.alts));loose=mi>=0}
   let hot=mi;
   if(mi<0&&tj){const sc=G.opts.map(o=>Math.max(dice(tj,o.n1),dice(tj,o.n2)));let bv=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>bv){second=Math.max(second,bv);bv=v;bi=i}else if(v>second)second=v});if(bv>=.3&&bv-second>=.08)hot=bi}
   $('gOpts').querySelectorAll('[data-o]').forEach((el,i)=>el.classList.toggle('hot',i===hot));
   clearTimeout(G.timer);
-  if(mi>=0){setS('gStatus','That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){commitTail();answerG(mi)}},G.kind==='speed'?500:800)}
+  if(mi>=0){setS('gStatus',loose?'That matches (the mic missed a particle). Pause to lock it in.':'That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){commitTail();answerG(mi)}},G.kind==='speed'?500:800)}
   else setS('gStatus',text?'Keep going. 取り消し undoes, 全部消して clears.':'');
 }
 function answerG(i,shown){
@@ -871,9 +891,35 @@ function playCmd(cmd){
 function renderList(){
   const L=$('list');
   if(!cards.length){L.innerHTML='<p class="empty">No saved cards yet.</p>';return}
-  L.innerHTML=cards.map((c,i)=>`<div class="card"><p class="jp" lang="ja">${rubyHtml(c.parts)}</p><button class="reveal" type="button" data-i="${i}">Tap to reveal the English</button><div class="meta">${c.src?`<span>${esc(c.src)}</span>`:''}${c.exported?'<span class="chip">In Anki</span>':''}<button type="button" data-del="${i}">Delete</button></div></div>`).join('');
+  L.innerHTML=cards.map((c,i)=>`<div class="card"><p class="jp" lang="ja">${rubyHtml(c.parts)}</p><button class="reveal" type="button" data-i="${i}">Tap to reveal the English</button><div class="meta">${c.src?`<span>${esc(c.src)}</span>`:''}${c.exported?'<span class="chip">In Anki</span>':''}<button type="button" data-edit="${i}">Edit</button><button type="button" data-del="${i}" style="margin-left:0">Delete</button></div></div>`).join('');
   L.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>{const o=!b.classList.contains('open');b.classList.toggle('open',o);b.textContent=o?cards[+b.dataset.i].en:'Tap to reveal the English'});
+  L.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editCard(+b.dataset.edit,b.closest('.card')));
   L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';return}cards.splice(+b.dataset.del,1);persist();$('savedCount').textContent=cards.length;renderList()});
+}
+
+// Fix a saved card by typing. A new Japanese line gets its furigana and words redone.
+function editCard(i,el){
+  const c=cards[i];
+  el.innerHTML=`<label class="field"><span>Japanese</span><input data-f="jp" lang="ja" autocomplete="off"></label>
+  <label class="field"><span>English</span><input data-f="en" autocomplete="off"></label>
+  <div class="row" style="margin-top:4px"><button type="button" class="primary" data-f="save" style="flex:1">Save changes</button><button type="button" data-f="cancel" style="flex:1">Cancel</button></div><p class="note" data-f="note"></p>`;
+  const f=k=>el.querySelector(`[data-f=${k}]`);f('jp').value=c.jp;f('en').value=c.en;f('jp').focus();
+  f('cancel').onclick=renderList;
+  f('save').onclick=async()=>{
+    const jp=f('jp').value.trim(),en=f('en').value.trim();if(!jp){f('note').textContent='The Japanese can\'t be empty.';return}
+    const oldJp=c.jp,enEdited=en!==c.en;let upd={...c,en:en||c.en};
+    if(jp!==oldJp){
+      f('save').disabled=true;f('note').textContent='Redoing the furigana and words…';
+      try{const a=await analyze(jp,(c.src||'')+' (the learner typed this exact Japanese; keep it as written)','',[]);
+        upd={...upd,jp,parts:a.jp===jp?a.parts:[{t:jp,r:''}],words:a.words,grammar:a.grammar,register:a.register||c.register,usage:a.usage||c.usage,en:enEdited?en:a.en}}
+      catch(e){upd={...upd,jp,parts:[{t:jp,r:''}]};f('note').textContent='Saved without furigana: '+e.message}
+      upd.exported=false;
+    }else if(enEdited)upd.exported=false;
+    cards[i]=upd;persist();
+    for(const e of eps)for(const l of e.lines)if(l.a&&l.a.jp===oldJp)l.a={...l.a,jp:upd.jp,parts:upd.parts,en:upd.en,words:upd.words,grammar:upd.grammar};
+    saveEps();if(stats[oldJp]&&oldJp!==upd.jp){delete stats[oldJp];saveStats()}
+    const msg=f('note').textContent.startsWith('Saved without')?f('note').textContent:'';renderList();if(msg)$('deckNote').textContent=msg;
+  };
 }
 
 // ---------- Anki .apkg export ----------
