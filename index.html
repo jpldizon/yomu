@@ -125,7 +125,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.4</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.5</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -283,13 +283,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v3.4.</p>
+  <p id="updNote" class="note">You're on Yomu v3.5.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='3.4';
+const VERSION='3.5';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -384,7 +384,7 @@ function onTail(){
   liveTail=typing&&box?(m?tail.slice(0,m.index):tail):'';
   renderBox();
   if(tab==='watch'&&wStage==='quiz')quizHear(m?tail.slice(0,m.index):tail);
-  if(tab==='play'&&G){if(G.speaking){liveTail='';renderBox()}else if(G.state==='q')gameCheck()}
+  if(tab==='play'&&G){if(G.speaking){liveTail='';renderBox()}else if(G.state==='q')scheduleCheck()}
   clearTimeout(cmdTimer);
   if(m)cmdTimer=setTimeout(fireCmd,canon(m[1])==='fix'?1400:700);
 }
@@ -404,7 +404,7 @@ function fireCmd(){
     handleCmd(cmd,before.map(cleanSeg).filter(Boolean),after);
   });
   renderBox();
-  if(tab==='play'&&G&&G.state==='q')gameCheck();
+  if(tab==='play'&&G&&G.state==='q')scheduleCheck();
 }
 // boxes
 const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]}};
@@ -675,7 +675,7 @@ let best=jget('yomu.best',{});
 // The scoring changed (endless runs, the clock, the clean bonus), so old best scores are wiped once.
 if(ls.get('yomu.bestReset','')!=='3.4'){best={};ls.set('yomu.best','{}');ls.set('yomu.bestReset','3.4')}
 const GAMES={
-  say:{name:'Say It',desc:'See the English, say the Japanese line. 15 s each, until you miss'},
+  say:{name:'Say It',desc:'See the English, say the Japanese line. 15–25 s each, until you miss'},
   gap:{name:'Fill the Gap',desc:'A word is missing. Say the whole sentence, until you miss'},
   listen:{name:'Listen & Answer',desc:'Hear a line in Japanese, say your reply, until you miss'},
   speed:{name:'Speed Round',desc:'60 seconds of Say It. Keep the streak alive'}
@@ -770,7 +770,7 @@ function nextG(){
       e=>{if(G===g){$('gPrompt').innerHTML='';setS('gStatus',e.message,true);g.state='err'}});
     return;
   }
-  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';G.heardAs='';G.judged='';G.used=false;G.timedOut=false;G.lockPending=false;G.judging=false;
+  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';G.heardAs='';G.judged='';G.used=false;G.timedOut=false;G.lockPending=false;G.judging=false;G.lastText=null;
   $('gResult').innerHTML='';setS('gStatus','');boxes.game.segs=[];boxes.game.fixes=[];
   $('gNext').classList.add('hide');$('gHint').disabled=false;$('gShow').disabled=false;
   $('gCount').textContent=G.kind==='speed'?`${G.correct} right`:`Question ${G.done+1}`;
@@ -800,11 +800,13 @@ function renderOpts(){
   if(G.kind==='gap'||G.kind==='speed'){$('gOpts').style.display='grid';$('gOpts').style.gridTemplateColumns='repeat(2,minmax(0,1fr))'}else{$('gOpts').style.display='';$('gOpts').style.gridTemplateColumns=''}
   $('gOpts').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(G.state==='q')answerG(+b.dataset.o)});
 }
-// The clock: 15 seconds a line, 0.5 s less for every one you get right, never under 6 s.
+// The clock: at least 15 seconds; long lines get more (about 0.6 s per kana sound past 16), up to 25 s.
 // It stops while the phone is talking and while the AI checks a misheard answer. Running out is a miss.
 function startClock(){
   if(G.kind==='speed')return;
-  clearInterval(G.clk);G.limit=Math.max(6000,15000-500*G.correct);G.left=G.limit;
+  clearInterval(G.clk);
+  const x=G.cur.x,n=normJ(reading(x.parts)||x.jp).length;
+  G.limit=Math.round(Math.min(25000,Math.max(15000,15000+(n-16)*600))/1000)*1000;G.left=G.limit;
   const g=G;let last=Date.now();
   G.clk=setInterval(()=>{
     const now=Date.now(),dt=now-last;last=now;
@@ -813,9 +815,11 @@ function startClock(){
     g.left-=dt;drawClock();
     if(g.left<=0&&!g.lockPending){clearInterval(g.clk);g.timedOut=true;g.heardAs=curGameText();commitTail();answerG(-1,true)}
   },100);
-  drawClock();
+  G.lastSec=G.lastW=null;drawClock();
 }
-function drawClock(){const l=Math.max(0,G.left);$('gProg').style.width=(l/G.limit*100)+'%';$('gProgWrap').classList.toggle('low',l<5000);$('gCount').textContent=`Question ${G.done+1} · ${Math.ceil(l/1000)}s`}
+function drawClock(){const l=Math.max(0,G.left),w=(l/G.limit*100).toFixed(1)+'%',sec=Math.ceil(l/1000);
+  if(w!==G.lastW){G.lastW=w;$('gProg').style.width=w}
+  if(sec!==G.lastSec){G.lastSec=sec;$('gProgWrap').classList.toggle('low',l<5000);$('gCount').textContent=`Question ${G.done+1} · ${sec}s`}}
 function hintG(){
   if(!G||G.state!=='q'||G.hint||G.kind==='speed')return;G.hint=true;$('gHint').disabled=true;
   if(G.kind==='listen'){const L=lq[G.cur.x.jp];$('gQ').innerHTML=`<p class="qline" lang="ja">${rubyHtml(L.parts)}</p>`}
@@ -848,10 +852,11 @@ function fullMatch(t,alts){
 // Dictation often drops little particles (は, が, を…). If the only thing missing is up to
 // 3 of those inside the line (never the first or last sound), it still counts.
 const PART_CH='はがをにでともへのねよかなやわっ';
+function combosOf(alts){if(!alts.list)alts.list=[...new Set([alts.whole,...combos(alts,64)])];return alts.list}
 function combos(alts,cap){let out=[''];for(const part of alts.parts){const nx=[];for(const o of out)for(const a of part)nx.push(o+a);out=nx.slice(0,cap)}return out}
 function looseMatch(t,alts){
   if(!t)return false;
-  for(const c of [alts.whole,...combos(alts,64)]){
+  for(const c of combosOf(alts)){
     if(t.length<c.length*.7||t.length>c.length)continue;
     // dp[j] = fewest dropped particles to line up c[0..i) with t[0..j)
     let dp=new Array(t.length+1).fill(99);dp[0]=0;
@@ -870,7 +875,7 @@ function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let prev=A
   for(let i=1;i<=a.length;i++){const cur=[i];let lo=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,cur[j])}if(lo>max)return max+1;prev=cur}return prev[b.length]}
 function closeness(t,alts){
   let bestD=99;
-  for(const c of [alts.whole,...combos(alts,64)]){
+  for(const c of combosOf(alts)){
     if(c.length<4||!t.endsWith(c.slice(-1)))continue; // you have to have said the ending
     const max=Math.max(2,Math.floor(c.length/5));const d=lev(t,c,max);if(d<=max)bestD=Math.min(bestD,d);
   }
@@ -890,8 +895,10 @@ async function judge(g,text){
   }catch(e){if(G===g)setS('gStatus',e.message,true)}finally{g.judging=false}
 }
 function curGameText(){const b=boxes.game;return b.segs.join('')+(box===b?liveTail:'')}
+function scheduleCheck(){clearTimeout(G.chk);const g=G;G.chk=setTimeout(()=>{if(G===g&&g.state==='q')gameCheck()},150)}
 function gameCheck(){
   const b=boxes.game,text=b.segs.join('')+(box===b?liveTail:''),t=normG(text),tj=normJ(text);
+  if(text===G.lastText)return;G.lastText=text;
   let mi=G.opts.findIndex(o=>fullMatch(t,o.alts)),loose=false;
   if(mi<0){mi=G.opts.findIndex(o=>looseMatch(t,o.alts));loose=mi>=0}
   if(mi<0&&t){const ds=G.opts.map(o=>closeness(t,o.alts));const m=Math.min(...ds);
@@ -901,7 +908,7 @@ function gameCheck(){
   $('gOpts').querySelectorAll('[data-o]').forEach((el,i)=>el.classList.toggle('hot',i===hot));
   clearTimeout(G.timer);
   G.lockPending=mi>=0;
-  if(mi>=0){setS('gStatus',loose?'Close enough (the mic misheard a little). Pause to lock it in.':'That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){g.heardAs=curGameText();commitTail();answerG(mi)}},G.kind==='speed'?500:800)}
+  if(mi>=0){setS('gStatus',loose?'Close enough (the mic misheard a little). Pause to lock it in.':'That matches. Pause to lock it in.');const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q'){g.heardAs=curGameText();commitTail();answerG(mi)}},G.kind==='speed'?450:700)}
   else{setS('gStatus',text?'Keep going. 取り消し undoes, 全部消して clears.':'');if(text){const g=G;G.timer=setTimeout(()=>judge(g,text),1500)}}
 }
 function answerG(i,shown){
