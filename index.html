@@ -18,11 +18,12 @@ button{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 .hide{display:none!important}
-header{display:flex;align-items:center;gap:8px;padding:12px 0 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 .brand{font-weight:700;font-size:18px;margin-right:auto;display:flex;align-items:center;gap:7px}
 .brand small{font-size:11px;font-weight:400;color:var(--mute)}
 .stamp{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--red);color:#fff;font-size:16px}
-.tabs{display:flex;gap:2px;background:var(--panel);border-radius:10px;padding:3px}
+.tabs{display:flex;gap:2px;background:var(--panel);border-radius:10px;padding:3px;width:100%}
+.tabs button{flex:1 1 auto;white-space:nowrap;padding:0 6px}
 .tabs button{border:0;background:transparent;min-height:36px;padding:0 10px;border-radius:8px;font-size:13px}
 .tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:700}
 .micbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);padding:6px 0;min-height:32px}
@@ -99,6 +100,23 @@ h1{font-size:22px;line-height:1.25;margin:14px 0 10px}
 .meta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--mute);margin-top:6px}
 .meta button{min-height:34px;margin-left:auto;font-size:13px;padding:0 12px}
 .empty{color:var(--mute);text-align:center;padding:36px 12px}
+.opts button.okb{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opts button.bad{border:2px solid var(--red);background:var(--redsoft);opacity:.8}
+.gbar{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gbar>span{display:flex;flex-direction:column}.gbar>span:first-child{margin-right:auto}
+.gbar small{font-size:12px;color:var(--mute)}.gbar .gsc{align-items:flex-end}.gbar .gsc b{font-size:18px}.gbar .gsc small{color:var(--redink);font-weight:700}
+.timer{font-size:52px;font-weight:700;color:var(--red);line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.gcard{display:flex;width:100%;text-align:left;align-items:center;gap:12px;border-radius:16px;padding:14px;margin-top:10px;min-height:72px}
+.gcard span{flex:1;display:flex;flex-direction:column;gap:2px}.gcard b{font-size:17px}.gcard small{font-size:13px;color:var(--mute);font-weight:400}
+.gcard em{font-style:normal;display:flex;flex-direction:column;align-items:flex-end;font-size:11px;color:var(--mute)}.gcard em b{font-size:16px;color:var(--redink)}
+.gap{font-size:clamp(22px,6vw,28px);line-height:2;font-weight:500;margin:4px 0}
+.gap u{display:inline-block;min-width:4em;text-decoration:none;border-bottom:3px solid var(--red);color:var(--red);text-align:center}
+.speak{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:8px}
+.speak button{width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:24px;flex-shrink:0;padding:0}
+.qline{font-size:20px;line-height:2;margin:6px 0 0}
+.enrow{display:flex;gap:8px;margin-top:14px}.enrow input{flex:1;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
+.big{font-size:44px;font-weight:700;line-height:1.1;margin:10px 0 0}
+.miss{list-style:none;margin:6px 0 0;padding:0}.miss li{padding:8px 0;border-bottom:1px solid var(--line)}.miss li small{display:block;color:var(--mute);font-size:13px}
 pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -106,10 +124,12 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.5</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v2.6</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
+    <button role="tab" id="tabLearn" aria-selected="false">Learn</button>
+    <button role="tab" id="tabPlay" aria-selected="false">Play</button>
     <button role="tab" id="tabSaved" aria-selected="false">Saved <span id="savedCount">0</span></button>
     <button role="tab" id="tabSet" aria-selected="false" aria-label="Settings">⚙︎</button>
   </div>
@@ -198,6 +218,53 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   </div>
 </section>
 
+<!-- LEARN -->
+<section id="learnView" class="hide">
+  <h1>Add something you want to say</h1>
+  <p class="note">Say it in Japanese, then <b lang="ja">以上</b>. Only know it in English? Type it below.</p>
+  <div id="learnBox" class="box"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
+  <div class="row"><button id="learnMic" class="mic" type="button">Mic</button><button id="learnDone" class="go" type="button"><b aria-hidden="true">。</b>Done</button></div>
+  <form class="enrow" id="learnEnForm"><input id="learnEn" lang="en" placeholder="Type it in English" autocomplete="off" enterkeyhint="go" aria-label="Type it in English"><button type="submit">Go</button></form>
+  <div class="cheat"><p>Voice commands</p><div>
+    <span><b lang="ja">以上</b> done</span><span><b lang="ja">セーブ</b> add to word bank</span>
+    <span><b lang="ja">ネクスト</b> next phrase</span><span><b lang="ja">取り消し</b> undo</span>
+    <span><b lang="ja">クリア</b> clear</span><span><b lang="ja">訂正</b> + word: fix</span></div></div>
+  <div id="learnStatus" class="status" role="status"></div>
+  <div id="learnResult" class="result hide"></div>
+  <p class="note" id="bankNote" style="margin-top:16px"></p>
+</section>
+
+<!-- PLAY -->
+<section id="playView" class="hide">
+  <div id="pMenu">
+    <h1>Play</h1>
+    <p class="note" id="pBank"></p>
+    <div id="pGames"></div>
+    <p class="note" style="margin-top:14px">Every game uses your whole bank: Read, Watch and Learn. Lines you miss come back sooner.</p>
+  </div>
+  <div id="pGame" class="hide">
+    <div class="gbar"><span><b id="gName"></b><small id="gCount"></small></span><span class="gsc"><b id="gScore">0</b><small id="gStreak"></small></span></div>
+    <div class="prog" id="gProgWrap"><i id="gProg"></i></div>
+    <div id="gTimer" class="timer hide"></div>
+    <div id="gPrompt"></div>
+    <div class="opts" id="gOpts" lang="ja"></div>
+    <div class="hear"><em id="gHearLabel">Listening</em><span id="gHear" lang="ja"></span></div>
+    <div id="gResult"></div>
+    <div id="gStatus" class="status" role="status"></div>
+    <div class="row"><button id="gHint" type="button" style="flex:1">Hint</button><button id="gShow" type="button" style="flex:1">Answer</button><button id="gNext" class="go hide" type="button">Next</button></div>
+    <div class="cheat" id="gCheat"></div>
+    <div class="row"><button id="gQuit" type="button">Quit game</button></div>
+  </div>
+  <div id="pEnd" class="hide">
+    <h1 id="eTitle"></h1>
+    <p class="big" id="eScore"></p>
+    <p class="note" id="eNote"></p>
+    <ul class="miss" id="eMiss"></ul>
+    <div class="row"><button id="eAgain" class="go" type="button">Play again</button><button id="eBack" type="button" style="flex:1;min-height:54px">All games</button></div>
+    <div class="cheat"><p>Say it instead of tapping</p><div><span><b lang="ja">ネクスト</b> play again</span></div></div>
+  </div>
+</section>
+
 <!-- SAVED -->
 <section id="savedView" class="hide">
   <div class="deckbar"><button id="exportNew" class="primary" type="button">Export new to Anki</button><button id="exportAll" type="button">Export all</button><button id="backupBtn" type="button">Backup</button></div>
@@ -215,13 +282,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v2.5.</p>
+  <p id="updNote" class="note">You're on Yomu v2.6.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='2.5';
+const VERSION='2.6';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -237,8 +304,8 @@ $('ctx').value=ls.get('yomu.ctx','');$('ctx').onchange=()=>ls.set('yomu.ctx',$('
 
 // ---------- tabs ----------
 let tab='read';
-const views={read:'readView',watch:'watchView',saved:'savedView',set:'setView'},tabs={read:'tabRead',watch:'tabWatch',saved:'tabSaved',set:'tabSet'};
-function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v==='saved')renderList();if(v==='watch')renderWatch();consume();setBox();}
+const views={read:'readView',watch:'watchView',learn:'learnView',play:'playView',saved:'savedView',set:'setView'},tabs={read:'tabRead',watch:'tabWatch',learn:'tabLearn',play:'tabPlay',saved:'tabSaved',set:'tabSet'};
+function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v!=='play')leavePlay();if(v==='saved')renderList();if(v==='watch')renderWatch();if(v==='learn')renderBank();if(v==='play')renderPlay();consume();setBox();}
 for(const k in tabs)$(tabs[k]).onclick=()=>show(k);
 
 // ---------- backend ----------
@@ -277,7 +344,8 @@ let rec=null,running=false,typing=false,last=null,hIdx=0,skipIdx=-1,skipText='',
 const micLog=[];function mlog(t){micLog.push(new Date().toLocaleTimeString()+' '+t);if(micLog.length>16)micLog.shift();$('micLog').textContent=micLog.join('\n')}
 const CMD=[['done',['以上','いじょう','イジョウ']],['answer',['答え','こたえ','コタエ']],['undo',['取り消し','取消し','取消','とりけし','トリケシ']],
   ['clear',['全部消して','ぜんぶけして','全部けして','クリア','くりあ','clear']],['fix',['訂正','ていせい','テイセイ']],['save',['セーブ','せーぶ','セイブ','せいぶ','西部','西武','政府','保存','ほぞん','save']],
-  ['next',['ネクスト','ねくすと','next']],['start',['スタート','すたーと','start']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ','capture']]];
+  ['next',['ネクスト','ねくすと','next']],['start',['スタート','すたーと','start']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ','capture']],
+  ['hint',['ヒント','ひんと','hint']],['repeat',['リピート','りぴーと','repeat']]];
 const CMD_RE=new RegExp('('+CMD.flatMap(c=>c[1]).sort((a,b)=>b.length-a.length).join('|')+')','i');
 const canon=w=>(CMD.find(c=>c[1].some(x=>x.toLowerCase()===w.toLowerCase()))||[''])[0];
 const cleanSeg=s=>String(s||'').replace(/^[\s、。,.!?！？]+|[\s、,]+$/g,'');
@@ -285,7 +353,7 @@ function segs(){const out=[];if(!last)return out;for(let i=hIdx;i<last.length;i+
 function consume(){clearTimeout(cmdTimer);if(!last||!last.length){hIdx=0;skipIdx=-1;skipText='';return}hIdx=last.length-1;skipIdx=hIdx;skipText=last[hIdx][0].transcript}
 function micUI(){
   $('micbar').classList.toggle('on',running);$('micText').textContent=!running?'Mic off':typing?'Mic on · typing':'Mic on · listening for commands';$('micOff').classList.toggle('hide',!running);
-  for(const id of ['setupMic','readMic','capMic','retellMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
+  for(const id of ['setupMic','readMic','capMic','retellMic','learnMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
   renderBox();
 }
 function setTyping(on){if(on&&!typing)consume();typing=on;micUI()}
@@ -298,7 +366,7 @@ function getRec(){
   rec.onend=()=>{mlog('mic off');running=false;typing=false;micUI();alertS('The mic turned off. Tap Mic to turn it back on.')};
   return rec;
 }
-function alertS(t){const id=tab==='read'?'readStatus':wStage==='setup'?'setupStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
+function alertS(t){const id=tab==='read'?'readStatus':tab==='learn'?'learnStatus':tab==='play'?'gStatus':tab!=='watch'?null:wStage==='setup'?'setupStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
 function startMic(withTyping){
   if(!SR){alertS('This browser has no speech recognition. Use Safari and turn on Dictation.');return false}
   if(running){if(withTyping!==undefined)setTyping(withTyping);return true}
@@ -307,7 +375,7 @@ function startMic(withTyping){
 }
 function micTap(){if(!running)startMic(true);else setTyping(!typing)}
 $('micOff').onclick=()=>{typing=false;if(rec&&running){try{rec.stop()}catch(e){}}micUI()};
-for(const id of ['setupMic','readMic','capMic','retellMic'])$(id).onclick=micTap;
+for(const id of ['setupMic','readMic','capMic','retellMic','learnMic'])$(id).onclick=micTap;
 
 let liveTail='';
 function onTail(){
@@ -315,6 +383,7 @@ function onTail(){
   liveTail=typing&&box?(m?tail.slice(0,m.index):tail):'';
   renderBox();
   if(tab==='watch'&&wStage==='quiz')quizHear(m?tail.slice(0,m.index):tail);
+  if(tab==='play'&&G&&G.state==='q'&&!G.speaking)gameHear(m?tail.slice(0,m.index):tail);
   clearTimeout(cmdTimer);
   if(m)cmdTimer=setTimeout(fireCmd,canon(m[1])==='fix'?1400:700);
 }
@@ -336,8 +405,8 @@ function fireCmd(){
   renderBox();
 }
 // boxes
-const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]}};
-function setBox(){box=tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
+const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]}};
+function setBox(){box=tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
 function renderBox(){
   for(const k in boxes){
     const b=boxes[k],el=$(b.el),on=box===b&&typing&&running;
@@ -359,10 +428,12 @@ function handleCmd(cmd,before,after){
   if(boxCmd(cmd,before,after))return;
   if(tab==='read')readCmd(cmd);
   else if(tab==='watch')watchCmd(cmd);
+  else if(tab==='learn')learnCmd(cmd);
+  else if(tab==='play')playCmd(cmd);
 }
 
 // ---------- READ ----------
-let readStage='input',readCur=null,lastJp='';
+let readStage='input',readCur=null,lastJp='',learnStage='input',G=null;
 function readCmd(cmd){
   if(readStage==='input'&&cmd==='done')readAnalyze();
   else if(readStage==='result'){if(cmd==='answer')toggleReveal($('readResult'));else if(cmd==='save')readSave();else if(cmd==='next')readNext()}
@@ -541,6 +612,230 @@ async function submitRetell(){
 }
 $('retellSkip').onclick=finishEpisode;$('retellFinish').onclick=finishEpisode;
 function finishEpisode(){if(ep){ep.reviewed=true;saveEps()}setTyping(false);quiz=null;ep=null;stage('setup');renderWatch();const n=$('wEp');n.value=String((+n.value||0)+1)}
+
+// ---------- LEARN ----------
+// Your own word bank: say a phrase in Japanese, or type it in English, and save it.
+let learnCur=null;
+function renderBank(){const n=pool().length;$('bankNote').textContent=`Word bank: ${n} phrase${n===1?'':'s'} from Read, Watch and Learn. Play with them in the Play tab.`}
+function learnCmd(cmd){
+  if(learnStage==='input'&&cmd==='done')learnAnalyze(false);
+  else if(learnStage==='result'){if(cmd==='save')learnSave();else if(cmd==='next')learnNext()}
+}
+$('learnDone').onclick=()=>{if(learnStage==='input'){commitTail();learnAnalyze(false)}};
+$('learnEnForm').onsubmit=ev=>{ev.preventDefault();if(learnStage!=='busy'){$('learnEn').blur();learnAnalyze(true)}};
+async function learnAnalyze(fromEn){
+  const b=boxes.learn,text=fromEn?$('learnEn').value.trim():b.segs.join('').trim();
+  if(!text){setS('learnStatus',fromEn?'Type something in English first.':'Say a phrase first, or type it in English.',true);return}
+  learnStage='busy';setBox();$('learnDone').disabled=true;setS('learnStatus',fromEn?'Finding a natural way to say it…':'Breaking it down…');
+  try{
+    if(fromEn){const v=(await call({mode:'analyze',lang:'en',text})).result;if(!v||!v.japanese)throw new Error('Something went wrong. Try again.');learnCur=normA(v,'Learn')}
+    else learnCur=await analyze(text,'Learn: a phrase the learner wants to be able to say','',b.fixes);
+    learnCur.src='Learn';
+    const dup=cards.some(c=>c.jp===learnCur.jp);
+    learnStage='result';setBox();
+    setS('learnStatus',dup?'This one is already in your bank. Say ネクスト for the next phrase.':'Say セーブ to add it to your bank, ネクスト to skip.');
+    const R=$('learnResult');R.classList.remove('hide');
+    R.innerHTML=breakdownHtml(learnCur,false)+`<div class="row"><button class="dark" id="lSave" type="button" style="flex:1;min-height:52px"${dup?' disabled':''}>${dup?'Already saved':'Save to bank'}</button><button id="lNext" type="button" style="flex:1;min-height:52px">Next phrase</button></div>`;
+    if(dup)learnCur.saved=true;
+    $('lSave').onclick=learnSave;$('lNext').onclick=learnNext;
+    R.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){learnStage='input';setBox();setS('learnStatus',e.message,true)}finally{$('learnDone').disabled=false}
+}
+function learnSave(){if(!learnCur||learnCur.saved)return;saveCard(learnCur,'Learn');learnCur.saved=true;const b=$('lSave');if(b){b.textContent='Saved';b.disabled=true}setS('learnStatus','Saved to your bank. Say ネクスト for the next phrase.');renderBank()}
+function learnNext(){boxes.learn.segs=[];boxes.learn.fixes=[];learnCur=null;learnStage='input';$('learnEn').value='';$('learnResult').classList.add('hide');setS('learnStatus','');consume();setBox();renderBank();window.scrollTo({top:0,behavior:'smooth'})}
+
+// ---------- PLAY ----------
+// Everything you've saved or captured, in one pool. Games are answered by saying the line.
+function pool(){
+  const m=new Map();
+  for(const c of cards)if(c.jp&&!m.has(c.jp))m.set(c.jp,{jp:c.jp,parts:c.parts||[],en:c.en||'',words:c.words||[]});
+  for(const e of eps)for(const l of e.lines)if(l.a&&l.a.jp&&!m.has(l.a.jp))m.set(l.a.jp,{jp:l.a.jp,parts:l.a.parts||[],en:l.a.en||'',words:l.a.words||[]});
+  return [...m.values()].filter(x=>x.en);
+}
+// Simple spaced repetition (Leitner boxes): right moves a line up a box, wrong sends it back to box 0.
+let stats=jget('yomu.stats',{});const saveStats=()=>ls.set('yomu.stats',JSON.stringify(stats));
+const BOX_DAYS=[0,1,2,4,8,16];
+function grade(jp,ok){const st=stats[jp]||{b:0,d:0};st.b=ok?Math.min(5,st.b+1):0;st.d=Date.now()+BOX_DAYS[st.b]*864e5;stats[jp]=st;saveStats()}
+function pickItems(list,n){
+  const now=Date.now();
+  return list.map(x=>{const st=stats[x.jp];return {x,due:!st||st.d<=now?0:1,b:st?st.b:-1,r:Math.random()}})
+    .sort((a,b)=>a.due-b.due||a.b-b.b||a.r-b.r).slice(0,n).map(o=>o.x);
+}
+const dueCount=list=>{const now=Date.now();return list.filter(x=>!stats[x.jp]||stats[x.jp].d<=now).length};
+let best=jget('yomu.best',{});
+const GAMES={
+  say:{name:'Say It',desc:'See the English, say the Japanese line'},
+  gap:{name:'Fill the Gap',desc:'A word is missing. Say the whole sentence'},
+  listen:{name:'Listen & Answer',desc:'Hear a line in Japanese, say your reply'},
+  speed:{name:'Speed Round',desc:'60 seconds of Say It. Keep the streak alive'}
+};
+function renderPlay(){
+  if(G&&G.state!=='end')return;
+  if(!G){pShow('menu')}
+  const P=pool();
+  $('pBank').textContent=`${P.length} phrase${P.length===1?'':'s'} in your bank · ${dueCount(P)} due for review`;
+  $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span><em>Best<b>${(best[k]||0).toLocaleString()}</b></em></button>`).join('');
+  $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
+}
+function pShow(w){$('pMenu').classList.toggle('hide',w!=='menu');$('pGame').classList.toggle('hide',w!=='game');$('pEnd').classList.toggle('hide',w!=='end')}
+function leavePlay(){
+  if(!G)return;
+  if(G.kind==='speed'&&G.state!=='end'){clearInterval(G.tick);clearTimeout(G.auto);G=null;pShow('menu')}
+  try{speechSynthesis.cancel()}catch(e){}
+}
+
+// speaking (Listen & Answer). The mic hears the phone talking, so what it hears meanwhile is thrown away.
+let ttsVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();ttsVoice=vs.find(v=>/^ja/i.test(v.lang)&&/(Kyoko|O-ren|Otoya|Hattori)/.test(v.name))||vs.find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function primeTTS(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function speak(text){
+  if(!('speechSynthesis' in window)){setS('gStatus','This browser can\'t speak. Say ヒント to see the line.',true);return}
+  const g=G;try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.9;if(ttsVoice)u.voice=ttsVoice;
+  g.speaking=true;$('gHearLabel').textContent='Speaking…';$('gHear').textContent='';
+  let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>{consume();if(G===g){g.speaking=false;$('gHearLabel').textContent=running?'Your turn':'Mic off · tap a reply'}},300)};
+  u.onend=end;u.onerror=end;setTimeout(end,1500+text.length*260);
+  speechSynthesis.speak(u);
+}
+
+function startGame(kind){
+  const all=pool();
+  if(all.length<2){G=null;pShow('menu');$('pBank').textContent='Save at least 2 phrases first (Read, Watch or Learn), then come back.';return}
+  startMic(false);if(kind==='listen')primeTTS();
+  let items;
+  if(kind==='gap'){items=pickItems(all.filter(x=>gapPick(x)),10);if(!items.length){$('pBank').textContent='None of your phrases have a word to blank out yet. Save a few more.';return}}
+  else items=kind==='speed'?shuffle(all):pickItems(all,10);
+  G={kind,all,items,queue:items.map(x=>({x,retried:false})),total:items.length,done:0,score:0,streak:0,bestStreak:0,correct:0,missed:[],state:'load',cur:null,opts:[],hint:false,speaking:false,timer:null,auto:null,tick:null};
+  pShow('game');$('gName').textContent=GAMES[kind].name;$('gResult').innerHTML='';$('gOpts').innerHTML='';setS('gStatus','');
+  $('gTimer').classList.toggle('hide',kind!=='speed');$('gProgWrap').classList.toggle('hide',kind==='speed');
+  $('gCheat').innerHTML='<p>Say it instead of tapping</p><div>'+(kind==='speed'?'<span><b lang="ja">ネクスト</b> skip (breaks streak)</span><span><b lang="ja">答え</b> show it (breaks streak)</span>':
+    (kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (half points)</span>':'<span><b lang="ja">ヒント</b> show furigana (half points)</span>')+'<span><b lang="ja">答え</b> show the answer</span><span><b lang="ja">ネクスト</b> skip / next</span>')+'</div>';
+  $('gHint').classList.toggle('hide',kind==='speed');
+  scoreUI();
+  if(kind==='listen')loadReplies().then(()=>{if(G&&G.kind==='listen')nextG()},e=>{if(G&&G.kind==='listen'){$('gPrompt').innerHTML='';setS('gStatus',e.message,true);G.state='err'}});
+  else nextG();
+  if(kind==='speed'){G.end=Date.now()+60000;const g=G;G.tick=setInterval(()=>{if(G!==g){clearInterval(g.tick);return}const left=Math.max(0,g.end-Date.now());$('gTimer').textContent=`0:${String(Math.ceil(left/1000)).padStart(2,'0')}`;if(!left)endGame()},200);$('gTimer').textContent='1:00'}
+}
+// Listen & Answer needs a line that each saved phrase answers. Made once per phrase and kept.
+let lq=jget('yomu.lq',{});
+async function loadReplies(){
+  const need=G.items.filter(x=>!lq[x.jp]);
+  if(need.length){
+    $('gPrompt').innerHTML='<p class="note">Writing questions for your phrases…</p>';
+    const r=(await call({mode:'replies',items:need.map(x=>({jp:x.jp,en:x.en}))})).result;
+    const arr=r&&Array.isArray(r.items)?r.items:null;
+    if(!arr)throw new Error('Update Code.gs to the newest version to play Listen & Answer.');
+    need.forEach((x,i)=>{const q=arr[i];if(q&&q.q)lq[x.jp]={q:String(q.q),parts:Array.isArray(q.parts)&&q.parts.length?q.parts.map(p=>({t:String(p.t??''),r:p.r?String(p.r):''})):[{t:String(q.q),r:''}],en:String(q.en||'')}});
+    ls.set('yomu.lq',JSON.stringify(lq));
+  }
+  G.queue=G.queue.filter(o=>lq[o.x.jp]);G.total=G.queue.length;
+  if(!G.total)throw new Error('Could not make questions. Try again.');
+}
+// Fill the Gap: blank out one word of the line that you can see in it.
+function gapPick(x){
+  const c=[];
+  for(const w of x.words||[])if(w.w&&w.w.length<=8&&x.jp.includes(w.w)&&!/^[ぁ-ゖ]$/.test(w.w))c.push({t:w.w,r:w.r||''});
+  if(!c.length)for(const p of x.parts||[])if(hasKanji(p.t)&&x.jp.includes(p.t))c.push({t:p.t,r:p.r||''});
+  return c.length?c[Math.floor(Math.random()*c.length)]:null;
+}
+function wordPool(except){const m=new Map();for(const y of G.all){if(y.jp===except.jp)continue;for(const w of y.words||[])if(w.w&&w.w.length<=8)m.set(w.w,{t:w.w,r:w.r||''});for(const p of y.parts||[])if(hasKanji(p.t))m.set(p.t,{t:p.t,r:p.r||''})}return [...m.values()]}
+
+function optsFor(x){
+  const others=shuffle(G.all.filter(y=>y.jp!==x.jp)).slice(0,3);
+  return shuffle([{...x,ans:true},...others]).map(o=>({jp:o.jp,parts:o.parts,ans:!!o.ans,n1:normJ(o.jp),n2:normJ(reading(o.parts))}));
+}
+function nextG(){
+  clearTimeout(G.auto);clearTimeout(G.timer);
+  if(G.kind==='speed'&&!G.queue.length)G.queue=shuffle(G.all).map(x=>({x,retried:false}));
+  if(!G.queue.length){endGame();return}
+  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';
+  $('gResult').innerHTML='';setS('gStatus','');$('gHear').textContent='';
+  $('gNext').classList.add('hide');$('gHint').disabled=false;$('gShow').disabled=false;
+  $('gCount').textContent=G.kind==='speed'?`${G.correct} right`:`Question ${G.done+1} of ${G.total}`;
+  $('gProg').style.width=(G.done/Math.max(1,G.total)*100)+'%';
+  if(G.kind==='gap'){
+    const w=gapPick(x),i=x.jp.indexOf(w.t);q.before=x.jp.slice(0,i);q.after=x.jp.slice(i+w.t.length);q.word=w;
+    const wrong=shuffle(wordPool(x).filter(o=>o.t!==w.t&&!x.jp.includes(o.t))).sort((a,b)=>Math.abs(a.t.length-w.t.length)-Math.abs(b.t.length-w.t.length)).slice(0,3);
+    G.opts=shuffle([{...w,ans:true},...wrong]).map(o=>({t:o.t,r:o.r,ans:!!o.ans,n1:normJ(q.before+o.t+q.after),n2:normJ(q.before+(o.r||o.t)+q.after)}));
+    $('gPrompt').innerHTML=`<p class="note">Say the whole sentence with the right word</p><p class="gap" lang="ja">${esc(q.before)}<u>？</u>${esc(q.after)}</p><p style="font-size:16px;margin:0">“${esc(x.en)}”</p>`;
+  }else{
+    G.opts=optsFor(x);
+    if(G.kind==='listen'){
+      $('gPrompt').innerHTML=`<div class="speak"><button type="button" id="gSpeak" aria-label="Play it again">🔊</button><span><b>Listen, then say your reply</b><br><small class="note">Say <b lang="ja">リピート</b> to hear it again</small></span></div><div id="gQ"></div>`;
+      $('gSpeak').onclick=()=>speak(lq[x.jp].q);
+    }else $('gPrompt').innerHTML=`<p class="note">${G.kind==='speed'?'Say it fast':'Say the Japanese for'}</p><h1 style="margin-top:2px">“${esc(x.en)}”</h1>`;
+  }
+  renderOpts();
+  $('gHearLabel').textContent=running?'Listening':'Mic off · tap an answer';
+  consume();
+  if(G.kind==='listen')speak(lq[x.jp].q);
+}
+// Furigana stays hidden so you practise reading; ヒント shows it (Speed Round always shows it).
+function renderOpts(){
+  const furi=G.kind==='speed'||G.hint;
+  $('gOpts').innerHTML=G.opts.map((o,i)=>{
+    const body=G.kind==='gap'?(furi&&o.r&&hasKanji(o.t)?`<ruby>${esc(o.t)}<rt>${esc(o.r)}</rt></ruby>`:esc(o.t)):(furi?rubyHtml(o.parts):esc(o.jp));
+    return `<button type="button" data-o="${i}"${G.kind==='speed'||G.kind==='gap'?' style="font-size:18px"':''}><span>${body}</span></button>`}).join('');
+  if(G.kind==='gap'||G.kind==='speed'){$('gOpts').style.display='grid';$('gOpts').style.gridTemplateColumns='repeat(2,minmax(0,1fr))'}else{$('gOpts').style.display='';$('gOpts').style.gridTemplateColumns=''}
+  $('gOpts').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(G.state==='q')answerG(+b.dataset.o)});
+}
+function hintG(){
+  if(!G||G.state!=='q'||G.hint||G.kind==='speed')return;G.hint=true;$('gHint').disabled=true;
+  if(G.kind==='listen'){const L=lq[G.cur.x.jp];$('gQ').innerHTML=`<p class="qline" lang="ja">${rubyHtml(L.parts)}</p>`}
+  else renderOpts();
+  setS('gStatus','Hint used: this one is worth half.');
+}
+function gameHear(text){
+  $('gHear').textContent=text;
+  const t=normJ(text);const sc=G.opts.map(o=>Math.max(dice(t,o.n1),dice(t,o.n2)));
+  let bestV=-1,bi=-1,second=0;sc.forEach((v,i)=>{if(v>bestV){second=Math.max(second,bestV);bestV=v;bi=i}else if(v>second)second=v});
+  $('gOpts').querySelectorAll('[data-o]').forEach((b,i)=>b.classList.toggle('hot',i===bi&&bestV>=.3));
+  clearTimeout(G.timer);
+  const need=G.kind==='gap'?.6:.5;
+  if(bestV>=need&&bestV-second>=.1){const g=G;G.timer=setTimeout(()=>{if(G===g&&g.state==='q')answerG(bi)},G.kind==='speed'?550:900)}
+}
+function answerG(i,shown){
+  clearTimeout(G.timer);if(G.state!=='q')return;G.state='a';
+  const q=G.cur,x=q.x,ok=!shown&&G.opts[i]&&G.opts[i].ans;
+  grade(x.jp,ok);
+  let pts=0;
+  if(ok){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):(G.hint?50:100);G.score+=pts}
+  else{G.streak=0;if(!G.missed.some(m=>m.jp===x.jp))G.missed.push(x);if(G.kind!=='speed'&&!q.retried)G.queue.push({...q,retried:true,before:undefined})}
+  G.done++;scoreUI();
+  $('gOpts').querySelectorAll('[data-o]').forEach((b,j)=>{b.classList.remove('hot');if(G.opts[j].ans)b.classList.add('okb');else if(j===i)b.classList.add('bad')});
+  $('gHint').disabled=true;$('gShow').disabled=true;
+  if(G.kind==='speed'){
+    setS('gStatus',ok?`+${pts}${G.streak>=3?` · streak ×${G.streak>=6?3:2}`:''}`:`Answer: ${x.jp}`,!ok);
+    const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},ok?450:1400);return;
+  }
+  const L=G.kind==='listen'?lq[x.jp]:null;
+  const head=ok?`<div class="verdict ok">✓ Correct · +${pts}</div>`:shown?`<div class="verdict no">Here's the answer</div>`:`<div class="verdict no">Not quite</div>`;
+  $('gResult').innerHTML=head+(L?`<p class="note" style="margin-top:8px">They said</p><p class="qline" lang="ja" style="margin:0">${rubyHtml(L.parts)}</p><p style="margin:0">${esc(L.en)}</p><p class="note" style="margin-top:8px">You reply</p>`:'')+
+    `<p class="jp" lang="ja" style="font-size:24px">${rubyHtml(x.parts)}</p><p style="font-size:16px;margin:0">${esc(x.en)}</p>`+(ok?'':'<p class="note">This one comes back at the end.</p>');
+  $('gNext').classList.remove('hide');setS('gStatus',ok?'':'Say ネクスト when you\'re ready.');
+  if(ok){const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},1800)}
+}
+function scoreUI(){$('gScore').textContent=G.score.toLocaleString();$('gStreak').textContent=G.streak>=2?`Streak ${G.streak}${G.kind==='speed'&&G.streak>=3?` · ×${G.streak>=6?3:2}`:''}`:''}
+function endGame(){
+  if(!G)return;clearInterval(G.tick);clearTimeout(G.auto);clearTimeout(G.timer);try{speechSynthesis.cancel()}catch(e){}
+  G.state='end';const k=G.kind,isBest=G.score>(best[k]||0);if(isBest){best[k]=G.score;ls.set('yomu.best',JSON.stringify(best))}
+  pShow('end');
+  $('eTitle').textContent=GAMES[k].name+(isBest&&G.score?' · New best!':'');
+  $('eScore').textContent=G.score.toLocaleString();
+  $('eNote').textContent=k==='speed'?`${G.correct} right in 60 seconds · best streak ${G.bestStreak} · best score ${(best[k]||0).toLocaleString()}`:`${G.correct} right · best streak ${G.bestStreak} · best score ${(best[k]||0).toLocaleString()}`;
+  $('eMiss').innerHTML=G.missed.length?`<li style="border:0;padding-bottom:0"><b>Practise these</b></li>`+G.missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts)}</span><small>${esc(x.en)}</small></li>`).join(''):'';
+  consume();
+}
+$('gHint').onclick=hintG;$('gShow').onclick=()=>{if(G&&G.state==='q')answerG(-1,true)};$('gNext').onclick=()=>{if(G&&G.state==='a')nextG()};
+$('gQuit').onclick=()=>{if(!G)return;if(G.kind==='speed'||G.done)endGame();else{leavePlay();G=null;renderPlay()}};
+$('eAgain').onclick=()=>startGame(G?G.kind:'say');$('eBack').onclick=()=>{G=null;renderPlay()};
+function playCmd(cmd){
+  if(!G)return;
+  if(G.state==='q'){if(cmd==='answer'||cmd==='next')answerG(-1,true);else if(cmd==='hint')hintG();else if(cmd==='repeat'&&G.kind==='listen')speak(lq[G.cur.x.jp].q)}
+  else if(G.state==='a'){if(cmd==='next')nextG();else if(cmd==='repeat'&&G.kind==='listen')speak(lq[G.cur.x.jp].q)}
+  else if(G.state==='end'&&cmd==='next')startGame(G.kind);
+}
 
 // ---------- saved list ----------
 function renderList(){
