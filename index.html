@@ -125,7 +125,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.5</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.6</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -150,7 +150,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <span><b lang="ja">以上</b> done</span><span><b lang="ja">答え</b> show English</span>
     <span><b lang="ja">クリア</b> / <b lang="ja">全部消して</b> clear</span><span><b lang="ja">取り消し</b> undo</span>
     <span><b lang="ja">訂正</b> + word: fix</span><span><b lang="ja">セーブ</b> save card</span>
-    <span><b lang="ja">ネクスト</b> next line</span><span><b lang="ja">保存</b> also saves</span></div></div>
+    <span><b lang="ja">ネクスト</b> next line</span><span><b lang="ja">マイクオフ</b> turn the mic off</span></div></div>
   <div id="readStatus" class="status" role="status"></div>
   <div id="readResult" class="result hide"></div>
 </section>
@@ -283,13 +283,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v3.5.</p>
+  <p id="updNote" class="note">You're on Yomu v3.6.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='3.5';
+const VERSION='3.6';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -346,14 +346,15 @@ const micLog=[];function mlog(t){micLog.push(new Date().toLocaleTimeString()+' '
 const CMD=[['done',['以上','いじょう','イジョウ']],['answer',['答え','こたえ','コタエ']],['undo',['取り消し','取消し','取消','とりけし','トリケシ']],
   ['clear',['全部消して','ぜんぶけして','全部けして','クリア','くりあ','clear']],['fix',['訂正','ていせい','テイセイ']],['save',['セーブ','せーぶ','セイブ','せいぶ','西部','西武','政府','保存','ほぞん','save']],
   ['next',['ネクスト','ねくすと','next']],['start',['スタート','すたーと','start']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ','capture']],
-  ['hint',['ヒント','ひんと','hint']],['repeat',['リピート','りぴーと','repeat']]];
+  ['hint',['ヒント','ひんと','hint']],['repeat',['リピート','りぴーと','repeat']],
+  ['micoff',['マイクオフ','マイク・オフ','マイクおふ','まいくおふ','マイク止めて','マイクを止めて','マイクとめて','マイクをとめて','マイク停止','mic off','Mic off']]];
 const CMD_RE=new RegExp('('+CMD.flatMap(c=>c[1]).sort((a,b)=>b.length-a.length).join('|')+')','i');
 const canon=w=>(CMD.find(c=>c[1].some(x=>x.toLowerCase()===w.toLowerCase()))||[''])[0];
 const cleanSeg=s=>String(s||'').replace(/^[\s、。,.!?！？]+|[\s、,]+$/g,'');
 function segs(){const out=[];if(!last)return out;for(let i=hIdx;i<last.length;i++){let t=last[i][0].transcript;if(i===skipIdx)t=t.startsWith(skipText)?t.slice(skipText.length):'';if(t)out.push(t)}return out}
 function consume(){clearTimeout(cmdTimer);if(!last||!last.length){hIdx=0;skipIdx=-1;skipText='';return}hIdx=last.length-1;skipIdx=hIdx;skipText=last[hIdx][0].transcript}
 function micUI(){
-  $('micbar').classList.toggle('on',running);$('micText').textContent=!running?'Mic off':typing?'Mic on · typing':'Mic on · listening for commands';$('micOff').classList.toggle('hide',!running);
+  $('micbar').classList.toggle('on',running);$('micText').textContent=!running?'Mic off':typing?'Mic on · typing · マイクオフ to stop':'Mic on · listening · マイクオフ to stop';$('micOff').classList.toggle('hide',!running);
   for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
   renderBox();
 }
@@ -428,6 +429,8 @@ function boxCmd(cmd,before,after){
   commit();return false;
 }
 function handleCmd(cmd,before,after){
+  // マイクオフ keeps what you said before it, then turns the mic off (turning it back on needs a tap)
+  if(cmd==='micoff'){boxCmd(cmd,before,after);$('micOff').click();return}
   if(boxCmd(cmd,before,after))return;
   if(tab==='read')readCmd(cmd);
   else if(tab==='watch')watchCmd(cmd);
