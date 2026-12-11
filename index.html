@@ -125,7 +125,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.6</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.7</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -135,6 +135,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <button role="tab" id="tabSet" aria-selected="false" aria-label="Settings">⚙︎</button>
   </div>
 </header>
+<div id="offBanner" class="hide" role="status" style="margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--panel);font-size:13px">Offline. Games work (tap your answers). Lines you look up go to <b>Analyze later</b> in Saved.</div>
 <button id="updBanner" class="hide" type="button" style="width:100%;margin-top:8px;border:2px solid var(--red);background:var(--redsoft);color:var(--redink);font-weight:700"></button>
 <div id="micbar" class="micbar"><span class="dot"></span><span id="micText">Mic off</span><button id="micOff" class="hide" type="button">Mic off</button></div>
 
@@ -151,6 +152,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <span><b lang="ja">クリア</b> / <b lang="ja">全部消して</b> clear</span><span><b lang="ja">取り消し</b> undo</span>
     <span><b lang="ja">訂正</b> + word: fix</span><span><b lang="ja">セーブ</b> save card</span>
     <span><b lang="ja">ネクスト</b> next line</span><span><b lang="ja">マイクオフ</b> turn the mic off</span></div></div>
+  <form class="enrow" id="readTypeForm"><input id="readType" lang="ja" placeholder="Or type the Japanese" autocomplete="off" enterkeyhint="go" aria-label="Type the Japanese"><button type="submit">Go</button></form>
   <div id="readStatus" class="status" role="status"></div>
   <div id="readResult" class="result hide"></div>
 </section>
@@ -270,6 +272,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <section id="savedView" class="hide">
   <div class="deckbar"><button id="exportNew" class="primary" type="button">Export new to Anki</button><button id="exportAll" type="button">Export all</button><button id="backupBtn" type="button">Backup</button></div>
   <p id="deckNote" class="note">Makes an .apkg for your “Mined” deck. Cards are saved in this browser, so export regularly.</p>
+  <div id="laterBox" class="hide"></div>
   <div id="list"></div>
 </section>
 
@@ -280,16 +283,20 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <label class="field"><span>Password (the TOKEN in Script Properties)</span><input id="setTok" type="password" autocomplete="off"></label>
   <div class="row"><button id="setSave" class="primary" type="button">Save</button><button id="setTest" type="button">Test connection</button></div>
   <p id="setNote" class="note"></p>
+  <h3>Offline</h3>
+  <p class="note" style="margin-top:0">Before a flight: tap this with internet. It saves the app on your phone and writes Listen &amp; Answer questions for every phrase. Then open Yomu from your Home Screen once in Airplane Mode to check.</p>
+  <div class="row" style="margin-top:4px"><button id="offPrep" class="primary" type="button">Get ready for offline</button></div>
+  <p id="offNote" class="note"></p>
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v3.6.</p>
+  <p id="updNote" class="note">You're on Yomu v3.7.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='3.6';
+const VERSION='3.7';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -299,14 +306,20 @@ let cards=jget('yomu.cards',[]);const persist=()=>ls.set('yomu.cards',JSON.strin
 let eps=jget('yomu.eps',[]);const saveEps=()=>ls.set('yomu.eps',JSON.stringify(eps));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const rubyHtml=parts=>(parts||[]).map(p=>p.r&&hasKanji(p.t)?`<ruby>${esc(p.t)}<rt>${esc(p.r)}</rt></ruby>`:esc(p.t)).join('');
+// ---------- offline ----------
+const online=()=>navigator.onLine!==false;
+const isNetErr=e=>!online()||e instanceof TypeError||/fetch|network|load failed|offline/i.test(String(e&&e.message));
+let later=jget('yomu.later',[]);const saveLater=()=>ls.set('yomu.later',JSON.stringify(later));
+function queueLater(text,lang,ctx){later.push({id:'l'+Date.now()+Math.random().toString(36).slice(2,6),text,lang,ctx:ctx||'',ts:Date.now()});saveLater();laterBadge()}
+function laterBadge(){const n=later.length;$('savedCount').textContent=cards.length+(n?` +${n}`:'')}
 const setS=(id,t,err)=>{const e=$(id);e.textContent=t||'';e.classList.toggle('err',!!err)};
-$('savedCount').textContent=cards.length;
+laterBadge();
 $('ctx').value=ls.get('yomu.ctx','');$('ctx').onchange=()=>ls.set('yomu.ctx',$('ctx').value);
 
 // ---------- tabs ----------
 let tab='read';
 const views={read:'readView',watch:'watchView',learn:'learnView',play:'playView',saved:'savedView',set:'setView'},tabs={read:'tabRead',watch:'tabWatch',learn:'tabLearn',play:'tabPlay',saved:'tabSaved',set:'tabSet'};
-function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v!=='play')leavePlay();if(v==='saved')renderList();if(v==='watch')renderWatch();if(v==='learn')renderBank();if(v==='play')renderPlay();consume();setBox();}
+function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v!=='play')leavePlay();if(v==='saved'){renderList();renderLater();if(later.some(x=>!x.a))processLater()}if(v==='watch')renderWatch();if(v==='learn')renderBank();if(v==='play')renderPlay();consume();setBox();}
 for(const k in tabs)$(tabs[k]).onclick=()=>show(k);
 
 // ---------- backend ----------
@@ -335,7 +348,7 @@ function breakdownHtml(a,hideEn){
   <h3>Words</h3><ul class="words">${a.words.map(w=>`<li><span class="w" lang="ja">${esc(w.w)}<span class="r">${esc(w.r)}</span></span><span>${esc(w.m)}</span></li>`).join('')}</ul>
   <h3>Grammar</h3><ul class="gram">${a.grammar.map(g=>`<li><b lang="ja">${esc(g.p)}</b>${esc(g.e)}</li>`).join('')||'<li>Nothing new here.</li>'}</ul>`;
 }
-function saveCard(a,src){const c={...a,id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),src:src||a.src||'',ts:Date.now(),exported:false};delete c.decoy;delete c.changed;cards.unshift(c);persist();$('savedCount').textContent=cards.length}
+function saveCard(a,src){const c={...a,id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),src:src||a.src||'',ts:Date.now(),exported:false};delete c.decoy;delete c.changed;cards.unshift(c);persist();laterBadge()}
 
 // ---------- speech engine ----------
 // The mic is turned on once by a tap and stays on. "Typing" decides whether speech goes into
@@ -445,9 +458,11 @@ function readCmd(cmd){
   else if(readStage==='result'){if(cmd==='answer')toggleReveal($('readResult'));else if(cmd==='save')readSave();else if(cmd==='next')readNext()}
 }
 $('readDone').onclick=()=>{if(readStage==='input'){commitTail();readAnalyze()}};
-async function readAnalyze(){
-  const b=boxes.read,text=b.segs.join('').trim();
+$('readTypeForm').onsubmit=ev=>{ev.preventDefault();const t=$('readType').value.trim();if(!t||readStage!=='input')return;$('readType').blur();readAnalyze(t)};
+async function readAnalyze(typed){
+  const b=boxes.read,text=typeof typed==='string'?typed:b.segs.join('').trim();
   if(!text){setS('readStatus','Read a line first.',true);return}
+  if(!online()){queueLater(text,'ja',$('ctx').value.trim());readNext();setS('readStatus','You\'re offline, so this line went to Analyze later (in Saved). It gets broken down when you\'re back online.');return}
   readStage='busy';setBox();$('readDone').disabled=true;setS('readStatus','Breaking it down…');
   try{
     readCur=await analyze(text,$('ctx').value.trim(),lastJp,b.fixes);lastJp=readCur.jp;
@@ -457,11 +472,13 @@ async function readAnalyze(){
     R.querySelector('[data-reveal]').onclick=()=>toggleReveal(R);
     $('rSave').onclick=readSave;$('rNext').onclick=readNext;
     R.scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(e){readStage='input';setBox();setS('readStatus',e.message,true)}finally{$('readDone').disabled=false}
+  }catch(e){readStage='input';setBox();
+    if(isNetErr(e)){queueLater(text,'ja',$('ctx').value.trim());readNext();setS('readStatus','No internet, so this line went to Analyze later (in Saved).')}
+    else setS('readStatus',e.message,true)}finally{$('readDone').disabled=false}
 }
 function toggleReveal(R){const b=R.querySelector('[data-reveal]');if(!b)return;const open=!b.classList.contains('open');b.classList.toggle('open',open);b.textContent=open?(tab==='read'?readCur.en:''):'Say 答え or tap to reveal the English'}
 function readSave(){if(!readCur||readCur.saved)return;saveCard(readCur,readCur.src);readCur.saved=true;const b=$('rSave');if(b){b.textContent='Saved';b.disabled=true}setS('readStatus','Saved. Say ネクスト for the next line.')}
-function readNext(){boxes.read.segs=[];boxes.read.fixes=[];readCur=null;readStage='input';$('readResult').classList.add('hide');setS('readStatus','');consume();setBox();window.scrollTo({top:0,behavior:'smooth'})}
+function readNext(){$('readType').value='';boxes.read.segs=[];boxes.read.fixes=[];readCur=null;readStage='input';$('readResult').classList.add('hide');setS('readStatus','');consume();setBox();window.scrollTo({top:0,behavior:'smooth'})}
 
 // ---------- WATCH ----------
 let wStage='setup',ep=null,quiz=null,retellDone=false;
@@ -538,7 +555,7 @@ async function startReview(){
   stage('prep');$('prepRetry').classList.add('hide');const label=epLabel(ep);
   try{
     for(let i=0;i<ep.lines.length;i++){const l=ep.lines[i];if(l.a)continue;$('prepText').textContent=`Breaking down line ${i+1} of ${ep.lines.length}…`;l.a=await analyze(l.text,`${label} (anime dialogue)`,'',l.fixes);saveEps()}
-  }catch(e){$('prepText').textContent=e.message;$('prepRetry').classList.remove('hide');return}
+  }catch(e){$('prepText').textContent=isNetErr(e)?'You\'re offline. Your lines are saved; tap Retry once you have internet.':e.message;$('prepRetry').classList.remove('hide');return}
   const order=shuffle(ep.lines.map((_,i)=>i));
   quiz={queue:order.map(i=>({i,retried:false})),total:order.length,done:0,cur:null,opts:[],answered:false};
   nextQuestion();
@@ -638,6 +655,7 @@ $('learnEnForm').onsubmit=ev=>{ev.preventDefault();if(learnStage!=='busy'){$('le
 async function learnAnalyze(fromEn){
   const b=boxes.learn,text=fromEn?$('learnEn').value.trim():b.segs.join('').trim();
   if(!text){setS('learnStatus',fromEn?'Type something in English first.':'Say a phrase first, or type it in English.',true);return}
+  if(!online()){queueLater(text,fromEn?'en':'ja','Learn');learnNext();setS('learnStatus','You\'re offline, so this went to Analyze later (in Saved). It gets turned into Japanese when you\'re back online.');return}
   learnStage='busy';setBox();$('learnDone').disabled=true;setS('learnStatus',fromEn?'Finding a natural way to say it…':'Breaking it down…');
   try{
     if(fromEn){const v=(await call({mode:'analyze',lang:'en',text})).result;if(!v||!v.japanese)throw new Error('Something went wrong. Try again.');learnCur=normA(v,'Learn')}
@@ -651,7 +669,9 @@ async function learnAnalyze(fromEn){
     if(dup)learnCur.saved=true;
     $('lSave').onclick=learnSave;$('lNext').onclick=learnNext;
     R.scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(e){learnStage='input';setBox();setS('learnStatus',e.message,true)}finally{$('learnDone').disabled=false}
+  }catch(e){learnStage='input';setBox();
+    if(isNetErr(e)){queueLater(text,fromEn?'en':'ja','Learn');learnNext();setS('learnStatus','No internet, so this went to Analyze later (in Saved).')}
+    else setS('learnStatus',e.message,true)}finally{$('learnDone').disabled=false}
 }
 function learnSave(){if(!learnCur||learnCur.saved)return;saveCard(learnCur,'Learn');learnCur.saved=true;const b=$('lSave');if(b){b.textContent='Saved';b.disabled=true}setS('learnStatus','Saved to your bank. Say ネクスト for the next phrase.');renderBank()}
 function learnNext(){boxes.learn.segs=[];boxes.learn.fixes=[];learnCur=null;learnStage='input';$('learnEn').value='';$('learnResult').classList.add('hide');setS('learnStatus','');consume();setBox();renderBank();window.scrollTo({top:0,behavior:'smooth'})}
@@ -721,6 +741,7 @@ function startGame(kind){
   // Say It, Fill the Gap and Listen & Answer go on until you miss one. Lines due for review come first.
   const usable=kind==='gap'?all.filter(x=>gapPick(x)):all;
   if(!usable.length){$('pBank').textContent='None of your phrases have a word to blank out yet. Save a few more.';return}
+  if(kind==='listen'&&!online()){const ready=usable.filter(x=>lq[x.jp]);if(ready.length<2){$('pBank').textContent='You\'re offline and no Listen questions were made yet. Next time, tap Get ready for offline (⚙︎) before you fly.';return}usable.length=0;usable.push(...ready)}
   items=kind==='speed'?shuffle(all):pickItems(usable,usable.length);
   G={kind,all,usable,items,over:false,queue:items.map(x=>({x,retried:false})),total:items.length,done:0,score:0,streak:0,bestStreak:0,correct:0,missed:[],state:'load',cur:null,opts:[],hint:false,speaking:false,timer:null,auto:null,tick:null};
   pShow('game');$('gName').textContent=GAMES[kind].name;$('gResult').innerHTML='';$('gOpts').innerHTML='';setS('gStatus','');
@@ -736,6 +757,8 @@ function startGame(kind){
 let lq=jget('yomu.lq',{});
 // Questions are written 12 at a time, just before you reach them.
 async function loadReplies(g){
+  if(!online()){g.queue=g.queue.filter(o=>lq[o.x.jp]);g.usable=g.usable.filter(x=>lq[x.jp]);
+    if(!g.queue.length)throw new Error('You\'re offline and no questions were made yet. Next time, tap Get ready for offline (⚙︎) before you fly.');return}
   const need=g.queue.map(o=>o.x).filter(x=>!lq[x.jp]).slice(0,12);
   if(!need.length)return;
   $('gPrompt').innerHTML='<p class="note">Writing questions for your phrases…</p>';$('gOpts').innerHTML='';
@@ -888,6 +911,7 @@ function closeness(t,alts){
 // options said in full. It won't count a line you stopped early or a different sentence.
 async function judge(g,text){
   if(G!==g||g.state!=='q'||g.judged===text)return;g.judged=text;
+  if(!online()){setS('gStatus','Offline: no misheard-answer check. Tap the option if the mic got it wrong.');return}
   setS('gStatus','Checking what you said… (clock paused)');g.judging=true;
   try{
     const r=(await call({mode:'judge',heard:text,options:g.opts.map(o=>g.kind==='gap'?{jp:g.cur.before+o.t+g.cur.after,reading:''}:{jp:o.jp,reading:reading(o.parts)})})).result;
@@ -965,7 +989,7 @@ function renderList(){
   L.innerHTML=cards.map((c,i)=>`<div class="card"><p class="jp" lang="ja">${rubyHtml(c.parts)}</p><button class="reveal" type="button" data-i="${i}">Tap to reveal the English</button><div class="meta">${c.src?`<span>${esc(c.src)}</span>`:''}${c.exported?'<span class="chip">In Anki</span>':''}<button type="button" data-edit="${i}">Edit</button><button type="button" data-del="${i}" style="margin-left:0">Delete</button></div></div>`).join('');
   L.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>{const o=!b.classList.contains('open');b.classList.toggle('open',o);b.textContent=o?cards[+b.dataset.i].en:'Tap to reveal the English'});
   L.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editCard(+b.dataset.edit,b.closest('.card')));
-  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';return}cards.splice(+b.dataset.del,1);persist();$('savedCount').textContent=cards.length;renderList()});
+  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to delete';return}cards.splice(+b.dataset.del,1);persist();laterBadge();renderList()});
 }
 
 // Fix a saved card by typing. A new Japanese line gets its furigana and words redone.
@@ -992,6 +1016,64 @@ function editCard(i,el){
     const msg=f('note').textContent.startsWith('Saved without')?f('note').textContent:'';renderList();if(msg)$('deckNote').textContent=msg;
   };
 }
+
+// ---------- Analyze later ----------
+// Lines looked up with no internet wait here. Back online, they get broken down and you save or drop each.
+let laterBusy=false;
+function renderLater(){
+  const B=$('laterBox');if(!later.length){B.classList.add('hide');B.innerHTML='';return}
+  B.classList.remove('hide');
+  const waiting=later.filter(x=>!x.a).length;
+  B.innerHTML=`<h3 style="margin:14px 0 4px">Analyze later (${later.length})</h3><p class="note" style="margin:0 0 6px">${waiting?(online()?'':'Waiting for internet. '):''}Looked up while offline.</p>`+
+    (waiting&&online()?`<div class="row" style="margin:0 0 8px"><button id="laterGo" class="primary" type="button" style="flex:1"${laterBusy?' disabled':''}>${laterBusy?'Breaking them down…':`Break down ${waiting} now`}</button></div>`:'')+
+    later.map((x,i)=>x.a?`<div class="card"><p class="jp" lang="ja">${rubyHtml(x.a.parts)}</p><p style="margin:0 0 6px">${esc(x.a.en)}</p>${x.lang==='en'?`<p class="note" style="margin:0 0 6px">You typed: ${esc(x.text)}</p>`:''}<div class="row" style="margin:0"><button type="button" class="dark" data-lsave="${i}" style="flex:1">Save</button><button type="button" data-ldrop="${i}" style="flex:1">Drop</button></div></div>`
+      :`<div class="card"><p lang="${x.lang==='en'?'en':'ja'}" style="margin:0 0 6px;font-size:18px">${esc(x.text)}</p>${x.err?`<p class="note err" style="margin:0 0 6px">${esc(x.err)}</p>`:''}<div class="row" style="margin:0"><button type="button" data-ldrop="${i}" style="flex:1">Drop</button></div></div>`).join('');
+  if($('laterGo'))$('laterGo').onclick=processLater;
+  B.querySelectorAll('[data-lsave]').forEach(b=>b.onclick=()=>{const x=later[+b.dataset.lsave];saveCard(x.a,x.a.src||x.ctx);later.splice(+b.dataset.lsave,1);saveLater();laterBadge();renderLater();renderList()});
+  B.querySelectorAll('[data-ldrop]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to drop';return}later.splice(+b.dataset.ldrop,1);saveLater();laterBadge();renderLater()});
+}
+async function processLater(){
+  if(laterBusy||!online())return;laterBusy=true;if(tab==='saved')renderLater();
+  for(const x of later){
+    if(x.a)continue;
+    try{
+      if(x.lang==='en'){const v=(await call({mode:'analyze',lang:'en',text:x.text})).result;if(!v||!v.japanese)throw new Error('Something went wrong.');x.a=normA(v,'Learn')}
+      else x.a=await analyze(x.text,x.ctx==='Learn'?'Learn: a phrase the learner wants to be able to say':x.ctx,'',[]);
+      x.a.src=x.ctx||x.a.src;x.err='';
+    }catch(e){x.err=e.message;if(isNetErr(e))break}
+    saveLater();if(tab==='saved')renderLater();
+  }
+  laterBusy=false;if(tab==='saved')renderLater();
+}
+window.addEventListener('online',()=>{offUI();processLater();if(tab==='saved')renderLater()});
+window.addEventListener('offline',()=>{offUI();if(tab==='saved')renderLater()});
+function offUI(){$('offBanner').classList.toggle('hide',online())}
+
+// Get ready for offline: make sure the app is saved on the phone, and write every Listen question now.
+$('offPrep').onclick=async()=>{
+  const N=$('offNote'),B=$('offPrep');if(!online()){N.textContent='Connect to the internet first.';return}
+  B.disabled=true;
+  try{
+    let app='';
+    if('serviceWorker' in navigator){
+      try{await navigator.serviceWorker.register('sw.js');const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),8000))]);
+        if(reg){const c=await caches.open('yomu-app-v1');await Promise.all(['./index.html','https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js','https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.wasm'].map(u=>c.add(u).catch(()=>{})));
+          app=(await c.match('./index.html'))?'App saved on this phone. ':'Could not save the app yet. '}
+        else app='Could not save the app (is sw.js uploaded to GitHub?). '}
+      catch(e){app='Could not save the app: sw.js is missing from your GitHub repo. '}
+    }else app='This browser can\'t save the app for offline. ';
+    const need=pool().filter(x=>!lq[x.jp]);let made=0,fail='';
+    for(let i=0;i<need.length;i+=12){
+      const batch=need.slice(i,i+12);N.textContent=app+`Writing Listen questions… ${Math.min(i+12,need.length)} of ${need.length}`;
+      try{const r=(await call({mode:'replies',items:batch.map(x=>({jp:x.jp,en:x.en}))})).result;const arr=r&&Array.isArray(r.items)?r.items:[];
+        batch.forEach((x,k)=>{const q=arr[k];if(q&&q.q){lq[x.jp]={q:String(q.q),parts:Array.isArray(q.parts)&&q.parts.length?q.parts.map(p=>({t:String(p.t??''),r:p.r?String(p.r):''})):[{t:String(q.q),r:''}],en:String(q.en||'')};made++}});
+        ls.set('yomu.lq',JSON.stringify(lq))}catch(e){fail=e.message;break}
+    }
+    const total=pool().filter(x=>lq[x.jp]).length;
+    N.textContent=app+(fail?`Stopped writing questions: ${fail} `:'')+`Listen & Answer is ready for ${total} of ${pool().length} phrases offline.`;
+  }finally{B.disabled=false}
+};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------- Anki .apkg export ----------
 const MID=1764600000001,DID=1764600000002;
@@ -1087,7 +1169,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 checkUpdate(false);
 if(location.search)history.replaceState(null,'',location.pathname);
 
-setBox();micUI();
+setBox();micUI();offUI();if(later.some(x=>!x.a))processLater();
 if(!ls.get('yomu.url',''))show('set');
 }
 </script>
