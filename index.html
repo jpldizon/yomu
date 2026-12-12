@@ -125,11 +125,12 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.7</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.9</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
     <button role="tab" id="tabLearn" aria-selected="false">Learn</button>
+    <button role="tab" id="tabTalk" aria-selected="false">Live</button>
     <button role="tab" id="tabPlay" aria-selected="false">Play</button>
     <button role="tab" id="tabSaved" aria-selected="false">Saved <span id="savedCount">0</span></button>
     <button role="tab" id="tabSet" aria-selected="false" aria-label="Settings">⚙︎</button>
@@ -237,6 +238,33 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <p class="note" id="bankNote" style="margin-top:16px"></p>
 </section>
 
+<!-- LIVE -->
+<section id="talkView" class="hide">
+  <div id="talkAsk">
+    <h1>What do you want to say?</h1>
+    <label class="field"><span>Where are you? (optional)</span><input id="talkPlace" lang="en" placeholder="e.g. at a temple, ordering ramen" autocomplete="off"></label>
+    <form class="enrow" id="talkForm" style="margin-top:8px"><input id="talkQ" lang="en" placeholder="How do I say I'm looking at a bridge?" autocomplete="off" enterkeyhint="go" aria-label="What you want to say, in English"><button id="talkGo" type="submit">Go</button></form>
+    <p class="note">Type it in English, or tap the keyboard's mic to say it in English.</p>
+  </div>
+  <div id="talkPractice" class="hide">
+    <p class="note" style="margin-bottom:0">Say this</p>
+    <p class="jp" lang="ja" id="talkJp" style="font-size:clamp(26px,7vw,32px);margin:2px 0 4px"></p>
+    <p id="talkEn" style="font-size:16px;margin:0"></p>
+    <div id="talkReg"></div>
+    <div class="row"><button id="talkHear" type="button" style="flex:1">🔊 Hear it</button><button id="talkSlow" type="button" style="flex:1">Slowly</button><button id="talkMic" class="mic" type="button" style="min-height:44px;font-size:15px">Mic</button></div>
+    <div id="talkBox" class="box" style="margin-top:10px;min-height:80px"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
+    <div id="talkResult"></div>
+    <div class="row"><button id="talkSave" class="dark" type="button" style="flex:1;min-height:52px" disabled>Save</button><button id="talkNext" class="go" type="button" disabled>Next phrase</button></div>
+    <div class="cheat"><p>Say it instead of tapping</p><div>
+      <span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> hear it slowly</span>
+      <span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span>
+      <span><b lang="ja">セーブ</b> save (after ✓)</span><span><b lang="ja">ネクスト</b> new phrase (after ✓)</span></div></div>
+    <div class="row"><button id="talkSkip" type="button">Skip (stuck)</button></div>
+  </div>
+  <div id="talkStatus" class="status" role="status"></div>
+  <div id="talkHist"></div>
+</section>
+
 <!-- PLAY -->
 <section id="playView" class="hide">
   <div id="pMenu">
@@ -290,13 +318,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v3.7.</p>
+  <p id="updNote" class="note">You're on Yomu v3.9.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='3.7';
+const VERSION='3.9';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -318,8 +346,8 @@ $('ctx').value=ls.get('yomu.ctx','');$('ctx').onchange=()=>ls.set('yomu.ctx',$('
 
 // ---------- tabs ----------
 let tab='read';
-const views={read:'readView',watch:'watchView',learn:'learnView',play:'playView',saved:'savedView',set:'setView'},tabs={read:'tabRead',watch:'tabWatch',learn:'tabLearn',play:'tabPlay',saved:'tabSaved',set:'tabSet'};
-function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v!=='play')leavePlay();if(v==='saved'){renderList();renderLater();if(later.some(x=>!x.a))processLater()}if(v==='watch')renderWatch();if(v==='learn')renderBank();if(v==='play')renderPlay();consume();setBox();}
+const views={read:'readView',watch:'watchView',learn:'learnView',talk:'talkView',play:'playView',saved:'savedView',set:'setView'},tabs={read:'tabRead',watch:'tabWatch',learn:'tabLearn',talk:'tabTalk',play:'tabPlay',saved:'tabSaved',set:'tabSet'};
+function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v!=='play')leavePlay();if(v==='saved'){renderList();renderLater();if(later.some(x=>!x.a))processLater()}if(v==='watch')renderWatch();if(v==='learn')renderBank();if(v==='talk')talkShow();if(v!=='talk'){try{if(T&&T.speaking)speechSynthesis.cancel()}catch(e){}}if(v==='play')renderPlay();consume();setBox();}
 for(const k in tabs)$(tabs[k]).onclick=()=>show(k);
 
 // ---------- backend ----------
@@ -368,7 +396,7 @@ function segs(){const out=[];if(!last)return out;for(let i=hIdx;i<last.length;i+
 function consume(){clearTimeout(cmdTimer);if(!last||!last.length){hIdx=0;skipIdx=-1;skipText='';return}hIdx=last.length-1;skipIdx=hIdx;skipText=last[hIdx][0].transcript}
 function micUI(){
   $('micbar').classList.toggle('on',running);$('micText').textContent=!running?'Mic off':typing?'Mic on · typing · マイクオフ to stop':'Mic on · listening · マイクオフ to stop';$('micOff').classList.toggle('hide',!running);
-  for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
+  for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic','talkMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
   renderBox();
 }
 function setTyping(on){if(on&&!typing)consume();typing=on;micUI()}
@@ -381,7 +409,7 @@ function getRec(){
   rec.onend=()=>{mlog('mic off');running=false;typing=false;micUI();alertS('The mic turned off. Tap Mic to turn it back on.')};
   return rec;
 }
-function alertS(t){const id=tab==='read'?'readStatus':tab==='learn'?'learnStatus':tab==='play'?'gStatus':tab!=='watch'?null:wStage==='setup'?'setupStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
+function alertS(t){const id=tab==='talk'?'talkStatus':tab==='read'?'readStatus':tab==='learn'?'learnStatus':tab==='play'?'gStatus':tab!=='watch'?null:wStage==='setup'?'setupStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
 function startMic(withTyping){
   if(!SR){alertS('This browser has no speech recognition. Use Safari and turn on Dictation.');return false}
   if(running){if(withTyping!==undefined)setTyping(withTyping);return true}
@@ -390,7 +418,7 @@ function startMic(withTyping){
 }
 function micTap(){if(!running)startMic(true);else setTyping(!typing)}
 $('micOff').onclick=()=>{typing=false;if(rec&&running){try{rec.stop()}catch(e){}}micUI()};
-for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic'])$(id).onclick=micTap;
+for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic','talkMic'])$(id).onclick=micTap;
 
 let liveTail='';
 function onTail(){
@@ -399,6 +427,7 @@ function onTail(){
   renderBox();
   if(tab==='watch'&&wStage==='quiz')quizHear(m?tail.slice(0,m.index):tail);
   if(tab==='play'&&G){if(G.speaking){liveTail='';renderBox()}else if(G.state==='q')scheduleCheck()}
+  if(tab==='talk'&&T){if(T.speaking){liveTail='';renderBox()}else if(T.stage==='practice')scheduleTalk()}
   clearTimeout(cmdTimer);
   if(m)cmdTimer=setTimeout(fireCmd,canon(m[1])==='fix'?1400:700);
 }
@@ -419,10 +448,11 @@ function fireCmd(){
   });
   renderBox();
   if(tab==='play'&&G&&G.state==='q')scheduleCheck();
+  if(tab==='talk'&&T&&T.stage==='practice')scheduleTalk();
 }
 // boxes
-const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]}};
-function setBox(){box=tab==='play'&&G&&G.state==='q'&&!G.speaking?boxes.game:tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
+const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]},talk:{el:'talkBox',segs:[],fixes:[]}};
+function setBox(){box=tab==='talk'&&T&&T.stage==='practice'&&!T.speaking?boxes.talk:tab==='play'&&G&&G.state==='q'&&!G.speaking?boxes.game:tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
 function renderBox(){
   for(const k in boxes){
     const b=boxes[k],el=$(b.el),on=box===b&&typing&&running;
@@ -436,6 +466,7 @@ function boxCmd(cmd,before,after){
   if(!box)return false;
   const commit=()=>{if(typing)box.segs.push(...before)};
   if((cmd==='clear'||cmd==='undo')&&box===boxes.game&&G)G.used=true;
+  if((cmd==='clear'||cmd==='undo')&&box===boxes.talk&&T)T.used=true;
   if(cmd==='clear'){box.segs=[];box.fixes=[];return true}
   if(cmd==='undo'){if(typing&&before.length){before.pop();box.segs.push(...before)}else box.segs.pop();return true}
   if(cmd==='fix'){commit();if(after)box.fixes.push(after);return true}
@@ -449,6 +480,7 @@ function handleCmd(cmd,before,after){
   else if(tab==='watch')watchCmd(cmd);
   else if(tab==='learn')learnCmd(cmd);
   else if(tab==='play')playCmd(cmd);
+  else if(tab==='talk')talkCmd(cmd);
 }
 
 // ---------- READ ----------
@@ -1017,6 +1049,95 @@ function editCard(i,el){
   };
 }
 
+// ---------- LIVE ----------
+// Ask how to say something (in English), get one natural sentence, hear it, then say it back.
+// You only move on once you've said it right. Uses the same matching as the games.
+let T=null; // {stage:'ask'|'busy'|'practice'|'done', a, alts, used, tries, speaking, judged, lastText, chk, timer, saved}
+const talkHist=[];
+$('talkPlace').value=ls.get('yomu.place','');$('talkPlace').onchange=()=>ls.set('yomu.place',$('talkPlace').value.trim());
+function talkStage(){return T?T.stage:'ask'}
+function talkShow(){
+  const st=talkStage();
+  $('talkAsk').classList.toggle('hide',st!=='ask'&&st!=='busy');
+  $('talkPractice').classList.toggle('hide',st!=='practice'&&st!=='done');
+  $('talkHist').innerHTML=talkHist.length?`<h3 style="margin:18px 0 4px">This session</h3>`+talkHist.map(a=>`<div class="card" style="padding:10px 0"><p class="jp" lang="ja" style="margin:0;font-size:18px">${rubyHtml(a.parts)}</p><small class="note">${esc(a.en)}</small></div>`).join(''):'';
+}
+$('talkForm').onsubmit=ev=>{ev.preventDefault();talkAsk()};
+async function talkAsk(){
+  const q=$('talkQ').value.trim();if(!q){setS('talkStatus','Type what you want to say first.',true);return}
+  if(!online()){setS('talkStatus','Live needs internet to make the sentence.',true);return}
+  $('talkQ').blur();startMic(false); // the Go tap is what lets the mic start; typing turns on after the phone speaks
+  T={stage:'busy'};talkShow();setS('talkStatus','Making your sentence…');$('talkGo').disabled=true;
+  const place=$('talkPlace').value.trim();
+  const ctx=`LIVE SPEAKING PRACTICE in Japan${place?', the learner is: '+place:''}. The learner wrote what they want to say, sometimes as a question like "how do I say…" or "something about the bridge". Do NOT translate their question: give the one sentence they would actually say out loud in this situation, short and natural (ideally under 20 characters), the way a Japanese person would say it to a friend or to staff as fits. "english" is what that sentence means.`;
+  try{
+    const v=(await call({mode:'analyze',lang:'en',text:q,ctx})).result;
+    if(!v||!v.japanese)throw new Error('Something went wrong. Try again.');
+    const a=normA(v,'Live'+(place?': '+place:''));
+    T={stage:'practice',a,alts:altsOf(a.parts,a.jp),used:false,tries:0,speaking:false,judged:'',lastText:null,saved:cards.some(c=>c.jp===a.jp)};
+    boxes.talk.segs=[];boxes.talk.fixes=[];
+    $('talkJp').innerHTML=rubyHtml(a.parts);$('talkEn').textContent=a.en;
+    const r=REG[a.register];$('talkReg').innerHTML=r?`<div class="reg ${esc(a.register)}"><b>${r[0]}</b><span>${esc(a.usage||r[1])}</span></div>`:'';
+    $('talkResult').innerHTML='';$('talkSkip').classList.remove('hide');$('talkNext').disabled=true;$('talkSave').disabled=true;$('talkSave').textContent=T.saved?'Already in bank':'Save';
+    talkShow();setS('talkStatus','Listen, then say it.');
+    talkSpeak(1);
+  }catch(e){T=null;talkShow();setS('talkStatus',isNetErr(e)?'No internet. Live needs a connection to make the sentence.':e.message,true)}
+  finally{$('talkGo').disabled=false}
+}
+// The phone says the sentence. What the mic hears meanwhile is thrown away.
+function talkSpeak(rate){
+  if(!T||!T.a)return;
+  if(!('speechSynthesis' in window)){talkListen();return}
+  const t=T;try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance(t.a.jp);u.lang='ja-JP';u.rate=.9*(rate||1);if(ttsVoice)u.voice=ttsVoice;
+  t.speaking=true;setBox();
+  let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>{consume();if(T===t){t.speaking=false;talkListen()}},300)};
+  u.onend=end;u.onerror=end;setTimeout(end,1500+t.a.jp.length*330/(rate||1));
+  speechSynthesis.speak(u);
+}
+function talkListen(){if(!T||T.stage!=='practice')return;boxes.talk.segs=[];T.lastText=null;consume();if(running&&!typing)setTyping(true);setBox();setS('talkStatus',running?'Your turn. Say it.':'Tap Mic, then say it.')}
+function talkText(){const b=boxes.talk;return b.segs.join('')+(box===b?liveTail:'')}
+function scheduleTalk(){if(!T||T.stage!=='practice')return;clearTimeout(T.chk);const t=T;T.chk=setTimeout(()=>{if(T===t&&t.stage==='practice')talkCheck()},150)}
+function talkCheck(){
+  const text=talkText();if(text===T.lastText)return;T.lastText=text;
+  const t=normG(text),al=T.alts;
+  const ok=!!t&&(fullMatch(t,al)||looseMatch(t,al)||closeness(t,al)<99);
+  clearTimeout(T.timer);
+  if(ok){setS('talkStatus','That matches. Pause to lock it in.');const g=T;T.timer=setTimeout(()=>{if(T===g&&g.stage==='practice'){g.heard=talkText();commitTail();talkDone()}},700)}
+  else{setS('talkStatus',text?'Keep going. 取り消し undoes, 全部消して clears, リピート to hear it again.':'Your turn. Say it.');
+    if(text&&online()){const g=T;T.timer=setTimeout(()=>talkJudge(g,text),1500)}}
+}
+// Misheard by dictation? Ask the AI if it sounds like the sentence, said all the way through.
+async function talkJudge(g,text){
+  if(T!==g||g.stage!=='practice'||g.judged===text)return;g.judged=text;
+  setS('talkStatus','Checking what you said…');
+  try{const r=(await call({mode:'judge',heard:text,options:[{jp:g.a.jp,reading:reading(g.a.parts)}]})).result;
+    if(T!==g||g.stage!=='practice'||talkText()!==text)return;
+    if(r&&r.choice===0&&r.complete){g.heard=text;commitTail();talkDone()}
+    else{g.tries++;setS('talkStatus','Not quite yet. Say 全部消して and try again, or リピート to hear it.')}
+  }catch(e){if(T===g)setS('talkStatus','Not quite yet. Say 全部消して and try again.')}
+}
+function talkDone(){
+  T.stage='done';setBox();clearTimeout(T.timer);
+  const heard=T.heard&&normG(T.heard)!==normG(T.a.jp)?`<p class="note">The mic heard: <span lang="ja">${esc(T.heard)}</span></p>`:'';
+  $('talkResult').innerHTML=`<div class="verdict ok">✓ You said it${T.used?'':' · first try'}</div>${heard}`;
+  $('talkNext').disabled=false;$('talkSave').disabled=!!T.saved;$('talkSkip').classList.add('hide');
+  setS('talkStatus',T.saved?'Say ネクスト for a new phrase.':'Say セーブ to keep it, or ネクスト for a new phrase.');
+  if(!talkHist.some(a=>a.jp===T.a.jp))talkHist.unshift(T.a);
+}
+function talkSave(){if(!T||T.stage!=='done'||T.saved)return;saveCard(T.a,T.a.src);T.saved=true;$('talkSave').textContent='Saved';$('talkSave').disabled=true;setS('talkStatus','Saved to your bank. Say ネクスト for a new phrase.')}
+function talkNext(){if(!T||T.stage!=='done')return;try{speechSynthesis.cancel()}catch(e){}T=null;$('talkQ').value='';boxes.talk.segs=[];setTyping(false);talkShow();setBox();setS('talkStatus','');$('talkQ').focus()}
+function talkCmd(cmd){
+  if(!T)return;
+  if(cmd==='repeat'&&(T.stage==='practice'||T.stage==='done'))talkSpeak(1);
+  else if(cmd==='hint'&&T.stage==='practice')talkSpeak(.7); // ヒント: hear it slowly
+  else if(T.stage==='done'){if(cmd==='save')talkSave();else if(cmd==='next')talkNext()}
+  else if(T.stage==='practice'&&cmd==='next')setS('talkStatus','Say it right first. (Tap Skip if you\'re stuck.)');
+}
+$('talkHear').onclick=()=>talkSpeak(1);$('talkSlow').onclick=()=>talkSpeak(.7);
+$('talkSave').onclick=talkSave;$('talkNext').onclick=talkNext;
+$('talkSkip').onclick=()=>{if(T&&T.stage==='practice'){T.stage='done';talkNext()}};
+
 // ---------- Analyze later ----------
 // Lines looked up with no internet wait here. Back online, they get broken down and you save or drop each.
 let laterBusy=false;
@@ -1056,11 +1177,16 @@ $('offPrep').onclick=async()=>{
   try{
     let app='';
     if('serviceWorker' in navigator){
-      try{await navigator.serviceWorker.register('sw.js');const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),8000))]);
+      try{
+        // check the file is really on GitHub first, so the message says what's wrong
+        const chk=await fetch('sw.js?check='+Date.now(),{cache:'no-store'}).catch(()=>null);
+        if(!chk||!chk.ok)throw new Error(chk?`GitHub says sw.js is not there yet (error ${chk.status}). If you just uploaded it, wait a minute and try again.`:'Could not reach GitHub.');
+        if(!/Yomu offline helper/.test(await chk.text()))throw new Error('The sw.js on GitHub is not the right file. Upload it again.');
+        await navigator.serviceWorker.register('sw.js');const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),8000))]);
         if(reg){const c=await caches.open('yomu-app-v1');await Promise.all(['./index.html','https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js','https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.wasm'].map(u=>c.add(u).catch(()=>{})));
           app=(await c.match('./index.html'))?'App saved on this phone. ':'Could not save the app yet. '}
         else app='Could not save the app (is sw.js uploaded to GitHub?). '}
-      catch(e){app='Could not save the app: sw.js is missing from your GitHub repo. '}
+      catch(e){app='Could not save the app: '+(e&&e.message||e)+' '}
     }else app='This browser can\'t save the app for offline. ';
     const need=pool().filter(x=>!lq[x.jp]);let made=0,fail='';
     for(let i=0;i<need.length;i+=12){
