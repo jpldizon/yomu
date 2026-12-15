@@ -135,7 +135,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.3</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.4</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -326,13 +326,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v4.3.</p>
+  <p id="updNote" class="note">You're on Yomu v4.4.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='4.3';
+const VERSION='4.4';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -754,7 +754,7 @@ let best=jget('yomu.best',{});
 if(ls.get('yomu.bestReset','')!=='3.4'){best={};ls.set('yomu.best','{}');ls.set('yomu.bestReset','3.4')}
 const GAMES={
   say:{name:'Say It',desc:'See the English, say the Japanese line. 15–25 s each, until you miss'},
-  gap:{name:'Fill the Gap',desc:'A word is missing. Say the whole sentence, until you miss'},
+  vocab:{name:'Word Recall',desc:'See the meaning, say the word, until you miss'},
   listen:{name:'Listen & Answer',desc:'Hear a line in Japanese, say your reply, until you miss'},
   speed:{name:'Speed Round',desc:'60 seconds of Say It. Keep the streak alive'}
 };
@@ -762,7 +762,7 @@ function renderPlay(){
   if(G&&G.state!=='end')return;
   if(!G){pShow('menu')}
   const P=pool();
-  $('pBank').textContent=`${P.length} phrase${P.length===1?'':'s'} in your bank · ${dueCount(P)} due for review`;
+  $('pBank').textContent=`${P.length} phrase${P.length===1?'':'s'} and ${vocabPool().length} words in your bank · ${dueCount(P)} phrases due`;
   $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></span><em>Best<b>${(best[k]||0).toLocaleString()}</b></em></button>`).join('');
   $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
 }
@@ -788,21 +788,28 @@ function speak(text){
   speechSynthesis.speak(u);
 }
 
+// Word Recall: every word from your breakdowns (Read, Learn, Watch), with the line you found it in.
+function vocabPool(){
+  const m=new Map();
+  for(const x of pool())for(const w of x.words||[]){const k=String(w.w||'').trim(),mean=String(w.m||'').trim();
+    if(!k||!mean||m.has(k))continue;m.set(k,{jp:'w:'+k,w:k,r:String(w.r||'').trim(),m:mean,parts:[{t:k,r:String(w.r||'').trim()}],en:mean,ex:{parts:x.parts,en:x.en}})}
+  return [...m.values()];
+}
 function startGame(kind){
-  const all=pool();
+  const all=kind==='vocab'?vocabPool():pool();
+  if(kind==='vocab'&&all.length<4){G=null;pShow('menu');$('pBank').textContent=`You have ${all.length} words so far. Look up a few more lines in Read, Learn or Watch: each breakdown adds its key words.`;return}
   if(all.length<2){G=null;pShow('menu');$('pBank').textContent='Save at least 2 phrases first (Read, Watch or Learn), then come back.';return}
   startMic(true);if(kind==='listen')primeTTS();
   let items;
   // Say It, Fill the Gap and Listen & Answer go on until you miss one. Lines due for review come first.
-  const usable=kind==='gap'?all.filter(x=>gapPick(x)):all;
-  if(!usable.length){$('pBank').textContent='None of your phrases have a word to blank out yet. Save a few more.';return}
+  const usable=all.slice();
   if(kind==='listen'&&!online()){const ready=usable.filter(x=>lq[x.jp]);if(ready.length<2){$('pBank').textContent='You\'re offline and no Listen questions were made yet. Next time, tap Get ready for offline (⚙︎) before you fly.';return}usable.length=0;usable.push(...ready)}
   items=kind==='speed'?shuffle(all):pickItems(usable,usable.length);
   G={kind,all,usable,items,over:false,queue:items.map(x=>({x,retried:false})),total:items.length,done:0,score:0,streak:0,bestStreak:0,correct:0,missed:[],state:'load',cur:null,opts:[],hint:false,speaking:false,timer:null,auto:null,tick:null};
   pShow('game');$('gName').textContent=GAMES[kind].name;$('gResult').innerHTML='';$('gOpts').innerHTML='';setS('gStatus','');
   $('gTimer').classList.toggle('hide',kind!=='speed');$('gProgWrap').classList.toggle('hide',kind==='speed');
   $('gCheat').innerHTML='<p>Say it instead of tapping</p><div>'+'<span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span>'+(kind==='speed'?'<span><b lang="ja">ネクスト</b> skip (breaks streak)</span><span><b lang="ja">答え</b> show it (breaks streak)</span>':
-    (kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (half points)</span>':'<span><b lang="ja">ヒント</b> show furigana (half points)</span>')+'<span>No undo or clear: +50 bonus</span>'+'<span><b lang="ja">答え</b> show the answer (ends the run)</span><span><b lang="ja">ネクスト</b> skip (ends the run) / next</span>')+'</div>';
+    (kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (half points)</span>':kind==='vocab'?'<span><b lang="ja">ヒント</b> first sound (half points)</span><span><b lang="ja">ヒント</b> again: 4 choices (¼ points)</span>':'<span><b lang="ja">ヒント</b> show furigana (half points)</span>')+'<span>No undo or clear: +50 bonus</span>'+'<span><b lang="ja">答え</b> show the answer (ends the run)</span><span><b lang="ja">ネクスト</b> skip (ends the run) / next</span>')+'</div>';
   $('gHint').classList.toggle('hide',kind==='speed');
   scoreUI();
   nextG();
@@ -851,11 +858,14 @@ function nextG(){
       e=>{if(G===g){$('gPrompt').innerHTML='';setS('gStatus',e.message,true);g.state='err'}});
     return;
   }
-  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.state='q';G.heardAs='';G.judged='';G.used=false;G.timedOut=false;G.lockPending=false;G.judging=false;G.lastText=null;
+  const q=G.queue.shift(),x=q.x;G.cur=q;G.hint=false;G.hint2=false;G.vshow=false;G.state='q';G.heardAs='';G.judged='';G.used=false;G.timedOut=false;G.lockPending=false;G.judging=false;G.lastText=null;
   $('gResult').innerHTML='';setS('gStatus','');boxes.game.segs=[];boxes.game.fixes=[];
   $('gNext').classList.add('hide');$('gHint').disabled=false;$('gShow').disabled=false;
   $('gCount').textContent=G.kind==='speed'?`${G.correct} right`:`Question ${G.done+1}`;
-  if(G.kind==='gap'){
+  if(G.kind==='vocab'){
+    G.opts=[{jp:x.w,parts:x.parts,ans:true,n1:normJ(x.w),n2:normJ(x.r||x.w),alts:altsOf(x.parts,x.w)}];
+    $('gPrompt').innerHTML=`<p class="note">Say the Japanese word for</p><h1 style="margin-top:2px">${esc(x.m)}</h1><p id="gV" class="gap" lang="ja" style="margin:0"></p>`;
+  }else if(G.kind==='gap'){
     const w=gapPick(x),i=x.jp.indexOf(w.t);q.before=x.jp.slice(0,i);q.after=x.jp.slice(i+w.t.length);q.word=w;
     const wrong=shuffle(wordPool(x).filter(o=>o.t!==w.t&&!x.jp.includes(o.t))).sort((a,b)=>Math.abs(a.t.length-w.t.length)-Math.abs(b.t.length-w.t.length)).slice(0,3);
     G.opts=shuffle([{...w,ans:true},...wrong]).map(o=>({t:o.t,r:o.r,ans:!!o.ans,n1:normJ(q.before+o.t+q.after),n2:normJ(q.before+(o.r||o.t)+q.after),alts:altsOf(gapParts(x,q.before.length,w.t.length,o),q.before+o.t+q.after)}));
@@ -874,11 +884,12 @@ function nextG(){
 }
 // Furigana stays hidden so you practise reading; ヒント shows it (Speed Round always shows it).
 function renderOpts(){
-  const furi=G.kind==='speed'||G.hint;
+  if(G.kind==='vocab'&&!G.vshow){$('gOpts').innerHTML='';return}
+  const furi=G.kind==='speed'||G.hint||G.kind==='vocab';
   $('gOpts').innerHTML=G.opts.map((o,i)=>{
     const body=G.kind==='gap'?(furi&&o.r&&hasKanji(o.t)?`<ruby>${esc(o.t)}<rt>${esc(o.r)}</rt></ruby>`:esc(o.t)):(furi?rubyHtml(o.parts):esc(o.jp));
-    return `<button type="button" data-o="${i}"${G.kind==='speed'||G.kind==='gap'?' style="font-size:18px"':''}><span>${body}</span></button>`}).join('');
-  if(G.kind==='gap'||G.kind==='speed'){$('gOpts').style.display='grid';$('gOpts').style.gridTemplateColumns='repeat(2,minmax(0,1fr))'}else{$('gOpts').style.display='';$('gOpts').style.gridTemplateColumns=''}
+    return `<button type="button" data-o="${i}"${G.kind==='speed'||G.kind==='gap'||G.kind==='vocab'?' style="font-size:18px"':''}><span>${body}</span></button>`}).join('');
+  if(G.kind==='gap'||G.kind==='speed'||G.kind==='vocab'){$('gOpts').style.display='grid';$('gOpts').style.gridTemplateColumns='repeat(2,minmax(0,1fr))'}else{$('gOpts').style.display='';$('gOpts').style.gridTemplateColumns=''}
   $('gOpts').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(G.state==='q')answerG(+b.dataset.o)});
 }
 // The clock: at least 15 seconds; long lines get more (about 0.6 s per kana sound past 16), up to 25 s.
@@ -902,7 +913,15 @@ function drawClock(){const l=Math.max(0,G.left),w=(l/G.limit*100).toFixed(1)+'%'
   if(w!==G.lastW){G.lastW=w;$('gProg').style.width=w}
   if(sec!==G.lastSec){G.lastSec=sec;$('gProgWrap').classList.toggle('low',l<5000);$('gCount').textContent=`Question ${G.done+1} · ${sec}s`}}
 function hintG(){
-  if(!G||G.state!=='q'||G.hint||G.kind==='speed')return;G.hint=true;$('gHint').disabled=true;
+  if(!G||G.state!=='q'||G.kind==='speed')return;
+  if(G.kind==='vocab'){
+    const x=G.cur.x;
+    if(!G.hint){G.hint=true;const r=[...(x.r||x.w)];$('gV').textContent=r[0]+'＿'.repeat(Math.max(1,r.length-1));setS('gStatus','Hint: worth half. ヒント again for 4 choices.');return}
+    if(G.hint2)return;G.hint2=true;$('gHint').disabled=true;
+    const dec=shuffle(G.all.filter(y=>y.w!==x.w&&(y.r||y.w)!==(x.r||x.w))).slice(0,3).map(y=>({jp:y.w,parts:y.parts,ans:false,n1:normJ(y.w),n2:normJ(y.r||y.w),alts:altsOf(y.parts,y.w)}));
+    G.opts=shuffle([G.opts.find(o=>o.ans),...dec]);G.vshow=true;G.lastText=null;renderOpts();setS('gStatus','Say one of these. Worth a quarter now.');return;
+  }
+  if(G.hint)return;G.hint=true;$('gHint').disabled=true;
   if(G.kind==='listen'){const L=lq[G.cur.x.jp];$('gQ').innerHTML=`<p class="qline" lang="ja">${rubyHtml(L.parts)}</p>`}
   else renderOpts();
   setS('gStatus','Hint used: this one is worth half.');
@@ -998,7 +1017,7 @@ function answerG(i,shown){
   const q=G.cur,x=q.x,ok=!shown&&G.opts[i]&&G.opts[i].ans;
   grade(x.jp,ok);
   let pts=0;
-  if(ok){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):(G.used?100:150)/(G.hint?2:1);G.score+=pts}
+  if(ok){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):Math.round((G.used?100:150)/(G.hint2?4:G.hint?2:1));G.score+=pts}
   else{G.streak=0;if(!G.missed.some(m=>m.jp===x.jp))G.missed.push(x);if(G.kind!=='speed')G.over=true}
   G.done++;scoreUI();
   $('gOpts').querySelectorAll('[data-o]').forEach((b,j)=>{b.classList.remove('hot');if(G.opts[j].ans)b.classList.add('okb');else if(j===i)b.classList.add('bad')});
@@ -1008,13 +1027,14 @@ function answerG(i,shown){
     const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},ok?450:1400);return;
   }
   const L=G.kind==='listen'?lq[x.jp]:null;
-  const tag=G.hint?' · hint used':G.used?'':' · clean bonus';
+  const tag=G.hint2?' · used choices':G.hint?' · hint used':G.used?'':' · clean bonus';
   const head=ok?`<div class="verdict ok">✓ Correct · +${pts}${tag}</div>`:G.timedOut?`<div class="verdict no">Time's up</div>`:shown?`<div class="verdict no">Here's the answer</div>`:`<div class="verdict no">Not quite</div>`;
   $('gResult').innerHTML=head+(L?`<p class="note" style="margin-top:8px">They said</p><p class="qline" lang="ja" style="margin:0">${rubyHtml(L.parts)}</p><p style="margin:0">${esc(L.en)}</p><p class="note" style="margin-top:8px">You reply</p>`:'')+
-    (ok&&G.heardAs&&normG(G.heardAs)!==normG(x.jp)?`<p class="note">The mic heard: <span lang="ja">${esc(G.heardAs)}</span></p>`:'')+
-    `<p class="jp" lang="ja" style="font-size:24px">${rubyHtml(x.parts)}</p><p style="font-size:16px;margin:0">${esc(x.en)}</p>`+(ok?'':`<p class="note">Run over: ${G.correct} in a row. Lines you miss come back sooner next time.</p>`);
+    (ok&&G.heardAs&&![x.jp,x.w,x.r,reading(x.parts)].filter(Boolean).some(t=>normG(t)===normG(G.heardAs))?`<p class="note">The mic heard: <span lang="ja">${esc(G.heardAs)}</span></p>`:'')+
+    (G.kind==='vocab'?`<p class="jp" lang="ja" style="font-size:34px;margin:6px 0 0">${rubyHtml(x.parts)}</p><p style="font-size:17px;margin:0">${esc(x.m)}</p>${x.ex&&x.ex.parts?`<p class="note" style="margin:10px 0 0">Where you found it</p><p lang="ja" style="font-size:18px;line-height:2;margin:0">${rubyHtml(x.ex.parts)}</p><p style="margin:0;font-size:14px;color:var(--mute)">${esc(x.ex.en)}</p>`:''}`
+      :`<p class="jp" lang="ja" style="font-size:24px">${rubyHtml(x.parts)}</p><p style="font-size:16px;margin:0">${esc(x.en)}</p>`)+(ok?'':`<p class="note">Run over: ${G.correct} in a row. Lines you miss come back sooner next time.</p>`);
   $('gNext').textContent=ok?'Next':'See score';$('gNext').classList.remove('hide');setS('gStatus',ok?'':'Say ネクスト to see your score.');
-  if(ok){const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},1800)}
+  if(ok){const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},G.kind==='vocab'?2800:1800)}
 }
 function scoreUI(){$('gScore').textContent=G.score.toLocaleString();$('gStreak').textContent=G.streak>=2?`Streak ${G.streak}${G.kind==='speed'&&G.streak>=3?` · ×${G.streak>=6?3:2}`:''}`:''}
 function endGame(){
