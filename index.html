@@ -23,8 +23,11 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 10p
 .brand small{font-size:11px;font-weight:400;color:var(--mute)}
 .stamp{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--red);color:#fff;font-size:16px}
 .tabs{display:flex;gap:2px;background:var(--panel);border-radius:10px;padding:3px;width:100%}
-.tabs button{flex:1 1 auto;white-space:nowrap;padding:0 6px}
-.tabs button{border:0;background:transparent;min-height:36px;padding:0 10px;border-radius:8px;font-size:13px}
+.tabs button{white-space:nowrap;letter-spacing:-.01em}
+.tabs{justify-content:space-between}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:transparent;min-height:36px;padding:0 4px;border-radius:8px;font-size:12.5px;flex:0 1 auto}
+.tabs button#tabSet{padding:0 6px}
 .tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:700}
 .micbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);padding:6px 0;min-height:32px}
 .micbar .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
@@ -118,6 +121,13 @@ h1{font-size:22px;line-height:1.25;margin:14px 0 10px}
 .enrow{display:flex;gap:8px;margin-top:14px}.enrow input{flex:1;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
 .big{font-size:44px;font-weight:700;line-height:1.1;margin:10px 0 0}
 .miss{list-style:none;margin:6px 0 0;padding:0}.miss li{padding:8px 0;border-bottom:1px solid var(--line)}.miss li small{display:block;color:var(--mute);font-size:13px}
+.bub{max-width:86%;border-radius:16px;padding:8px 12px;margin:6px 0;display:flex;flex-direction:column;gap:2px;font-size:17px;line-height:1.9}
+.bub small{font-size:13px;color:var(--mute);line-height:1.4}.bub button{align-self:flex-start;min-height:30px;padding:0 10px;font-size:12px;margin-top:4px}
+.bub.them{background:var(--panel);margin-right:auto;border-bottom-left-radius:4px}
+.bub.me{background:var(--redsoft);margin-left:auto;border-bottom-right-radius:4px}
+.flip{font-size:64px;text-align:center;animation:flip .9s ease-in-out 1}
+@keyframes flip{0%{transform:rotateY(0)}100%{transform:rotateY(1080deg)}}
+@media (prefers-reduced-motion:reduce){.flip{animation:none}}
 pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -125,12 +135,12 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v3.9</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.0</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
     <button role="tab" id="tabLearn" aria-selected="false">Learn</button>
-    <button role="tab" id="tabTalk" aria-selected="false">Live</button>
+    <button role="tab" id="tabConv" aria-selected="false">Conversation</button>
     <button role="tab" id="tabPlay" aria-selected="false">Play</button>
     <button role="tab" id="tabSaved" aria-selected="false">Saved <span id="savedCount">0</span></button>
     <button role="tab" id="tabSet" aria-selected="false" aria-label="Settings">⚙︎</button>
@@ -225,10 +235,10 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <!-- LEARN -->
 <section id="learnView" class="hide">
   <h1>Add something you want to say</h1>
-  <p class="note">Say it in Japanese, then <b lang="ja">以上</b>. Only know it in English? Type it below.</p>
+  <p class="note">Say it in Japanese, then <b lang="ja">以上</b>. Only know it in English, or just the idea? Type it below.</p>
   <div id="learnBox" class="box"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
   <div class="row"><button id="learnMic" class="mic" type="button">Mic</button><button id="learnDone" class="go" type="button"><b aria-hidden="true">。</b>Done</button></div>
-  <form class="enrow" id="learnEnForm"><input id="learnEn" lang="en" placeholder="Type it in English" autocomplete="off" enterkeyhint="go" aria-label="Type it in English"><button type="submit">Go</button></form>
+  <form class="enrow" id="learnEnForm"><input id="learnEn" lang="en" placeholder="English, or describe what you want to say" autocomplete="off" enterkeyhint="go" aria-label="Type it in English"><button type="submit">Go</button></form>
   <div class="cheat"><p>Voice commands</p><div>
     <span><b lang="ja">以上</b> done</span><span><b lang="ja">セーブ</b> add to word bank</span>
     <span><b lang="ja">ネクスト</b> next phrase</span><span><b lang="ja">取り消し</b> undo</span>
@@ -238,31 +248,30 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <p class="note" id="bankNote" style="margin-top:16px"></p>
 </section>
 
-<!-- LIVE -->
-<section id="talkView" class="hide">
-  <div id="talkAsk">
-    <h1>What do you want to say?</h1>
-    <label class="field"><span>Where are you? (optional)</span><input id="talkPlace" lang="en" placeholder="e.g. at a temple, ordering ramen" autocomplete="off"></label>
-    <form class="enrow" id="talkForm" style="margin-top:8px"><input id="talkQ" lang="en" placeholder="How do I say I'm looking at a bridge?" autocomplete="off" enterkeyhint="go" aria-label="What you want to say, in English"><button id="talkGo" type="submit">Go</button></form>
-    <p class="note">Type it in English, or tap the keyboard's mic to say it in English.</p>
+<!-- CONVERSATION -->
+<section id="convView" class="hide">
+  <div id="convPick">
+    <h1>Conversation</h1>
+    <p class="note">Pick a topic. A coin flip decides who starts. You say every line out loud, theirs and yours.</p>
+    <div id="convTopics"></div>
+    <div class="row"><button type="button" id="convShuffle" style="flex:1">Other topics</button></div>
+    <form class="enrow" id="convOwnForm"><input id="convOwn" lang="en" placeholder="Or type your own topic" autocomplete="off" enterkeyhint="go" aria-label="Your own topic"><button type="submit">Go</button></form>
   </div>
-  <div id="talkPractice" class="hide">
-    <p class="note" style="margin-bottom:0">Say this</p>
-    <p class="jp" lang="ja" id="talkJp" style="font-size:clamp(26px,7vw,32px);margin:2px 0 4px"></p>
-    <p id="talkEn" style="font-size:16px;margin:0"></p>
-    <div id="talkReg"></div>
-    <div class="row"><button id="talkHear" type="button" style="flex:1">🔊 Hear it</button><button id="talkSlow" type="button" style="flex:1">Slowly</button><button id="talkMic" class="mic" type="button" style="min-height:44px;font-size:15px">Mic</button></div>
-    <div id="talkBox" class="box" style="margin-top:10px;min-height:80px"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
-    <div id="talkResult"></div>
-    <div class="row"><button id="talkSave" class="dark" type="button" style="flex:1;min-height:52px" disabled>Save</button><button id="talkNext" class="go" type="button" disabled>Next phrase</button></div>
+  <div id="convOn" class="hide">
+    <div class="gbar"><span><small>Topic</small><b id="convTopic"></b></span><button type="button" id="convEnd">End</button></div>
+    <div id="convCard" style="margin-top:12px"></div>
+    <div class="row" id="convCtl"></div>
+    <div id="convStatus" class="status" role="status"></div>
+    <div id="convBox" class="box" style="margin-top:10px;min-height:76px"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
+    <div class="row"><button id="convMic" class="mic" type="button" style="min-height:44px;font-size:15px">Mic</button></div>
     <div class="cheat"><p>Say it instead of tapping</p><div>
-      <span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> hear it slowly</span>
-      <span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span>
-      <span><b lang="ja">セーブ</b> save (after ✓)</span><span><b lang="ja">ネクスト</b> new phrase (after ✓)</span></div></div>
-    <div class="row"><button id="talkSkip" type="button">Skip (stuck)</button></div>
+      <span><b lang="ja">以上</b> send your reply</span><span><b lang="ja">ヘルプ</b> ideas when stuck</span>
+      <span><b lang="ja">リピート</b> hear their line again</span><span><b lang="ja">ヒント</b> hear it slowly</span>
+      <span><b lang="ja">答え</b> English for their line</span><span><b lang="ja">セーブ</b> save the last line</span>
+      <span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span></div></div>
   </div>
-  <div id="talkStatus" class="status" role="status"></div>
-  <div id="talkHist"></div>
+  <div id="convPickStatus" class="status" role="status"></div>
+  <div id="convLog"></div>
 </section>
 
 <!-- PLAY -->
@@ -318,13 +327,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v3.9.</p>
+  <p id="updNote" class="note">You're on Yomu v4.0.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='3.9';
+const VERSION='4.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -346,8 +355,8 @@ $('ctx').value=ls.get('yomu.ctx','');$('ctx').onchange=()=>ls.set('yomu.ctx',$('
 
 // ---------- tabs ----------
 let tab='read';
-const views={read:'readView',watch:'watchView',learn:'learnView',talk:'talkView',play:'playView',saved:'savedView',set:'setView'},tabs={read:'tabRead',watch:'tabWatch',learn:'tabLearn',talk:'tabTalk',play:'tabPlay',saved:'tabSaved',set:'tabSet'};
-function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v!=='play')leavePlay();if(v==='saved'){renderList();renderLater();if(later.some(x=>!x.a))processLater()}if(v==='watch')renderWatch();if(v==='learn')renderBank();if(v==='talk')talkShow();if(v!=='talk'){try{if(T&&T.speaking)speechSynthesis.cancel()}catch(e){}}if(v==='play')renderPlay();consume();setBox();}
+const views={read:'readView',watch:'watchView',learn:'learnView',conv:'convView',play:'playView',saved:'savedView',set:'setView'},tabs={read:'tabRead',watch:'tabWatch',learn:'tabLearn',conv:'tabConv',play:'tabPlay',saved:'tabSaved',set:'tabSet'};
+function show(v){tab=v;for(const k in views){$(views[k]).classList.toggle('hide',k!==v);$(tabs[k]).setAttribute('aria-selected',k===v)}if(v!=='play')leavePlay();if(v==='saved'){renderList();renderLater();if(later.some(x=>!x.a))processLater()}if(v==='watch')renderWatch();if(v==='learn')renderBank();if(v==='conv')convShow();if(v!=='conv'){try{if(C&&C.speaking)speechSynthesis.cancel()}catch(e){}}if(v==='play')renderPlay();consume();setBox();}
 for(const k in tabs)$(tabs[k]).onclick=()=>show(k);
 
 // ---------- backend ----------
@@ -388,7 +397,7 @@ const CMD=[['done',['以上','いじょう','イジョウ']],['answer',['答え'
   ['clear',['全部消して','ぜんぶけして','全部けして','クリア','くりあ','clear']],['fix',['訂正','ていせい','テイセイ']],['save',['セーブ','せーぶ','セイブ','せいぶ','西部','西武','政府','保存','ほぞん','save']],
   ['next',['ネクスト','ねくすと','next']],['start',['スタート','すたーと','start']],['capture',['キャプチャー','キャプチャ','きゃぷちゃー','きゃぷちゃ','capture']],
   ['hint',['ヒント','ひんと','hint']],['repeat',['リピート','りぴーと','repeat']],
-  ['micoff',['マイクオフ','マイク・オフ','マイクおふ','まいくおふ','マイク止めて','マイクを止めて','マイクとめて','マイクをとめて','マイク停止','mic off','Mic off']]];
+  ['help',['ヘルプ','へるぷ','help']],['micoff',['マイクオフ','マイク・オフ','マイクおふ','まいくおふ','マイク止めて','マイクを止めて','マイクとめて','マイクをとめて','マイク停止','mic off','Mic off']]];
 const CMD_RE=new RegExp('('+CMD.flatMap(c=>c[1]).sort((a,b)=>b.length-a.length).join('|')+')','i');
 const canon=w=>(CMD.find(c=>c[1].some(x=>x.toLowerCase()===w.toLowerCase()))||[''])[0];
 const cleanSeg=s=>String(s||'').replace(/^[\s、。,.!?！？]+|[\s、,]+$/g,'');
@@ -396,7 +405,7 @@ function segs(){const out=[];if(!last)return out;for(let i=hIdx;i<last.length;i+
 function consume(){clearTimeout(cmdTimer);if(!last||!last.length){hIdx=0;skipIdx=-1;skipText='';return}hIdx=last.length-1;skipIdx=hIdx;skipText=last[hIdx][0].transcript}
 function micUI(){
   $('micbar').classList.toggle('on',running);$('micText').textContent=!running?'Mic off':typing?'Mic on · typing · マイクオフ to stop':'Mic on · listening · マイクオフ to stop';$('micOff').classList.toggle('hide',!running);
-  for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic','talkMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
+  for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic','convMic'])$(id).textContent=!running?'Mic':typing?'Pause typing':'Type';
   renderBox();
 }
 function setTyping(on){if(on&&!typing)consume();typing=on;micUI()}
@@ -409,7 +418,7 @@ function getRec(){
   rec.onend=()=>{mlog('mic off');running=false;typing=false;micUI();alertS('The mic turned off. Tap Mic to turn it back on.')};
   return rec;
 }
-function alertS(t){const id=tab==='talk'?'talkStatus':tab==='read'?'readStatus':tab==='learn'?'learnStatus':tab==='play'?'gStatus':tab!=='watch'?null:wStage==='setup'?'setupStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
+function alertS(t){const id=tab==='conv'?(C?'convStatus':'convPickStatus'):tab==='read'?'readStatus':tab==='learn'?'learnStatus':tab==='play'?'gStatus':tab!=='watch'?null:wStage==='setup'?'setupStatus':wStage==='capture'?'capStatus':wStage==='retell'?'retellStatus':null;if(id)setS(id,t,true)}
 function startMic(withTyping){
   if(!SR){alertS('This browser has no speech recognition. Use Safari and turn on Dictation.');return false}
   if(running){if(withTyping!==undefined)setTyping(withTyping);return true}
@@ -418,7 +427,7 @@ function startMic(withTyping){
 }
 function micTap(){if(!running)startMic(true);else setTyping(!typing)}
 $('micOff').onclick=()=>{typing=false;if(rec&&running){try{rec.stop()}catch(e){}}micUI()};
-for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic','talkMic'])$(id).onclick=micTap;
+for(const id of ['setupMic','readMic','capMic','retellMic','learnMic','gMic','convMic'])$(id).onclick=micTap;
 
 let liveTail='';
 function onTail(){
@@ -427,7 +436,7 @@ function onTail(){
   renderBox();
   if(tab==='watch'&&wStage==='quiz')quizHear(m?tail.slice(0,m.index):tail);
   if(tab==='play'&&G){if(G.speaking){liveTail='';renderBox()}else if(G.state==='q')scheduleCheck()}
-  if(tab==='talk'&&T){if(T.speaking){liveTail='';renderBox()}else if(T.stage==='practice')scheduleTalk()}
+  if(tab==='conv'&&C){if(C.speaking){liveTail='';renderBox()}else scheduleConv()}
   clearTimeout(cmdTimer);
   if(m)cmdTimer=setTimeout(fireCmd,canon(m[1])==='fix'?1400:700);
 }
@@ -448,11 +457,11 @@ function fireCmd(){
   });
   renderBox();
   if(tab==='play'&&G&&G.state==='q')scheduleCheck();
-  if(tab==='talk'&&T&&T.stage==='practice')scheduleTalk();
+  if(tab==='conv'&&C)scheduleConv();
 }
 // boxes
-const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]},talk:{el:'talkBox',segs:[],fixes:[]}};
-function setBox(){box=tab==='talk'&&T&&T.stage==='practice'&&!T.speaking?boxes.talk:tab==='play'&&G&&G.state==='q'&&!G.speaking?boxes.game:tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
+const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]},conv:{el:'convBox',segs:[],fixes:[]}};
+function setBox(){box=tab==='conv'&&C&&(C.stage==='gate'||C.stage==='mine')&&!C.speaking?boxes.conv:tab==='play'&&G&&G.state==='q'&&!G.speaking?boxes.game:tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
 function renderBox(){
   for(const k in boxes){
     const b=boxes[k],el=$(b.el),on=box===b&&typing&&running;
@@ -466,7 +475,6 @@ function boxCmd(cmd,before,after){
   if(!box)return false;
   const commit=()=>{if(typing)box.segs.push(...before)};
   if((cmd==='clear'||cmd==='undo')&&box===boxes.game&&G)G.used=true;
-  if((cmd==='clear'||cmd==='undo')&&box===boxes.talk&&T)T.used=true;
   if(cmd==='clear'){box.segs=[];box.fixes=[];return true}
   if(cmd==='undo'){if(typing&&before.length){before.pop();box.segs.push(...before)}else box.segs.pop();return true}
   if(cmd==='fix'){commit();if(after)box.fixes.push(after);return true}
@@ -480,7 +488,7 @@ function handleCmd(cmd,before,after){
   else if(tab==='watch')watchCmd(cmd);
   else if(tab==='learn')learnCmd(cmd);
   else if(tab==='play')playCmd(cmd);
-  else if(tab==='talk')talkCmd(cmd);
+  else if(tab==='conv')convCmd(cmd);
 }
 
 // ---------- READ ----------
@@ -675,6 +683,8 @@ $('retellSkip').onclick=finishEpisode;$('retellFinish').onclick=finishEpisode;
 function finishEpisode(){if(ep){ep.reviewed=true;saveEps()}setTyping(false);quiz=null;ep=null;stage('setup');renderWatch();const n=$('wEp');n.value=String((+n.value||0)+1)}
 
 // ---------- LEARN ----------
+// The English box takes a sentence, a word, or a description of what you're trying to say.
+const LEARN_EN_CTX='LEARN: The learner typed what they want to be able to say in Japanese. It may be a sentence to translate, a single word or short phrase, or a DESCRIPTION of what they are trying to say (for example "a polite way to turn down an invitation", "how to say I\'m stuffed", "something to say when you bump into someone", "slang for that\'s crazy"). Never translate a description word for word: give the one natural word, phrase or sentence a Japanese person would actually use for it. A short phrase or single word is fine when that is what fits. "english" is what the Japanese means, and "changed" says in one line which situation it fits.';
 // Your own word bank: say a phrase in Japanese, or type it in English, and save it.
 let learnCur=null;
 function renderBank(){const n=pool().length;$('bankNote').textContent=`Word bank: ${n} phrase${n===1?'':'s'} from Read, Watch and Learn. Play with them in the Play tab.`}
@@ -690,7 +700,7 @@ async function learnAnalyze(fromEn){
   if(!online()){queueLater(text,fromEn?'en':'ja','Learn');learnNext();setS('learnStatus','You\'re offline, so this went to Analyze later (in Saved). It gets turned into Japanese when you\'re back online.');return}
   learnStage='busy';setBox();$('learnDone').disabled=true;setS('learnStatus',fromEn?'Finding a natural way to say it…':'Breaking it down…');
   try{
-    if(fromEn){const v=(await call({mode:'analyze',lang:'en',text})).result;if(!v||!v.japanese)throw new Error('Something went wrong. Try again.');learnCur=normA(v,'Learn')}
+    if(fromEn){const v=(await call({mode:'analyze',lang:'en',text,ctx:LEARN_EN_CTX})).result;if(!v||!v.japanese)throw new Error('Something went wrong. Try again.');learnCur=normA(v,'Learn')}
     else learnCur=await analyze(text,'Learn: a phrase the learner wants to be able to say','',b.fixes);
     learnCur.src='Learn';
     const dup=cards.some(c=>c.jp===learnCur.jp);
@@ -1049,94 +1059,148 @@ function editCard(i,el){
   };
 }
 
-// ---------- LIVE ----------
-// Ask how to say something (in English), get one natural sentence, hear it, then say it back.
-// You only move on once you've said it right. Uses the same matching as the games.
-let T=null; // {stage:'ask'|'busy'|'practice'|'done', a, alts, used, tries, speaking, judged, lastText, chk, timer, saved}
-const talkHist=[];
-$('talkPlace').value=ls.get('yomu.place','');$('talkPlace').onchange=()=>ls.set('yomu.place',$('talkPlace').value.trim());
-function talkStage(){return T?T.stage:'ask'}
-function talkShow(){
-  const st=talkStage();
-  $('talkAsk').classList.toggle('hide',st!=='ask'&&st!=='busy');
-  $('talkPractice').classList.toggle('hide',st!=='practice'&&st!=='done');
-  $('talkHist').innerHTML=talkHist.length?`<h3 style="margin:18px 0 4px">This session</h3>`+talkHist.map(a=>`<div class="card" style="padding:10px 0"><p class="jp" lang="ja" style="margin:0;font-size:18px">${rubyHtml(a.parts)}</p><small class="note">${esc(a.en)}</small></div>`).join(''):'';
+// ---------- CONVERSATION ----------
+// Pick a topic, flip a coin for who starts, then talk. You say every line out loud, both sides:
+// their line (repeat it), then your own reply (it gets checked; if it's fixed, you say the fixed one).
+const TOPICS=['Food you love','Your trip in Japan','The weekend','Anime you\'re watching','Pickleball','Video games','The weather today','Ramen','Convenience store finds','Shopping','Your family','Work','Music','Movies and shows','Sports','Hobbies','Cafés','Trains and getting around','Temples and shrines','Onsen','Things you want to try in Japan','Pokémon','Your hometown (New York)','Seasons and holidays','Plans for next year','Learning Japanese','Pets','Cooking at home','Friends','Late-night snacks','Souvenirs','Karaoke','Morning routine','Fashion','Photos you took today','Coffee or tea','Your favorite city so far','Christmas in Japan','New Year plans','Going out to eat'];
+let C=null; // {topic, lines:[{side,a,saved}], stage, cur, opts, used, speaking, ...}
+function convPickTopics(){const t=shuffle(TOPICS).slice(0,3);$('convTopics').innerHTML=t.map(x=>`<button type="button" class="gcard" data-topic="${esc(x)}"><span><b>${esc(x)}</b></span></button>`).join('');
+  $('convTopics').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>convStart(b.dataset.topic))}
+$('convShuffle').onclick=convPickTopics;
+$('convOwnForm').onsubmit=ev=>{ev.preventDefault();const t=$('convOwn').value.trim();if(t){$('convOwn').blur();convStart(t)}};
+function convShow(){
+  const on=!!C;$('convPick').classList.toggle('hide',on);$('convOn').classList.toggle('hide',!on);
+  if(!on){if(!$('convTopics').innerHTML)convPickTopics();return}
+  $('convTopic').textContent=C.topic;$('convEnd').textContent=C.stage==='ended'?'Done':'End';
+  $('convLog').innerHTML=(C.lines.length?'<p class="note" style="margin:14px 0 4px">So far (newest first)</p>':'')+C.lines.map((l,i)=>`<div class="bub ${l.side}"><span lang="ja">${rubyHtml(l.a.parts)}</span><small>${esc(l.a.en)}</small><button type="button" data-csave="${i}"${l.saved?' disabled':''}>${l.saved?'Saved':'Save'}</button></div>`).reverse().join('');
+  $('convLog').querySelectorAll('[data-csave]').forEach(b=>b.onclick=()=>convSaveLine(+b.dataset.csave));
 }
-$('talkForm').onsubmit=ev=>{ev.preventDefault();talkAsk()};
-async function talkAsk(){
-  const q=$('talkQ').value.trim();if(!q){setS('talkStatus','Type what you want to say first.',true);return}
-  if(!online()){setS('talkStatus','Live needs internet to make the sentence.',true);return}
-  $('talkQ').blur();startMic(false); // the Go tap is what lets the mic start; typing turns on after the phone speaks
-  T={stage:'busy'};talkShow();setS('talkStatus','Making your sentence…');$('talkGo').disabled=true;
-  const place=$('talkPlace').value.trim();
-  const ctx=`LIVE SPEAKING PRACTICE in Japan${place?', the learner is: '+place:''}. The learner wrote what they want to say, sometimes as a question like "how do I say…" or "something about the bridge". Do NOT translate their question: give the one sentence they would actually say out loud in this situation, short and natural (ideally under 20 characters), the way a Japanese person would say it to a friend or to staff as fits. "english" is what that sentence means.`;
-  try{
-    const v=(await call({mode:'analyze',lang:'en',text:q,ctx})).result;
-    if(!v||!v.japanese)throw new Error('Something went wrong. Try again.');
-    const a=normA(v,'Live'+(place?': '+place:''));
-    T={stage:'practice',a,alts:altsOf(a.parts,a.jp),used:false,tries:0,speaking:false,judged:'',lastText:null,saved:cards.some(c=>c.jp===a.jp)};
-    boxes.talk.segs=[];boxes.talk.fixes=[];
-    $('talkJp').innerHTML=rubyHtml(a.parts);$('talkEn').textContent=a.en;
-    const r=REG[a.register];$('talkReg').innerHTML=r?`<div class="reg ${esc(a.register)}"><b>${r[0]}</b><span>${esc(a.usage||r[1])}</span></div>`:'';
-    $('talkResult').innerHTML='';$('talkSkip').classList.remove('hide');$('talkNext').disabled=true;$('talkSave').disabled=true;$('talkSave').textContent=T.saved?'Already in bank':'Save';
-    talkShow();setS('talkStatus','Listen, then say it.');
-    talkSpeak(1);
-  }catch(e){T=null;talkShow();setS('talkStatus',isNetErr(e)?'No internet. Live needs a connection to make the sentence.':e.message,true)}
-  finally{$('talkGo').disabled=false}
+function convHist(){return C.lines.map(l=>({side:l.side,jp:l.a.jp}))}
+async function convCall(action,extra){const r=(await call({mode:'convo',action,topic:C.topic,history:convHist(),...extra})).result;if(!r)throw new Error('Update Code.gs to the newest version to use Conversation.');return r}
+function convStart(topic){
+  if(!online()){setS('convPickStatus','Conversation needs internet.',true);return}
+  startMic(false); // the tap that picked the topic lets the mic start; primes the voice too
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  C={topic,lines:[],stage:'flip',used:false,speaking:false};boxes.conv.segs=[];convShow();
+  const me=Math.random()<.5;
+  $('convCard').innerHTML=`<div class="flip">🪙</div><p style="text-align:center;font-size:20px;font-weight:700;margin:6px 0 0">${me?'You start':'They start'}</p>`;
+  $('convCtl').innerHTML='';setS('convStatus','');
+  setTimeout(()=>{if(!C||C.topic!==topic)return;me?convMyTurn():convTheirTurn()},1400);
 }
-// The phone says the sentence. What the mic hears meanwhile is thrown away.
-function talkSpeak(rate){
-  if(!T||!T.a)return;
-  if(!('speechSynthesis' in window)){talkListen();return}
-  const t=T;try{speechSynthesis.cancel()}catch(e){}
-  const u=new SpeechSynthesisUtterance(t.a.jp);u.lang='ja-JP';u.rate=.9*(rate||1);if(ttsVoice)u.voice=ttsVoice;
-  t.speaking=true;setBox();
-  let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>{consume();if(T===t){t.speaking=false;talkListen()}},300)};
-  u.onend=end;u.onerror=end;setTimeout(end,1500+t.a.jp.length*330/(rate||1));
-  speechSynthesis.speak(u);
+// THEIR TURN: the phone says their line, then you say it back.
+async function convTheirTurn(){
+  const c=C;c.stage='busy';setBox();$('convCard').innerHTML='<p class="note">They\'re thinking…</p>';$('convCtl').innerHTML='';
+  try{const r=await convCall('next');if(C!==c)return;const a=normA(r,'Conversation: '+c.topic);
+    convGate(a,'them');
+  }catch(e){if(C===c){$('convCard').innerHTML='';setS('convStatus',isNetErr(e)?'No internet. Tap Retry when you\'re back online.':e.message,true);$('convCtl').innerHTML='<button type="button" class="primary" id="convRetry">Retry</button>';$('convRetry').onclick=convTheirTurn}}
 }
-function talkListen(){if(!T||T.stage!=='practice')return;boxes.talk.segs=[];T.lastText=null;consume();if(running&&!typing)setTyping(true);setBox();setS('talkStatus',running?'Your turn. Say it.':'Tap Mic, then say it.')}
-function talkText(){const b=boxes.talk;return b.segs.join('')+(box===b?liveTail:'')}
-function scheduleTalk(){if(!T||T.stage!=='practice')return;clearTimeout(T.chk);const t=T;T.chk=setTimeout(()=>{if(T===t&&t.stage==='practice')talkCheck()},150)}
-function talkCheck(){
-  const text=talkText();if(text===T.lastText)return;T.lastText=text;
-  const t=normG(text),al=T.alts;
-  const ok=!!t&&(fullMatch(t,al)||looseMatch(t,al)||closeness(t,al)<99);
-  clearTimeout(T.timer);
-  if(ok){setS('talkStatus','That matches. Pause to lock it in.');const g=T;T.timer=setTimeout(()=>{if(T===g&&g.stage==='practice'){g.heard=talkText();commitTail();talkDone()}},700)}
-  else{setS('talkStatus',text?'Keep going. 取り消し undoes, 全部消して clears, リピート to hear it again.':'Your turn. Say it.');
-    if(text&&online()){const g=T;T.timer=setTimeout(()=>talkJudge(g,text),1500)}}
+// A line you have to say before moving on (their line, or the fixed version of yours).
+function convGate(a,side,note){
+  const c=C;c.stage='gate';c.cur={a,side,note,alts:altsOf(a.parts,a.jp)};c.opts=null;c.used=false;c.judged='';c.lastText=null;c.showEn=side==='me';
+  convCardGate();convSpeak(a.jp,1);
 }
-// Misheard by dictation? Ask the AI if it sounds like the sentence, said all the way through.
-async function talkJudge(g,text){
-  if(T!==g||g.stage!=='practice'||g.judged===text)return;g.judged=text;
-  setS('talkStatus','Checking what you said…');
-  try{const r=(await call({mode:'judge',heard:text,options:[{jp:g.a.jp,reading:reading(g.a.parts)}]})).result;
-    if(T!==g||g.stage!=='practice'||talkText()!==text)return;
-    if(r&&r.choice===0&&r.complete){g.heard=text;commitTail();talkDone()}
-    else{g.tries++;setS('talkStatus','Not quite yet. Say 全部消して and try again, or リピート to hear it.')}
-  }catch(e){if(T===g)setS('talkStatus','Not quite yet. Say 全部消して and try again.')}
+function convCardGate(){
+  const {a,side,note}=C.cur;
+  $('convCard').innerHTML=`<p class="note" style="margin:0">${side==='them'?'They said. Say it back:':'Say the fixed version:'}</p>
+    <p class="jp" lang="ja" style="font-size:clamp(22px,6.5vw,28px);margin:2px 0 4px">${rubyHtml(a.parts)}</p>
+    ${C.showEn?`<p style="margin:0;font-size:16px">${esc(a.en)}</p>`:`<button type="button" class="reveal" id="convEnBtn">Tap or say 答え for the English</button>`}
+    ${note?`<p class="note" style="margin-top:8px">${esc(note)}</p>`:''}`;
+  if($('convEnBtn'))$('convEnBtn').onclick=()=>{C.showEn=true;convCardGate()};
+  $('convCtl').innerHTML='<button type="button" id="convHear" style="flex:1">🔊 Hear it</button><button type="button" id="convSlow" style="flex:1">Slowly</button>';
+  $('convHear').onclick=()=>convSpeak(C.cur.a.jp,1);$('convSlow').onclick=()=>convSpeak(C.cur.a.jp,.7);
 }
-function talkDone(){
-  T.stage='done';setBox();clearTimeout(T.timer);
-  const heard=T.heard&&normG(T.heard)!==normG(T.a.jp)?`<p class="note">The mic heard: <span lang="ja">${esc(T.heard)}</span></p>`:'';
-  $('talkResult').innerHTML=`<div class="verdict ok">✓ You said it${T.used?'':' · first try'}</div>${heard}`;
-  $('talkNext').disabled=false;$('talkSave').disabled=!!T.saved;$('talkSkip').classList.add('hide');
-  setS('talkStatus',T.saved?'Say ネクスト for a new phrase.':'Say セーブ to keep it, or ネクスト for a new phrase.');
-  if(!talkHist.some(a=>a.jp===T.a.jp))talkHist.unshift(T.a);
+// MY TURN: say your own reply, then 以上. Stuck? ヘルプ for ideas, or type it in English.
+function convMyTurn(){
+  const c=C;c.stage='mine';c.cur=null;c.opts=null;c.used=false;c.lastText=null;boxes.conv.segs=[];consume();
+  convCardMine();setBox();if(running&&!typing)setTyping(true);
+  setS('convStatus',c.lines.length?'Your turn. Reply in Japanese, then say 以上.':'You start. Say something about the topic, then 以上.');
 }
-function talkSave(){if(!T||T.stage!=='done'||T.saved)return;saveCard(T.a,T.a.src);T.saved=true;$('talkSave').textContent='Saved';$('talkSave').disabled=true;setS('talkStatus','Saved to your bank. Say ネクスト for a new phrase.')}
-function talkNext(){if(!T||T.stage!=='done')return;try{speechSynthesis.cancel()}catch(e){}T=null;$('talkQ').value='';boxes.talk.segs=[];setTyping(false);talkShow();setBox();setS('talkStatus','');$('talkQ').focus()}
-function talkCmd(cmd){
-  if(!T)return;
-  if(cmd==='repeat'&&(T.stage==='practice'||T.stage==='done'))talkSpeak(1);
-  else if(cmd==='hint'&&T.stage==='practice')talkSpeak(.7); // ヒント: hear it slowly
-  else if(T.stage==='done'){if(cmd==='save')talkSave();else if(cmd==='next')talkNext()}
-  else if(T.stage==='practice'&&cmd==='next')setS('talkStatus','Say it right first. (Tap Skip if you\'re stuck.)');
+function convCardMine(){
+  const o=C.opts;
+  $('convCard').innerHTML=`<p class="note" style="margin:0">Your turn${C.lines.length?'':': start the conversation'}</p>
+    <p style="margin:2px 0 0;font-size:16px">Say your own reply in Japanese, then <b lang="ja">以上</b>.</p>
+    ${o?`<p class="note" style="margin:10px 0 4px">Ideas (say one all the way through):</p><div class="opts" lang="ja">${o.map((x,i)=>`<button type="button" data-copt="${i}"><span>${rubyHtml(x.a.parts)}<small style="display:block;font-size:13px;color:var(--mute)" lang="en">${esc(x.a.en)}</small></span></button>`).join('')}</div>`:''}
+    <form class="enrow" id="convEnForm"><input id="convEn" lang="en" placeholder="Don't know how? Type it in English" autocomplete="off" enterkeyhint="go" aria-label="What you want to say, in English"><button type="submit">Go</button></form>`;
+  $('convEnForm').onsubmit=ev=>{ev.preventDefault();convSayEn()};
+  if(o)$('convCard').querySelectorAll('[data-copt]').forEach(b=>b.onclick=()=>{const x=C.opts[+b.dataset.copt];C.opts=null;convGate(x.a,'me','You picked an idea. Say it to send it.')});
+  $('convCtl').innerHTML=`<button type="button" class="go" id="convSend" style="flex:1">。 Done</button>${o?'':'<button type="button" id="convHelp" style="flex:1">Ideas</button>'}`;
+  $('convSend').onclick=()=>{commitTail();convSubmit()};if($('convHelp'))$('convHelp').onclick=convHelp;
 }
-$('talkHear').onclick=()=>talkSpeak(1);$('talkSlow').onclick=()=>talkSpeak(.7);
-$('talkSave').onclick=talkSave;$('talkNext').onclick=talkNext;
-$('talkSkip').onclick=()=>{if(T&&T.stage==='practice'){T.stage='done';talkNext()}};
+async function convSubmit(){
+  if(!C||C.stage!=='mine')return;const said=boxes.conv.segs.join('').trim();
+  if(!said){setS('convStatus','Say something first, then 以上. Stuck? Say ヘルプ.',true);return}
+  const c=C;c.stage='busy';setBox();setS('convStatus','Checking your Japanese…');
+  try{const r=await convCall('check',{said});if(C!==c)return;const a=normA(r,'Conversation: '+c.topic);
+    if(r.ok){convAddLine(a,'me');setS('convStatus','✓ Natural. Nice.');convTheirTurn()}
+    else convGate(a,'me',(r.note?r.note+' ':'')+`You said: ${said}`);
+  }catch(e){if(C===c){c.stage='mine';setBox();setS('convStatus',isNetErr(e)?'No internet. Say 以上 again when you\'re back online.':e.message,true)}}
+}
+async function convHelp(){
+  if(!C||C.stage!=='mine'||C.opts)return;const c=C;setS('convStatus','Getting ideas…');
+  try{const r=await convCall('help');if(C!==c||c.stage!=='mine')return;
+    c.opts=(r.options||[]).slice(0,3).map(o=>{const a=normA(o,'Conversation: '+c.topic);return {a,alts:altsOf(a.parts,a.jp),n1:normJ(a.jp),n2:normJ(reading(a.parts))}});
+    convCardMine();setS('convStatus','Say one of these all the way through, or still say your own and 以上.');
+  }catch(e){if(C===c)setS('convStatus',e.message,true)}
+}
+async function convSayEn(){
+  const en=$('convEn').value.trim();if(!en||!C||C.stage!=='mine')return;$('convEn').blur();
+  const c=C;setS('convStatus','Turning it into Japanese…');
+  try{const r=await convCall('say',{english:en});if(C!==c||c.stage!=='mine')return;convGate(normA(r,'Conversation: '+c.topic),'me','Here\'s how to say it. Say it to send it.')}
+  catch(e){if(C===c)setS('convStatus',e.message,true)}
+}
+function convAddLine(a,side){C.lines.push({side,a,saved:cards.some(x=>x.jp===a.jp)});convShow()}
+// After a gate line is said right
+function convPassed(){
+  const c=C,{a,side}=c.cur;c.stage='busy';setBox();convAddLine(a,side);
+  setS('convStatus',side==='them'?'✓ Now your reply.':'✓ Sent.');
+  setTimeout(()=>{if(C!==c)return;side==='them'?convMyTurn():convTheirTurn()},700);
+}
+// The phone says a line. What the mic hears meanwhile is thrown away.
+function convSpeak(text,rate){
+  if(!C)return;if(!('speechSynthesis' in window)){convListen();return}
+  const c=C;try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.9*(rate||1);if(ttsVoice)u.voice=ttsVoice;
+  c.speaking=true;setBox();
+  let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>{consume();if(C===c){c.speaking=false;convListen()}},300)};
+  u.onend=end;u.onerror=end;setTimeout(end,1500+text.length*330/(rate||1));speechSynthesis.speak(u);
+}
+function convListen(){if(!C||C.stage!=='gate')return;boxes.conv.segs=[];C.lastText=null;consume();if(running&&!typing)setTyping(true);setBox();setS('convStatus',running?'Your turn. Say it.':'Tap Mic, then say it.')}
+function convText(){const b=boxes.conv;return b.segs.join('')+(box===b?liveTail:'')}
+function scheduleConv(){if(!C||(C.stage!=='gate'&&!(C.stage==='mine'&&C.opts)))return;clearTimeout(C.chk);const c=C;C.chk=setTimeout(()=>{if(C===c)convCheck()},150)}
+// Same matching as the games: exact, dropped particles, a misheard word, then the AI check.
+function convCheck(){
+  const text=convText();if(text===C.lastText)return;C.lastText=text;
+  const t=normG(text),targets=C.stage==='gate'?[C.cur]:C.stage==='mine'&&C.opts?C.opts:[];
+  if(!targets.length)return;
+  const hit=t?targets.findIndex(x=>fullMatch(t,x.alts)||looseMatch(t,x.alts)||closeness(t,x.alts)<99):-1;
+  clearTimeout(C.timer);const c=C;
+  if(hit>=0){setS('convStatus','That matches. Pause to lock it in.');C.timer=setTimeout(()=>{if(C===c&&(c.stage==='gate'||c.stage==='mine')){commitTail();convHit(hit)}},700)}
+  else if(C.stage==='gate'){setS('convStatus',text?'Keep going. 取り消し undoes, 全部消して clears, リピート to hear it.':'Your turn. Say it.');
+    if(text&&online())C.timer=setTimeout(()=>convJudge(c,text,targets),1500)}
+}
+function convHit(i){if(C.stage==='mine'&&C.opts){const x=C.opts[i];C.opts=null;C.cur={a:x.a,side:'me'};convPassed()}else convPassed()}
+async function convJudge(c,text,targets){
+  if(C!==c||c.judged===text)return;c.judged=text;setS('convStatus','Checking what you said…');
+  try{const r=(await call({mode:'judge',heard:text,options:targets.map(x=>({jp:x.a.jp,reading:reading(x.a.parts)}))})).result;
+    if(C!==c||convText()!==text||c.stage!=='gate')return;
+    if(r&&r.choice===0&&r.complete){commitTail();convPassed()}else setS('convStatus','Not quite yet. 全部消して and try again, or リピート to hear it.');
+  }catch(e){if(C===c)setS('convStatus','Not quite yet. 全部消して and try again.')}
+}
+function convSaveLine(i){const l=C&&C.lines[i];if(!l||l.saved)return;saveCard(l.a,l.a.src);l.saved=true;convShow()}
+function convCmd(cmd){
+  if(!C)return;
+  if(cmd==='repeat'||cmd==='hint'){if(C.stage==='gate')convSpeak(C.cur.a.jp,cmd==='hint'?.7:1);else if(C.stage==='mine'&&cmd==='hint')convHelp()}
+  else if(cmd==='help'&&C.stage==='mine')convHelp();
+  else if(cmd==='done'&&C.stage==='mine')convSubmit();
+  else if(cmd==='answer'&&C.stage==='gate'){C.showEn=true;convCardGate();boxes.conv.segs=[];C.lastText=null;consume();renderBox()} // fresh start after reading the English
+  else if(cmd==='save'){for(let i=C.lines.length-1;i>=0;i--)if(!C.lines[i].saved){convSaveLine(i);setS('convStatus','Saved the last line.');break}}
+}
+$('convEnd').onclick=()=>{if(!C)return;if(C.stage==='ended'){C=null;convPickTopics();convShow();setS('convStatus','');return}
+  try{speechSynthesis.cancel()}catch(e){}clearTimeout(C.timer);C.stage='ended';setTyping(false);setBox();
+  $('convCard').innerHTML=`<p style="font-size:18px;font-weight:700;margin:0">Nice talk: ${C.lines.length} line${C.lines.length===1?'':'s'}.</p><p class="note">Save any lines you want to keep practising. They go into your bank for the games.</p>`;
+  $('convCtl').innerHTML='<button type="button" class="primary" id="convNew" style="flex:1">New conversation</button>';
+  $('convNew').onclick=()=>{C=null;convPickTopics();convShow();setS('convStatus','')};
+  $('convEnd').textContent='Done';setS('convStatus','')};
 
 // ---------- Analyze later ----------
 // Lines looked up with no internet wait here. Back online, they get broken down and you save or drop each.
