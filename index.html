@@ -135,7 +135,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.0</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.1</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -252,7 +252,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <section id="convView" class="hide">
   <div id="convPick">
     <h1>Conversation</h1>
-    <p class="note">Pick a topic. A coin flip decides who starts. You say every line out loud, theirs and yours.</p>
+    <p class="note">Pick a topic. A coin flip decides who starts. You read their lines and say every line out loud, theirs and yours.</p>
     <div id="convTopics"></div>
     <div class="row"><button type="button" id="convShuffle" style="flex:1">Other topics</button></div>
     <form class="enrow" id="convOwnForm"><input id="convOwn" lang="en" placeholder="Or type your own topic" autocomplete="off" enterkeyhint="go" aria-label="Your own topic"><button type="submit">Go</button></form>
@@ -266,7 +266,6 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <div class="row"><button id="convMic" class="mic" type="button" style="min-height:44px;font-size:15px">Mic</button></div>
     <div class="cheat"><p>Say it instead of tapping</p><div>
       <span><b lang="ja">以上</b> send your reply</span><span><b lang="ja">ヘルプ</b> ideas when stuck</span>
-      <span><b lang="ja">リピート</b> hear their line again</span><span><b lang="ja">ヒント</b> hear it slowly</span>
       <span><b lang="ja">答え</b> English for their line</span><span><b lang="ja">セーブ</b> save the last line</span>
       <span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span></div></div>
   </div>
@@ -327,13 +326,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v4.0.</p>
+  <p id="updNote" class="note">You're on Yomu v4.1.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='4.0';
+const VERSION='4.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -1080,7 +1079,6 @@ async function convCall(action,extra){const r=(await call({mode:'convo',action,t
 function convStart(topic){
   if(!online()){setS('convPickStatus','Conversation needs internet.',true);return}
   startMic(false); // the tap that picked the topic lets the mic start; primes the voice too
-  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
   C={topic,lines:[],stage:'flip',used:false,speaking:false};boxes.conv.segs=[];convShow();
   const me=Math.random()<.5;
   $('convCard').innerHTML=`<div class="flip">🪙</div><p style="text-align:center;font-size:20px;font-weight:700;margin:6px 0 0">${me?'You start':'They start'}</p>`;
@@ -1106,8 +1104,7 @@ function convCardGate(){
     ${C.showEn?`<p style="margin:0;font-size:16px">${esc(a.en)}</p>`:`<button type="button" class="reveal" id="convEnBtn">Tap or say 答え for the English</button>`}
     ${note?`<p class="note" style="margin-top:8px">${esc(note)}</p>`:''}`;
   if($('convEnBtn'))$('convEnBtn').onclick=()=>{C.showEn=true;convCardGate()};
-  $('convCtl').innerHTML='<button type="button" id="convHear" style="flex:1">🔊 Hear it</button><button type="button" id="convSlow" style="flex:1">Slowly</button>';
-  $('convHear').onclick=()=>convSpeak(C.cur.a.jp,1);$('convSlow').onclick=()=>convSpeak(C.cur.a.jp,.7);
+  $('convCtl').innerHTML='';
 }
 // MY TURN: say your own reply, then 以上. Stuck? ヘルプ for ideas, or type it in English.
 function convMyTurn(){
@@ -1155,15 +1152,8 @@ function convPassed(){
   setS('convStatus',side==='them'?'✓ Now your reply.':'✓ Sent.');
   setTimeout(()=>{if(C!==c)return;side==='them'?convMyTurn():convTheirTurn()},700);
 }
-// The phone says a line. What the mic hears meanwhile is thrown away.
-function convSpeak(text,rate){
-  if(!C)return;if(!('speechSynthesis' in window)){convListen();return}
-  const c=C;try{speechSynthesis.cancel()}catch(e){}
-  const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.9*(rate||1);if(ttsVoice)u.voice=ttsVoice;
-  c.speaking=true;setBox();
-  let done=false;const end=()=>{if(done)return;done=true;setTimeout(()=>{consume();if(C===c){c.speaking=false;convListen()}},300)};
-  u.onend=end;u.onerror=end;setTimeout(end,1500+text.length*330/(rate||1));speechSynthesis.speak(u);
-}
+// No speaking in Conversation: on iPhone the phone's voice can stop the mic from hearing you afterwards.
+function convSpeak(){if(C){C.speaking=false;convListen()}}
 function convListen(){if(!C||C.stage!=='gate')return;boxes.conv.segs=[];C.lastText=null;consume();if(running&&!typing)setTyping(true);setBox();setS('convStatus',running?'Your turn. Say it.':'Tap Mic, then say it.')}
 function convText(){const b=boxes.conv;return b.segs.join('')+(box===b?liveTail:'')}
 function scheduleConv(){if(!C||(C.stage!=='gate'&&!(C.stage==='mine'&&C.opts)))return;clearTimeout(C.chk);const c=C;C.chk=setTimeout(()=>{if(C===c)convCheck()},150)}
@@ -1175,7 +1165,7 @@ function convCheck(){
   const hit=t?targets.findIndex(x=>fullMatch(t,x.alts)||looseMatch(t,x.alts)||closeness(t,x.alts)<99):-1;
   clearTimeout(C.timer);const c=C;
   if(hit>=0){setS('convStatus','That matches. Pause to lock it in.');C.timer=setTimeout(()=>{if(C===c&&(c.stage==='gate'||c.stage==='mine')){commitTail();convHit(hit)}},700)}
-  else if(C.stage==='gate'){setS('convStatus',text?'Keep going. 取り消し undoes, 全部消して clears, リピート to hear it.':'Your turn. Say it.');
+  else if(C.stage==='gate'){setS('convStatus',text?'Keep going. 取り消し undoes, 全部消して clears.':'Your turn. Say it.');
     if(text&&online())C.timer=setTimeout(()=>convJudge(c,text,targets),1500)}
 }
 function convHit(i){if(C.stage==='mine'&&C.opts){const x=C.opts[i];C.opts=null;C.cur={a:x.a,side:'me'};convPassed()}else convPassed()}
@@ -1183,13 +1173,13 @@ async function convJudge(c,text,targets){
   if(C!==c||c.judged===text)return;c.judged=text;setS('convStatus','Checking what you said…');
   try{const r=(await call({mode:'judge',heard:text,options:targets.map(x=>({jp:x.a.jp,reading:reading(x.a.parts)}))})).result;
     if(C!==c||convText()!==text||c.stage!=='gate')return;
-    if(r&&r.choice===0&&r.complete){commitTail();convPassed()}else setS('convStatus','Not quite yet. 全部消して and try again, or リピート to hear it.');
+    if(r&&r.choice===0&&r.complete){commitTail();convPassed()}else setS('convStatus','Not quite yet. 全部消して and try again.');
   }catch(e){if(C===c)setS('convStatus','Not quite yet. 全部消して and try again.')}
 }
 function convSaveLine(i){const l=C&&C.lines[i];if(!l||l.saved)return;saveCard(l.a,l.a.src);l.saved=true;convShow()}
 function convCmd(cmd){
   if(!C)return;
-  if(cmd==='repeat'||cmd==='hint'){if(C.stage==='gate')convSpeak(C.cur.a.jp,cmd==='hint'?.7:1);else if(C.stage==='mine'&&cmd==='hint')convHelp()}
+  if(cmd==='hint'&&C.stage==='mine')convHelp();
   else if(cmd==='help'&&C.stage==='mine')convHelp();
   else if(cmd==='done'&&C.stage==='mine')convSubmit();
   else if(cmd==='answer'&&C.stage==='gate'){C.showEn=true;convCardGate();boxes.conv.segs=[];C.lastText=null;consume();renderBox()} // fresh start after reading the English
