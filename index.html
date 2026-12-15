@@ -135,7 +135,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.2</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.3</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -326,13 +326,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v4.2.</p>
+  <p id="updNote" class="note">You're on Yomu v4.3.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='4.2';
+const VERSION='4.3';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -341,7 +341,21 @@ const jget=(k,d)=>{try{return JSON.parse(ls.get(k,''))??d}catch(e){return d}};
 let cards=jget('yomu.cards',[]);const persist=()=>ls.set('yomu.cards',JSON.stringify(cards));
 let eps=jget('yomu.eps',[]);const saveEps=()=>ls.set('yomu.eps',JSON.stringify(eps));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const rubyHtml=parts=>(parts||[]).map(p=>p.r&&hasKanji(p.t)?`<ruby>${esc(p.t)}<rt>${esc(p.r)}</rt></ruby>`:esc(p.t)).join('');
+// Furigana sits on each kanji, not stretched over a whole chunk. When the AI gives a reading for a
+// mixed piece like 私もよく食べる (わたしもよくたべる), split it: 私(わたし) も よく 食(た) べる.
+const KJ=/[㐀-鿿豈-﫿々〆ヵヶ]/;
+const PUNC=/[\s、。！？!?「」『』…・,.〜~ー（）()]/;
+function splitRuby(t,r){
+  if(!r||!hasKanji(t))return [{t,r:''}];
+  const runs=t.match(/[㐀-鿿豈-﫿々〆ヵヶ]+|[^㐀-鿿豈-﫿々〆ヵヶ]+/g)||[t];
+  if(runs.length===1)return [{t,r}];
+  const hira=s=>String(s).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+  const re=new RegExp('^'+runs.map(x=>KJ.test(x)?'(.+?)':[...x].map(ch=>PUNC.test(ch)?'[\\s、。！？!?「」『』…・,.〜~ー（）()]*':hira(ch).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')).join('')+'[\\s、。！？!?…]*$');
+  const m=hira(r).match(re);
+  if(!m)return [{t,r}];
+  let g=1;return runs.map(x=>KJ.test(x)?{t:x,r:m[g++]}:{t:x,r:''});
+}
+const rubyHtml=parts=>(parts||[]).flatMap(p=>splitRuby(String(p.t??''),p.r||'')).map(p=>p.r&&hasKanji(p.t)?`<ruby>${esc(p.t)}<rt>${esc(p.r)}</rt></ruby>`:esc(p.t)).join('');
 // ---------- offline ----------
 const online=()=>navigator.onLine!==false;
 const isNetErr=e=>!online()||e instanceof TypeError||/fetch|network|load failed|offline/i.test(String(e&&e.message));
