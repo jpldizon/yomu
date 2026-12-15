@@ -135,7 +135,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.1</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v4.2</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -258,7 +258,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <form class="enrow" id="convOwnForm"><input id="convOwn" lang="en" placeholder="Or type your own topic" autocomplete="off" enterkeyhint="go" aria-label="Your own topic"><button type="submit">Go</button></form>
   </div>
   <div id="convOn" class="hide">
-    <div class="gbar"><span><small>Topic</small><b id="convTopic"></b></span><button type="button" id="convEnd">End</button></div>
+    <div class="gbar"><span><small id="convCount">Topic</small><b id="convTopic"></b></span><button type="button" id="convEnd">End</button></div>
     <div id="convCard" style="margin-top:12px"></div>
     <div class="row" id="convCtl"></div>
     <div id="convStatus" class="status" role="status"></div>
@@ -326,13 +326,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v4.1.</p>
+  <p id="updNote" class="note">You're on Yomu v4.2.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='4.1';
+const VERSION='4.2';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -1062,6 +1062,7 @@ function editCard(i,el){
 // Pick a topic, flip a coin for who starts, then talk. You say every line out loud, both sides:
 // their line (repeat it), then your own reply (it gets checked; if it's fixed, you say the fixed one).
 const TOPICS=['Food you love','Your trip in Japan','The weekend','Anime you\'re watching','Pickleball','Video games','The weather today','Ramen','Convenience store finds','Shopping','Your family','Work','Music','Movies and shows','Sports','Hobbies','Cafés','Trains and getting around','Temples and shrines','Onsen','Things you want to try in Japan','Pokémon','Your hometown (New York)','Seasons and holidays','Plans for next year','Learning Japanese','Pets','Cooking at home','Friends','Late-night snacks','Souvenirs','Karaoke','Morning routine','Fashion','Photos you took today','Coffee or tea','Your favorite city so far','Christmas in Japan','New Year plans','Going out to eat'];
+const CONV_LINES=12; // about 6 each; their last line wraps up, your reply closes it
 let C=null; // {topic, lines:[{side,a,saved}], stage, cur, opts, used, speaking, ...}
 function convPickTopics(){const t=shuffle(TOPICS).slice(0,3);$('convTopics').innerHTML=t.map(x=>`<button type="button" class="gcard" data-topic="${esc(x)}"><span><b>${esc(x)}</b></span></button>`).join('');
   $('convTopics').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>convStart(b.dataset.topic))}
@@ -1070,12 +1071,13 @@ $('convOwnForm').onsubmit=ev=>{ev.preventDefault();const t=$('convOwn').value.tr
 function convShow(){
   const on=!!C;$('convPick').classList.toggle('hide',on);$('convOn').classList.toggle('hide',!on);
   if(!on){if(!$('convTopics').innerHTML)convPickTopics();return}
-  $('convTopic').textContent=C.topic;$('convEnd').textContent=C.stage==='ended'?'Done':'End';
+  $('convTopic').textContent=C.topic;$('convCount').textContent=C.stage==='ended'?`${C.lines.length} lines`:C.wrapping&&(C.stage==='mine'||(C.cur&&C.cur.side==='me'))?'Last line':`Line ${Math.min(C.lines.length+1,CONV_LINES)} of ${CONV_LINES}`;$('convEnd').textContent=C.stage==='ended'?'Done':'End';
   $('convLog').innerHTML=(C.lines.length?'<p class="note" style="margin:14px 0 4px">So far (newest first)</p>':'')+C.lines.map((l,i)=>`<div class="bub ${l.side}"><span lang="ja">${rubyHtml(l.a.parts)}</span><small>${esc(l.a.en)}</small><button type="button" data-csave="${i}"${l.saved?' disabled':''}>${l.saved?'Saved':'Save'}</button></div>`).reverse().join('');
   $('convLog').querySelectorAll('[data-csave]').forEach(b=>b.onclick=()=>convSaveLine(+b.dataset.csave));
 }
 function convHist(){return C.lines.map(l=>({side:l.side,jp:l.a.jp}))}
-async function convCall(action,extra){const r=(await call({mode:'convo',action,topic:C.topic,history:convHist(),...extra})).result;if(!r)throw new Error('Update Code.gs to the newest version to use Conversation.');return r}
+async function convCall(action,extra){const wrap=action==='next'&&C.lines.length>=CONV_LINES-2;if(wrap)C.wrapping=true;
+  const r=(await call({mode:'convo',action,topic:C.topic+(wrap?' (IMPORTANT: this is your LAST line. Wrap the conversation up naturally and warmly, for example that it was fun talking or that you have to go soon. Do not ask a new question.)':''),history:convHist(),...extra})).result;if(!r)throw new Error('Update Code.gs to the newest version to use Conversation.');return r}
 function convStart(topic){
   if(!online()){setS('convPickStatus','Conversation needs internet.',true);return}
   startMic(false); // the tap that picked the topic lets the mic start; primes the voice too
@@ -1089,7 +1091,7 @@ function convStart(topic){
 async function convTheirTurn(){
   const c=C;c.stage='busy';setBox();$('convCard').innerHTML='<p class="note">They\'re thinking…</p>';$('convCtl').innerHTML='';
   try{const r=await convCall('next');if(C!==c)return;const a=normA(r,'Conversation: '+c.topic);
-    convGate(a,'them');
+    convGate(a,'them',c.wrapping?'They\'re wrapping up. Say it back, then reply to close the conversation.':'');
   }catch(e){if(C===c){$('convCard').innerHTML='';setS('convStatus',isNetErr(e)?'No internet. Tap Retry when you\'re back online.':e.message,true);$('convCtl').innerHTML='<button type="button" class="primary" id="convRetry">Retry</button>';$('convRetry').onclick=convTheirTurn}}
 }
 // A line you have to say before moving on (their line, or the fixed version of yours).
@@ -1108,9 +1110,9 @@ function convCardGate(){
 }
 // MY TURN: say your own reply, then 以上. Stuck? ヘルプ for ideas, or type it in English.
 function convMyTurn(){
-  const c=C;c.stage='mine';c.cur=null;c.opts=null;c.used=false;c.lastText=null;boxes.conv.segs=[];consume();
+  const c=C;c.stage='mine';convShow();c.cur=null;c.opts=null;c.used=false;c.lastText=null;boxes.conv.segs=[];consume();
   convCardMine();setBox();if(running&&!typing)setTyping(true);
-  setS('convStatus',c.lines.length?'Your turn. Reply in Japanese, then say 以上.':'You start. Say something about the topic, then 以上.');
+  setS('convStatus',c.wrapping?'Last line: reply to close the conversation, then 以上.':c.lines.length?'Your turn. Reply in Japanese, then say 以上.':'You start. Say something about the topic, then 以上.');
 }
 function convCardMine(){
   const o=C.opts;
@@ -1128,7 +1130,7 @@ async function convSubmit(){
   if(!said){setS('convStatus','Say something first, then 以上. Stuck? Say ヘルプ.',true);return}
   const c=C;c.stage='busy';setBox();setS('convStatus','Checking your Japanese…');
   try{const r=await convCall('check',{said});if(C!==c)return;const a=normA(r,'Conversation: '+c.topic);
-    if(r.ok){convAddLine(a,'me');setS('convStatus','✓ Natural. Nice.');convTheirTurn()}
+    if(r.ok){convAddLine(a,'me');setS('convStatus','✓ Natural. Nice.');c.wrapping?setTimeout(()=>{if(C===c)convFinish()},700):convTheirTurn()}
     else convGate(a,'me',(r.note?r.note+' ':'')+`You said: ${said}`);
   }catch(e){if(C===c){c.stage='mine';setBox();setS('convStatus',isNetErr(e)?'No internet. Say 以上 again when you\'re back online.':e.message,true)}}
 }
@@ -1150,7 +1152,7 @@ function convAddLine(a,side){C.lines.push({side,a,saved:cards.some(x=>x.jp===a.j
 function convPassed(){
   const c=C,{a,side}=c.cur;c.stage='busy';setBox();convAddLine(a,side);
   setS('convStatus',side==='them'?'✓ Now your reply.':'✓ Sent.');
-  setTimeout(()=>{if(C!==c)return;side==='them'?convMyTurn():convTheirTurn()},700);
+  setTimeout(()=>{if(C!==c)return;side==='them'?convMyTurn():c.wrapping?convFinish():convTheirTurn()},700);
 }
 // No speaking in Conversation: on iPhone the phone's voice can stop the mic from hearing you afterwards.
 function convSpeak(){if(C){C.speaking=false;convListen()}}
@@ -1185,12 +1187,13 @@ function convCmd(cmd){
   else if(cmd==='answer'&&C.stage==='gate'){C.showEn=true;convCardGate();boxes.conv.segs=[];C.lastText=null;consume();renderBox()} // fresh start after reading the English
   else if(cmd==='save'){for(let i=C.lines.length-1;i>=0;i--)if(!C.lines[i].saved){convSaveLine(i);setS('convStatus','Saved the last line.');break}}
 }
-$('convEnd').onclick=()=>{if(!C)return;if(C.stage==='ended'){C=null;convPickTopics();convShow();setS('convStatus','');return}
-  try{speechSynthesis.cancel()}catch(e){}clearTimeout(C.timer);C.stage='ended';setTyping(false);setBox();
+$('convEnd').onclick=()=>{if(!C)return;if(C.stage==='ended'){C=null;convPickTopics();convShow();setS('convStatus','');return}convFinish()};
+function convFinish(){if(!C)return;
+  clearTimeout(C.timer);C.stage='ended';setTyping(false);setBox();convShow();
   $('convCard').innerHTML=`<p style="font-size:18px;font-weight:700;margin:0">Nice talk: ${C.lines.length} line${C.lines.length===1?'':'s'}.</p><p class="note">Save any lines you want to keep practising. They go into your bank for the games.</p>`;
   $('convCtl').innerHTML='<button type="button" class="primary" id="convNew" style="flex:1">New conversation</button>';
   $('convNew').onclick=()=>{C=null;convPickTopics();convShow();setS('convStatus','')};
-  $('convEnd').textContent='Done';setS('convStatus','')};
+  $('convEnd').textContent='Done';setS('convStatus','')}
 
 // ---------- Analyze later ----------
 // Lines looked up with no internet wait here. Back online, they get broken down and you save or drop each.
