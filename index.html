@@ -151,7 +151,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.5</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.6</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -361,13 +361,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v5.5.</p>
+  <p id="updNote" class="note">You're on Yomu v5.6.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='5.5';
+const VERSION='5.6';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -1272,8 +1272,8 @@ const RQKIND={content:'Content',writer:'The writer\'s view',expression:'What it 
 function renderRQ(){
   const done=RQ.qs.filter(q=>q.picked>=0).length,right=RQ.qs.filter(q=>q.picked===q.answer).length;
   $('rqOut').innerHTML=(RQ.title?`<h3 lang="ja" style="margin:12px 0 0">${esc(RQ.title)}</h3>`:'')+RQ.qs.map((q,i)=>`<div class="card"><p class="note" style="margin:0">Question ${i+1}${RQKIND[q.kind]?' · '+RQKIND[q.kind]:''}</p>
-    <p lang="ja" style="font-size:17px;margin:4px 0 8px">${esc(q.q)}</p>
-    <div class="opts" lang="ja">${q.choices.map((c,k)=>`<button type="button" data-rq="${i}" data-k="${k}" class="${q.picked<0?'':k===q.answer?'okb':k===q.picked?'bad':''}"${q.picked>=0?' disabled':''}><span>${k+1}. ${esc(c)}</span></button>`).join('')}</div>
+    <p lang="ja" style="font-size:17px;line-height:2;margin:4px 0 8px">${rubyAuto(q.q)}</p>
+    <div class="opts" lang="ja">${q.choices.map((c,k)=>`<button type="button" data-rq="${i}" data-k="${k}" class="${q.picked<0?'':k===q.answer?'okb':k===q.picked?'bad':''}"${q.picked>=0?' disabled':''}><span>${k+1}. ${rubyAuto(c)}</span></button>`).join('')}</div>
     ${q.picked>=0?`<p style="margin:8px 0 0"><b>${q.picked===q.answer?'✓ Right.':'✗ The answer is '+(q.answer+1)+'.'}</b> ${esc(q.explain)}</p>`:''}</div>`).join('')+
     (done===RQ.qs.length?`<div class="verdict ${right/RQ.qs.length>=.6?'ok':'no'}" style="margin-top:12px">${right} of ${RQ.qs.length} right</div><p class="note">N2 reading usually needs about 60% or more.</p>`:'');
   $('rqOut').querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const q=RQ.qs[+b.dataset.rq];if(q.picked>=0)return;q.picked=+b.dataset.k;
@@ -1339,7 +1339,7 @@ function renderMatch(msg){
   $('pMatch').innerHTML=`<div class="gbar"><span><b>Match</b><small>Round ${M.round} · ${M.mode==='read'?'kanji → reading':'word → meaning'}</small></span><span class="gsc"><b>${M.score.toLocaleString()}</b><small>${hearts}${M.lives<VOCAB_LIVES&&M.regen?` · ${M.regen}/${VOCAB_REGEN}`:''}</small></span></div>
     <p class="note">${M.mode==='read'?'Tap a word, then how it\'s read.':'Tap a word, then what it means.'}</p>
     <div class="mgrid">
-      <div>${M.set.map(x=>`<button type="button" lang="ja" class="mw${M.done.has(x.w)?' mdone':''}${M.sel===x.w?' msel':''}" data-mw="${esc(x.w)}">${esc(x.w)}</button>`).join('')}</div>
+      <div>${M.set.map(x=>`<button type="button" lang="ja" class="mw${M.done.has(x.w)?' mdone':''}${M.sel===x.w?' msel':''}" data-mw="${esc(x.w)}">${rubyHtml(x.parts)}</button>`).join('')}</div>
       <div>${M.right2.map(w=>{const x=byW(w);return `<button type="button" ${M.mode==='read'?'lang="ja"':''} class="mm${M.done.has(w)?' mdone':''}" data-mm="${esc(w)}">${esc(M.mode==='read'?x.r:x.m)}</button>`}).join('')}</div>
     </div>
     <p class="status" role="status" id="mStatus">${msg||''}</p>
@@ -1496,6 +1496,30 @@ function orthoChoices(x){
   return pick.length===3?shuffle([w,...pick]):null;
 }
 
+// Furigana for text the AI writes (questions, choices, transcripts): readings come from the N5–N2 list.
+// A kanji word not on the list can't be read for you, so questions containing one are skipped.
+let KRUN=null;
+function kanjiRunMap(){
+  if(KRUN)return KRUN;KRUN=new Map();
+  for(const j of JW)for(const p of splitRuby(j.w,j.r))if(p.r&&hasKanji(p.t)&&!KRUN.has(p.t))KRUN.set(p.t,p.r); // lower levels first
+  return KRUN;
+}
+function autoParts(text){
+  const out=[],map=kanjiRunMap();
+  for(const seg of String(text||'').match(/[一-鿿々〆ヵヶ]+|[^一-鿿々〆ヵヶ]+/g)||[]){
+    if(!KJ.test(seg)){out.push({t:seg,r:''});continue}
+    if(map.has(seg)){out.push({t:seg,r:map.get(seg)});continue}
+    // a longer run: split into known words (2+ kanji each); a lone kanji only when the run is one kanji long
+    let i=0;
+    while(i<seg.length){let hit=false;
+      for(let L=Math.min(4,seg.length-i);L>=2;L--){const sub=seg.slice(i,i+L);if(map.has(sub)){out.push({t:sub,r:map.get(sub)});i+=L;hit=true;break}}
+      if(!hit){out.push({t:seg[i],r:'',unk:true});i++}}
+  }
+  return out;
+}
+const readable=text=>!autoParts(text).some(p=>p.unk);
+const rubyAuto=text=>rubyHtml(autoParts(text));
+
 // ---------- Match: JLPT test rounds ----------
 // Round order: meanings (matching) → kanji reading (type it) → orthography 表記 → vocab questions → listening 聴解.
 // Vocab and listening questions are written by the AI ahead of time and saved, so they also work offline.
@@ -1511,12 +1535,12 @@ async function jqPrefetch(nWords,nListen){
     for(let i=0;i<learning.length;i+=10){
       const batch=learning.slice(i,i+10).map((x,k)=>({w:x.w,r:x.r,m:x.m,kind:VQ_KINDS[(i+k)%VQ_KINDS.length]}));
       const r=(await call({mode:'jlptq',action:'vocab',words:batch})).result;if(!r||!r.items)break;
-      for(const q of r.items){const w=String(q.w||'');if(!batch.some(b=>b.w===w))continue;VQ[w]={kind:String(q.kind||'context'),q:String(q.q||''),choices:q.choices.map(String),answer:+q.answer,explain:String(q.explain||'')}}
+      for(const q of r.items){const w=String(q.w||'');if(!batch.some(b=>b.w===w)||!readable(q.q)||!(q.choices||[]).every(c=>readable(c)))continue;VQ[w]={kind:String(q.kind||'context'),q:String(q.q||''),choices:q.choices.map(String),answer:+q.answer,explain:String(q.explain||'')}}
       saveVQ();
     }
     while(LQ2.length<nListen){
       const r=(await call({mode:'jlptq',action:'listen',count:10})).result;if(!r||!r.items||!r.items.length)break;
-      for(const q of r.items)LQ2.push({line:String(q.line),en:String(q.en||''),choices:q.choices.map(String),answer:+q.answer,explain:String(q.explain||'')});
+      for(const q of r.items)if(readable(q.line)&&(q.choices||[]).every(c=>readable(c)))LQ2.push({line:String(q.line),en:String(q.en||''),choices:q.choices.map(String),answer:+q.answer,explain:String(q.explain||'')});
       saveLQ2();
     }
   }catch(e){}finally{jqBusy=false}
@@ -1530,13 +1554,16 @@ function orthoRound(){
 }
 // vocab-question round: 3 saved questions for words you're learning
 function vocabRound(){
+  const okQ=q=>readable(q.q)&&q.choices.every(readable);
+  for(const w in VQ)if(!okQ(VQ[w])){delete VQ[w];saveVQ()} // has a kanji word beyond N2: drop it, a new one gets made
   const have=shuffle(M.all.filter(x=>VQ[x.w])).slice(0,3);
   if(have.length<3)return false;
   M.mode='test';M.tset=have.map(x=>({type:VQ[x.w].kind,x,...VQ[x.w]}));M.ti=0;M.tsecs=30;testQ();return true;
 }
 // listening round: 3 quick-response items (each is used once)
 function listenRound(){
-  if(LQ2.length<3)return false;
+  for(let i=LQ2.length-1;i>=0;i--)if(!readable(LQ2[i].line)||!LQ2[i].choices.every(readable))LQ2.splice(i,1);
+  if(LQ2.length<3){saveLQ2();return false}
   M.mode='test';M.tset=LQ2.splice(0,3).map(q=>({type:'listen',...q}));saveLQ2();M.ti=0;M.tsecs=0;testQ();return true;
 }
 const TKIND={ortho:'表記 Which kanji?',context:'文脈規定 Fill the blank',paraphrase:'言い換え Closest meaning',usage:'用法 Which sentence uses it right?',formation:'語形成 Word formation',listen:'聴解 Quick response'};
@@ -1561,10 +1588,10 @@ function speakListen(t){
 function renderTest(msg){
   const t=M.tset[M.ti],hearts='♥'.repeat(Math.max(0,M.lives))+'♡'.repeat(Math.max(0,VOCAB_LIVES-M.lives)),done=M.tdone;
   const qhtml=t.type==='ortho'?`<p class="note">Which is the right way to write the underlined word?</p><p lang="ja" style="font-size:40px;text-align:center;margin:12px 0"><u>${esc(t.q)}</u></p>`
-    :t.type==='usage'?`<p class="note">Which sentence uses this word correctly?</p><p lang="ja" style="font-size:34px;text-align:center;margin:10px 0">${esc(t.q)}</p>`
-    :t.type==='listen'?`<p class="note">Listen, then pick the best reply. (Headphones on.)</p>${done||M.tshow?`<p lang="ja" style="font-size:19px;margin:8px 0">${esc(t.line)}</p>${done?`<p style="margin:0;color:var(--mute)">${esc(t.en)}</p>`:''}`:''}`
-    :`<p lang="ja" style="font-size:19px;line-height:1.9;margin:8px 0">${esc(t.q).replace(/【(.+?)】/g,'<u>$1</u>').replace(/（\s*）|\(\s*\)/g,'<span class="blank">（　　）</span>')}</p>`;
-  const ch=t.choices.map((c,i)=>`<button type="button" data-tc="${i}" class="${done?(i===t.answer?'okb':(i===M.tpick?'bad':'')):''}"${done?' disabled':''}><span${t.type==='usage'?' style="font-size:15px;line-height:1.6"':t.type==='ortho'?' style="font-size:24px"':''}>${i+1}. ${t.type==='listen'&&!done&&!M.tshow?'':esc(c)}</span></button>`).join('');
+    :t.type==='usage'?`<p class="note">Which sentence uses this word correctly?</p><p lang="ja" style="font-size:34px;text-align:center;margin:10px 0;line-height:2">${rubyAuto(t.q)}</p>`
+    :t.type==='listen'?`<p class="note">Listen, then pick the best reply. (Headphones on.)</p>${done||M.tshow?`<p lang="ja" style="font-size:19px;line-height:2;margin:8px 0">${rubyAuto(t.line)}</p>${done?`<p style="margin:0;color:var(--mute)">${esc(t.en)}</p>`:''}`:''}`
+    :`<p lang="ja" style="font-size:19px;line-height:2.1;margin:8px 0">${rubyAuto(t.q).replace(/【(.+?)】/g,'<u>$1</u>').replace(/（\s*）|\(\s*\)/g,'<span class="blank">（　　）</span>')}</p>`;
+  const ch=t.choices.map((c,i)=>`<button type="button" data-tc="${i}" class="${done?(i===t.answer?'okb':(i===M.tpick?'bad':'')):''}"${done?' disabled':''}><span${t.type==='usage'?' style="font-size:15px;line-height:1.6"':t.type==='ortho'?' style="font-size:24px"':''}>${i+1}. ${t.type==='listen'&&!done&&!M.tshow?'':t.type==='ortho'?esc(c):rubyAuto(c)}</span></button>`).join('');
   $('pMatch').innerHTML=`<div class="gbar"><span><b>Match</b><small>Round ${M.round} · ${TKIND[t.type]||'Question'} · ${M.ti+1} of ${M.tset.length}</small></span><span class="gsc"><b>${M.score.toLocaleString()}</b><small>${hearts}${M.lives<VOCAB_LIVES&&M.regen?` · ${M.regen}/${VOCAB_REGEN}`:''}</small></span></div>
     ${!done&&M.tsecs?`<div class="prog clock" style="margin:8px 0 2px"><i id="kBar" style="width:${Math.max(0,(M.kEnd-Date.now())/(M.tsecs*10))}%"></i></div><p class="note" style="margin:0;text-align:right"><span id="kSec">${Math.ceil(Math.max(0,M.kEnd-Date.now())/1000)}s</span></p>`:''}
     ${qhtml}<div class="opts" lang="ja">${ch}</div>
