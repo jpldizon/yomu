@@ -136,6 +136,13 @@ ruby.kn rt{visibility:hidden}ruby.kn{cursor:pointer}ruby.kn.peek rt{visibility:v
 .prow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:10px;margin:6px 0;font-size:14px}.prow span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
 .pbar{display:flex;height:10px;border-radius:999px;background:var(--panel);overflow:hidden}.pbar i{display:block;height:10px;background:var(--red)}.pbar i.lrn{background:color-mix(in srgb,var(--red) 30%,var(--panel))}
 .pstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mute)}.pstats b{color:var(--ink);font-size:16px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}.mgrid>div{display:flex;flex-direction:column;gap:8px}
+.mgrid button{min-height:58px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 10px;font-size:15px;line-height:1.3;text-align:center}
+.mgrid .mw{font-size:22px}.mgrid .mm[lang=ja]{font-size:19px}
+.mgrid .msel{border:2px solid var(--red);background:var(--redsoft)}
+.mgrid .mdone{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));opacity:.45;pointer-events:none}
+.mgrid .mbad{border:2px solid var(--red);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -143,7 +150,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.0</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.1</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -302,6 +309,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
     <p class="note" style="margin-top:14px">Say It uses your saved lines. Word Recall teaches the JLPT N5–N2 words plus words from your breakdowns. Grammar Recall uses grammar from your breakdowns. What you miss comes back sooner.</p>
   </div>
   <div id="pPlace" class="hide"></div>
+  <div id="pMatch" class="hide"></div>
   <div id="pGame" class="hide">
     <div class="gbar"><span><b id="gName"></b><small id="gCount"></small></span><span class="gsc"><b id="gScore">0</b><small id="gStreak"></small></span></div>
     <div class="prog clock" id="gProgWrap"><i id="gProg"></i></div>
@@ -350,13 +358,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v5.0.</p>
+  <p id="updNote" class="note">You're on Yomu v5.1.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='5.0';
+const VERSION='5.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -785,7 +793,8 @@ if(ls.get('yomu.bestReset','')!=='3.4'){best={};ls.set('yomu.best','{}');ls.set(
 const GAMES={
   say:{name:'Say It',desc:'See the English, say the Japanese line. 15–25 s each, until you miss'},
   vocab:{name:'Word Recall',desc:'See the meaning, say the word. 3 lives; 5 in a row wins one back'},
-  gram:{name:'Grammar Recall',desc:'Make your own sentence with a grammar point. 3 lives'}
+  gram:{name:'Grammar Recall',desc:'Make your own sentence with a grammar point. 3 lives'},
+  match:{name:'Match',desc:'Silent: tap words to their meanings or readings. 3 lives'}
 };
 function renderPlay(){
   if(G&&G.state!=='end')return;
@@ -794,11 +803,11 @@ function renderPlay(){
   $('pBank').textContent=`${P.length} saved line${P.length===1?'':'s'} · ${dueCount(P)} due for Say It`;
   renderProgress();
   const vp=vocabPool(),now=Date.now(),vdue=vp.filter(x=>!stats[x.jp]||stats[x.jp].d<=now).length;
-  const sub={vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
+  const sub={match:'Silent, no mic: words ↔ meanings, kanji ↔ readings',vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
   $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span><em>Best<b>${(best[k]||0).toLocaleString()}</b></em></button>`).join('');
   $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
 }
-function pShow(w){$('pPlace').classList.toggle('hide',w!=='place');$('pMenu').classList.toggle('hide',w!=='menu');$('pGame').classList.toggle('hide',w!=='game');$('pEnd').classList.toggle('hide',w!=='end')}
+function pShow(w){$('pMatch').classList.toggle('hide',w!=='match');$('pPlace').classList.toggle('hide',w!=='place');$('pMenu').classList.toggle('hide',w!=='menu');$('pGame').classList.toggle('hide',w!=='game');$('pEnd').classList.toggle('hide',w!=='end')}
 function leavePlay(){
   if(!G)return;
   if(G.kind==='speed'&&G.state!=='end'){clearInterval(G.tick);clearTimeout(G.auto);G=null;pShow('menu')}
@@ -823,6 +832,7 @@ function speak(text){
 // Word Recall lives: lose one per miss; 5 right in a row wins one back (up to 3).
 const VOCAB_LIVES=3,VOCAB_REGEN=5;
 function startGame(kind){
+  if(kind==='match'){startMatch();return}
   if(kind==='vocab'&&!ls.get('yomu.placed','')){startPlacement();return}
   const all=kind==='vocab'?vocabPool():kind==='gram'?gramPool():pool();
   if(kind==='gram'&&!all.length){G=null;pShow('menu');$('pBank').textContent='No grammar points yet. Look up lines in Read, Learn or Watch: each breakdown adds its grammar.';return}
@@ -1285,6 +1295,74 @@ function renderProgress(){
 // settings: furigana
 $('furiSel').value=furiMode;$('furiSel').onchange=()=>{furiMode=$('furiSel').value;ls.set('yomu.furi',furiMode);furiDirty=true};
 $('plRedo').onclick=()=>{show('play');startPlacement()};
+
+// ---------- Match (silent) ----------
+// Tap a word, then its meaning (or, on reading rounds, its reading). No mic. 3 lives like Word Recall.
+let M=null;
+function startMatch(){
+  if(!ls.get('yomu.placed','')){startPlacement();return}
+  const all=vocabPool().filter(x=>x.m);
+  if(all.length<5){pShow('menu');$('pBank').textContent='Match needs at least 5 words. Play a little Word Recall first.';return}
+  if(running&&typing)setTyping(false); // the mic stays out of it
+  M={all,queue:pickItems(all,all.length),score:0,lives:VOCAB_LIVES,regen:0,right:0,round:0,missed:[],sel:null,streak:0};
+  pShow('match');matchRound();
+}
+function matchRound(){
+  if(M.queue.length<10)M.queue.push(...shuffle(M.all));
+  M.round++;
+  // every other round is a reading round, when there are 5 kanji words to use
+  const wantRead=M.round%2===0;
+  const set=[],used=new Set(),pick=ok=>{for(let i=0;i<M.queue.length&&set.length<5;i++){const x=M.queue[i];
+    if(used.has(x.w)||set.some(y=>y.m===x.m||(y.r&&y.r===x.r))||!ok(x))continue;set.push(x);used.add(x.w);M.queue.splice(i,1);i--}};
+  if(wantRead)pick(x=>x.r&&hasKanji(x.w));
+  const mode=set.length===5?'read':'mean';
+  if(mode==='mean'){M.queue.unshift(...set);set.length=0;used.clear();pick(()=>true)}
+  M.set=set;M.mode=mode;M.done=new Set();M.sel=null;
+  M.right2=shuffle(set.map(x=>x.w));
+  renderMatch();
+}
+function renderMatch(msg){
+  const hearts='♥'.repeat(Math.max(0,M.lives))+'♡'.repeat(Math.max(0,VOCAB_LIVES-M.lives));
+  const byW=w=>M.set.find(x=>x.w===w);
+  $('pMatch').innerHTML=`<div class="gbar"><span><b>Match</b><small>Round ${M.round} · ${M.mode==='read'?'kanji → reading':'word → meaning'}</small></span><span class="gsc"><b>${M.score.toLocaleString()}</b><small>${hearts}${M.lives<VOCAB_LIVES&&M.regen?` · ${M.regen}/${VOCAB_REGEN}`:''}</small></span></div>
+    <p class="note">${M.mode==='read'?'Tap a word, then how it\'s read.':'Tap a word, then what it means.'}</p>
+    <div class="mgrid">
+      <div>${M.set.map(x=>`<button type="button" lang="ja" class="mw${M.done.has(x.w)?' mdone':''}${M.sel===x.w?' msel':''}" data-mw="${esc(x.w)}">${esc(x.w)}</button>`).join('')}</div>
+      <div>${M.right2.map(w=>{const x=byW(w);return `<button type="button" ${M.mode==='read'?'lang="ja"':''} class="mm${M.done.has(w)?' mdone':''}" data-mm="${esc(w)}">${esc(M.mode==='read'?x.r:x.m)}</button>`}).join('')}</div>
+    </div>
+    <p class="status" role="status" id="mStatus">${msg||''}</p>
+    <div class="row"><button type="button" id="mQuit">End game</button></div>`;
+  $('pMatch').querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>{if(M.done.has(b.dataset.mw))return;M.sel=M.sel===b.dataset.mw?null:b.dataset.mw;renderMatch()});
+  $('pMatch').querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>matchPick(b.dataset.mm,b));
+  $('mQuit').onclick=matchEnd;
+}
+function matchPick(w,btn){
+  if(!M.sel){$('mStatus').textContent='Tap a word on the left first.';return}
+  if(M.done.has(w))return;
+  const x=M.set.find(y=>y.w===M.sel);
+  if(w===M.sel){
+    M.done.add(w);grade(x.jp,true,x.r);M.right++;M.streak++;M.score+=100+Math.min(M.streak,10)*10;
+    let msg='';if(++M.regen>=VOCAB_REGEN&&M.lives<VOCAB_LIVES){M.lives++;M.regen=0;msg='+1 life ♥'}
+    M.sel=null;
+    if(M.done.size===M.set.length){renderMatch(`✓ Round ${M.round} cleared${msg?' · '+msg:''}`);setTimeout(()=>{if(M)matchRound()},900);return}
+    renderMatch(msg);
+  }else{
+    // wrong: the word you picked counts as missed
+    grade(x.jp,false);M.lives--;M.regen=0;M.streak=0;if(!M.missed.some(m=>m.w===x.w))M.missed.push(x);
+    btn.classList.add('mbad');
+    const what=M.mode==='read'?`${x.w} is read ${x.r}`:`${x.w} means "${x.m}"`;
+    if(M.lives<=0){setTimeout(matchEnd,900);$('mStatus').textContent=`Out of lives. ${what}.`;return}
+    setTimeout(()=>{if(M)renderMatch(`Not that one. ${what}.`)},500);
+  }
+}
+function matchEnd(){
+  if(!M)return;const isBest=M.score>(best.match||0);if(isBest){best.match=M.score;ls.set('yomu.best',JSON.stringify(best))}
+  $('pMatch').innerHTML=`<h1>Match${isBest&&M.score?' · New best!':''}</h1><p class="big">${M.score.toLocaleString()}</p>
+    <p class="note">${M.right} matched · ${M.round} round${M.round===1?'':'s'} · best score ${(best.match||0).toLocaleString()}</p>
+    ${M.missed.length?`<ul class="miss"><li style="border:0;padding-bottom:0"><b>Practise these</b></li>${M.missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts,true)}</span><small>${esc(x.m)}</small></li>`).join('')}</ul>`:''}
+    <div class="row"><button type="button" class="go" id="mAgain">Play again</button><button type="button" id="mBack" style="flex:1;min-height:54px">All games</button></div>`;
+  M=null;$('mAgain').onclick=startMatch;$('mBack').onclick=()=>{pShow('menu');renderPlay()};
+}
 
 // ---------- saved list ----------
 function renderList(){
