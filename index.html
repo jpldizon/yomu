@@ -151,7 +151,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.6</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.7</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -361,13 +361,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v5.6.</p>
+  <p id="updNote" class="note">You're on Yomu v5.7.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='5.6';
+const VERSION='5.7';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -1264,7 +1264,7 @@ $('rqGo').onclick=async()=>{
   try{
     const r=(await call({mode:'rquiz',text,count:+$('rqCount').value})).result;
     if(!r||!Array.isArray(r.questions))throw new Error('Update Code.gs to the newest version to use the reading quiz.');
-    RQ={title:String(r.title||''),qs:r.questions.map(q=>({kind:String(q.kind||''),q:String(q.q),choices:q.choices.map(String),answer:+q.answer,explain:String(q.explain||''),picked:-1})),logged:false};
+    RQ={title:String(r.title||''),qs:r.questions.map(q=>({kind:String(q.kind||''),q:String(q.q),choices:q.choices.map(String),answer:ansIndex(q),explain:fixExplain(q,q.explain),picked:-1})),logged:false};
     setS('rqStatus','');renderRQ();
   }catch(e){setS('rqStatus',e.message,true)}finally{$('rqGo').disabled=false}
 };
@@ -1524,6 +1524,14 @@ const rubyAuto=text=>rubyHtml(autoParts(text));
 // Round order: meanings (matching) → kanji reading (type it) → orthography 表記 → vocab questions → listening 聴解.
 // Vocab and listening questions are written by the AI ahead of time and saved, so they also work offline.
 let VQ=jget('yomu.vq',{}),LQ2=jget('yomu.lq2',[]);
+// Which choice is right: go by the answer's TEXT (the AI sometimes counts choices from 0, sometimes from 1).
+function ansIndex(q){const ch=(q.choices||[]).map(String),t=String(q.answer_text||'').trim();
+  if(t){const i=ch.findIndex(c=>c.trim()===t);if(i>=0)return i;const j=ch.findIndex(c=>c.includes(t)||t.includes(c.trim()));if(j>=0)return j}
+  const a=+q.answer;return a>=0&&a<ch.length?a:0}
+// explanations: "choice 0" → the words of that choice
+function fixExplain(q,ex){return String(ex||'').replace(/\b(choice|option|answer|number)\s*#?\s*(\d)\b/gi,(m,w,d)=>{const i=+d-(String(ex).match(/\b(choice|option)\s*#?\s*0\b/i)?0:1);return q.choices&&q.choices[i]!=null?`「${q.choices[i]}」`:m})}
+// questions saved before v5.7 may point at the wrong choice: start fresh
+if(ls.get('yomu.vqv','')!=='2'){VQ={};LQ2=[];ls.set('yomu.vq','{}');ls.set('yomu.lq2','[]');ls.set('yomu.vqv','2')}
 const saveVQ=()=>ls.set('yomu.vq',JSON.stringify(VQ)),saveLQ2=()=>ls.set('yomu.lq2',JSON.stringify(LQ2));
 const VQ_KINDS=['context','paraphrase','usage','formation'];
 let jqBusy=false;
@@ -1535,12 +1543,12 @@ async function jqPrefetch(nWords,nListen){
     for(let i=0;i<learning.length;i+=10){
       const batch=learning.slice(i,i+10).map((x,k)=>({w:x.w,r:x.r,m:x.m,kind:VQ_KINDS[(i+k)%VQ_KINDS.length]}));
       const r=(await call({mode:'jlptq',action:'vocab',words:batch})).result;if(!r||!r.items)break;
-      for(const q of r.items){const w=String(q.w||'');if(!batch.some(b=>b.w===w)||!readable(q.q)||!(q.choices||[]).every(c=>readable(c)))continue;VQ[w]={kind:String(q.kind||'context'),q:String(q.q||''),choices:q.choices.map(String),answer:+q.answer,explain:String(q.explain||'')}}
+      for(const q of r.items){const w=String(q.w||'');if(!batch.some(b=>b.w===w)||!readable(q.q)||!(q.choices||[]).every(c=>readable(c)))continue;VQ[w]={kind:String(q.kind||'context'),q:String(q.q||''),choices:q.choices.map(String),answer:ansIndex(q),explain:fixExplain(q,q.explain)}}
       saveVQ();
     }
     while(LQ2.length<nListen){
       const r=(await call({mode:'jlptq',action:'listen',count:10})).result;if(!r||!r.items||!r.items.length)break;
-      for(const q of r.items)if(readable(q.line)&&(q.choices||[]).every(c=>readable(c)))LQ2.push({line:String(q.line),en:String(q.en||''),choices:q.choices.map(String),answer:+q.answer,explain:String(q.explain||'')});
+      for(const q of r.items)if(readable(q.line)&&(q.choices||[]).every(c=>readable(c)))LQ2.push({line:String(q.line),en:String(q.en||''),choices:q.choices.map(String),answer:ansIndex(q),explain:fixExplain(q,q.explain)});
       saveLQ2();
     }
   }catch(e){}finally{jqBusy=false}
