@@ -150,7 +150,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.1</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.2</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -358,13 +358,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v5.1.</p>
+  <p id="updNote" class="note">You're on Yomu v5.2.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='5.1';
+const VERSION='5.2';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -794,7 +794,7 @@ const GAMES={
   say:{name:'Say It',desc:'See the English, say the Japanese line. 15–25 s each, until you miss'},
   vocab:{name:'Word Recall',desc:'See the meaning, say the word. 3 lives; 5 in a row wins one back'},
   gram:{name:'Grammar Recall',desc:'Make your own sentence with a grammar point. 3 lives'},
-  match:{name:'Match',desc:'Silent: tap words to their meanings or readings. 3 lives'}
+  match:{name:'Match',desc:'Silent: match words to meanings, type kanji readings. 3 lives'}
 };
 function renderPlay(){
   if(G&&G.state!=='end')return;
@@ -803,7 +803,7 @@ function renderPlay(){
   $('pBank').textContent=`${P.length} saved line${P.length===1?'':'s'} · ${dueCount(P)} due for Say It`;
   renderProgress();
   const vp=vocabPool(),now=Date.now(),vdue=vp.filter(x=>!stats[x.jp]||stats[x.jp].d<=now).length;
-  const sub={match:'Silent, no mic: words ↔ meanings, kanji ↔ readings',vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
+  const sub={match:'Silent, no mic: match meanings, type kanji readings',vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
   $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span><em>Best<b>${(best[k]||0).toLocaleString()}</b></em></button>`).join('');
   $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
 }
@@ -1310,8 +1310,9 @@ function startMatch(){
 function matchRound(){
   if(M.queue.length<10)M.queue.push(...shuffle(M.all));
   M.round++;
-  // every other round is a reading round, when there are 5 kanji words to use
-  const wantRead=M.round%2===0;
+  // every other round is a kanji round: type the reading of 5 words, one at a time
+  if(M.round%2===0&&kanjiRound())return;
+  const wantRead=false;
   const set=[],used=new Set(),pick=ok=>{for(let i=0;i<M.queue.length&&set.length<5;i++){const x=M.queue[i];
     if(used.has(x.w)||set.some(y=>y.m===x.m||(y.r&&y.r===x.r))||!ok(x))continue;set.push(x);used.add(x.w);M.queue.splice(i,1);i--}};
   if(wantRead)pick(x=>x.r&&hasKanji(x.w));
@@ -1363,6 +1364,89 @@ function matchEnd(){
     <div class="row"><button type="button" class="go" id="mAgain">Play again</button><button type="button" id="mBack" style="flex:1;min-height:54px">All games</button></div>`;
   M=null;$('mAgain').onclick=startMatch;$('mBack').onclick=()=>{pShow('menu');renderPlay()};
 }
+
+// Kanji rounds: type the reading (recall). "Show choices" gives 4 near-miss readings, JLPT-style.
+const DAK={'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご','さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ','た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど','は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ'};
+const UNDAK={};for(const k in DAK)UNDAK[DAK[k]]=k;'ぱぴぷぺぽ'.split('').forEach((c,i)=>{UNDAK[c]='はひふへほ'[i]});
+const SMALL={'ゃ':'や','ゅ':'ゆ','ょ':'よ'},BIG={'や':'ゃ','ゆ':'ゅ','よ':'ょ'};
+const OROW='こそとのほもよろごぞどぼぽょ',UROW='くすつぬふむゆるぐずづぶぷゅ',EROW='けせてねへめれげぜでべぺ';
+function kanaOk(s){
+  if(/^[っんゃゅょー]/.test(s)||/っ$/.test(s))return false;
+  if(/っ(?![かきくけこさしすせそたちつてとぱぴぷぺぽ])/.test(s))return false;
+  if(/[うい]っ/.test(s)&&!/^[いう]っ/.test(s))return false;
+  if(/[くぐすずつづぬぶぷむる]う$/.test(s))return false;
+  if(/(^|[^きしちにひみりぎじぢびぴ])[ゃゅょ]/.test(s))return false;
+  if(/んん|うう[うい]|いい[いう]/.test(s))return false;
+  return true;
+}
+function nearMisses(r,n){
+  const out=new Set(),chars=[...r];
+  const muts=[
+    s=>{const i=s.findIndex((c,k)=>k>=0&&(DAK[c]||UNDAK[c])&&Math.random()<.6);if(i<0)return null;const t=s.slice();t[i]=DAK[s[i]]||UNDAK[s[i]];return t}, // voiced ↔ unvoiced
+    s=>{const i=s.indexOf('っ');if(i>=0){const t=s.slice();t.splice(i,1);return t}
+      const k=s.findIndex((c,j)=>j>0&&/[かきくけこさしすせそたちつてとぱぴぷぺぽ]/.test(c)&&!/[んっゃゅょ]/.test(s[j-1]||''));if(k<0)return null;const t=s.slice();t.splice(k,0,'っ');return t}, // small っ
+    s=>{for(let i=0;i<s.length-1;i++)if((OROW.includes(s[i])||UROW.includes(s[i]))&&s[i+1]==='う'){const t=s.slice();t.splice(i+1,1);return t}
+      const ok=c=>c===undefined||!/[ゃゅょっんうい]/.test(c);
+      for(let i=0;i<s.length;i++)if((OROW+UROW).includes(s[i])&&ok(s[i+1])){const t=s.slice();t.splice(i+1,0,'う');return t}
+      for(let i=0;i<s.length;i++)if(EROW.includes(s[i])&&ok(s[i+1])){const t=s.slice();t.splice(i+1,0,'い');return t}return null}, // long ↔ short vowel
+    s=>{const i=s.findIndex(c=>SMALL[c]||(BIG[c]&&s.indexOf(c)>0));if(i<0)return null;const t=s.slice();t[i]=SMALL[s[i]]||BIG[s[i]];return t}, // ゃゅょ ↔ やゆよ
+    s=>{const i=s.indexOf('ん');if(i<0||s.length<3)return null;const t=s.slice();t.splice(i,1);return t}
+  ];
+  for(let tries=0;tries<80&&out.size<n;tries++){
+    let t=chars;const k=1+(Math.random()<.35?1:0);
+    for(let j=0;j<k;j++){const m=muts[Math.floor(Math.random()*muts.length)](t);if(m)t=m}
+    const s=t.join('');if(s&&s!==r&&kanaOk(s))out.add(s);
+  }
+  // short words: also try changing one vowel sound (おわる → おわり, おえる)
+  const ROWS=['あいうえお','かきくけこ','がぎぐげご','さしすせそ','ざじずぜぞ','たちつてと','だぢづでど','なにぬねの','はひふへほ','ばびぶべぼ','ぱぴぷぺぽ','まみむめも','らりるれろ'];
+  for(let tries=0;tries<60&&out.size<n;tries++){const i=Math.floor(Math.random()*chars.length),row=ROWS.find(x=>x.includes(chars[i]));if(!row)continue;
+    const t=chars.slice();t[i]=row[Math.floor(Math.random()*5)];const s=t.join('');if(s!==r&&kanaOk(s))out.add(s)}
+  return [...out].slice(0,n);
+}
+function kanjiRound(){
+  const set=[];for(let i=0;i<M.queue.length&&set.length<5;i++){const x=M.queue[i];if(x.r&&hasKanji(x.w)&&!set.some(y=>y.w===x.w)){set.push(x);M.queue.splice(i,1);i--}}
+  if(set.length<5){M.queue.unshift(...set);return false}
+  M.mode='kanji';M.kset=set;M.ki=0;kanjiQ();return true;
+}
+function kanjiQ(){
+  const x=M.kset[M.ki];M.kchoices=null;M.kdone=false;
+  renderKanji();
+}
+function renderKanji(msg){
+  const x=M.kset[M.ki],hearts='♥'.repeat(Math.max(0,M.lives))+'♡'.repeat(Math.max(0,VOCAB_LIVES-M.lives));
+  $('pMatch').innerHTML=`<div class="gbar"><span><b>Match</b><small>Round ${M.round} · kanji reading ${M.ki+1} of 5</small></span><span class="gsc"><b>${M.score.toLocaleString()}</b><small>${hearts}${M.lives<VOCAB_LIVES&&M.regen?` · ${M.regen}/${VOCAB_REGEN}`:''}</small></span></div>
+    <p class="note">${M.kchoices?'How is this read? Pick one: they only differ by a sound.':'How is this read? Type it in kana.'}</p>
+    <p class="jp" lang="ja" style="font-size:52px;text-align:center;margin:14px 0 6px">${M.kdone?rubyHtml([{t:x.w,r:x.r}],true):esc(x.w)}</p>
+    ${M.kdone?`<p style="text-align:center;margin:0 0 6px">${esc(x.m)}</p>`:''}
+    ${M.kchoices?`<div class="opts" lang="ja">${M.kchoices.map((c,i)=>`<button type="button" data-kc="${i}" class="${M.kdone?(c===x.r?'okb':(M.kpick===i?'bad':'')):''}"${M.kdone?' disabled':''}><span style="font-size:20px">${esc(c)}</span></button>`).join('')}</div>`
+      :M.kdone?'':`<form id="kForm" class="enrow" autocomplete="off"><input id="kIn" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="よみかた" aria-label="Reading in kana" style="font-size:22px;text-align:center"><button type="submit">Check</button></form>`}
+    <p class="status" role="status" id="mStatus">${msg||''}</p>
+    <div class="row">${M.kdone?`<button type="button" class="go" id="kNext" style="flex:1">Next</button>`:M.kchoices?'':`<button type="button" id="kChoices" style="flex:1">Show choices (half points)</button>`}<button type="button" id="mQuit">End game</button></div>`;
+  if($('kForm')){const inp=$('kIn');$('kForm').onsubmit=ev=>{ev.preventDefault();kanjiCheck(inp.value)};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.stopPropagation()});setTimeout(()=>{try{inp.focus()}catch(e){}},50)}
+  if($('kChoices'))$('kChoices').onclick=()=>{M.kchoices=shuffle([x.r,...nearMisses(x.r,3)]);while(M.kchoices.length<4){const pool2=shuffle(M.all).filter(y=>y.r&&!M.kchoices.includes(y.r));const o=pool2.find(y=>y.r.length===x.r.length)||pool2[0];if(!o)break;M.kchoices.push(o.r)}M.kchoices=shuffle(M.kchoices);renderKanji()};
+  $('pMatch').querySelectorAll('[data-kc]').forEach(b=>b.onclick=()=>{M.kpick=+b.dataset.kc;kanjiAnswer(M.kchoices[M.kpick]===x.r,true)});
+  if($('kNext'))$('kNext').onclick=kanjiNext;
+  $('mQuit').onclick=matchEnd;
+}
+function kanjiCheck(v){
+  const x=M.kset[M.ki],t=hiraOf(String(v||'').replace(/[\s　・、。]/g,''));
+  if(!t){$('mStatus').textContent='Type the reading first.';return}
+  if(!/^[ぁ-ゖー]+$/.test(t)){$('mStatus').textContent='Type it in hiragana (kana keyboard), not kanji or romaji.';return}
+  const ok=[x.r,...(x.alt||[])].some(r=>hiraOf(r)===t);
+  M.typed=t;kanjiAnswer(ok,false);
+}
+function kanjiAnswer(ok,choice){
+  const x=M.kset[M.ki];M.kdone=true;let msg;
+  if(ok){grade(x.jp,true,x.r);M.right++;M.streak++;const pts=Math.round((150+Math.min(M.streak,10)*10)/(choice?2:1));M.score+=pts;
+    msg=`✓ ${choice?'Right':'Right, from memory'} · +${pts}`;if(++M.regen>=VOCAB_REGEN&&M.lives<VOCAB_LIVES){M.lives++;M.regen=0;msg+=' · +1 life ♥'}}
+  else{grade(x.jp,false);M.lives--;M.regen=0;M.streak=0;if(!M.missed.some(m=>m.w===x.w))M.missed.push(x);
+    msg=`✗ It's ${x.r}${!choice&&M.typed?` (you typed ${M.typed})`:''}.`;M.queue.splice(Math.min(6,M.queue.length),0,x)}
+  renderKanji(msg);
+  if(M.lives<=0){setTimeout(matchEnd,1600);return}
+  if(ok){const m=M;setTimeout(()=>{if(M===m&&M.kdone&&M.mode==='kanji')kanjiNext()},1300)}
+}
+function kanjiNext(){if(!M||M.mode!=='kanji')return;M.ki++;if(M.ki<M.kset.length){kanjiQ();return}M.mode='';matchRound()}
 
 // ---------- saved list ----------
 function renderList(){
