@@ -151,7 +151,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.7</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.8</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -361,13 +361,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v5.7.</p>
+  <p id="updNote" class="note">You're on Yomu v5.8.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='5.7';
+const VERSION='5.8';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -1419,11 +1419,13 @@ function kanjiRound(){
   if(set.length<5){M.queue.unshift(...set);return false}
   M.mode='kanji';M.kset=set;M.ki=0;kanjiQ();return true;
 }
-// 10 seconds a word: reading kanji has to be quick on the test. Running out counts as a miss.
-const KANJI_SECS=10;
+// Time per word: 10 s to read it + 2 s per kana to type it (flick typing takes practice), up to 25 s.
+// Running out counts as a miss. KANJI_SECS is set for each word.
+let KANJI_SECS=10;
+const kanjiSecs=x=>Math.min(25,10+2*[...hiraOf(x.r||'')].length);
 function kanjiQ(){
   M.kchoices=null;M.kdone=false;M.kTimedOut=false;
-  clearInterval(M.kclk);M.kEnd=Date.now()+KANJI_SECS*1000;const m=M;
+  clearInterval(M.kclk);KANJI_SECS=kanjiSecs(M.kset[M.ki]);M.kEnd=Date.now()+KANJI_SECS*1000;const m=M;
   renderKanji();
   M.kclk=setInterval(()=>{
     if(M!==m||m.mode!=='kanji'||m.kdone){clearInterval(m.kclk);return}
