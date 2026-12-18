@@ -240,16 +240,96 @@ ruby.kn rt{visibility:hidden}ruby.kn{cursor:pointer}ruby.kn.peek rt{visibility:v
 .hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.hrow b{width:2em}.hrow span{flex:1}.hrow small{color:var(--mute)}.hrow.got b{color:var(--red)}.hrow button{min-height:36px}
 @media (prefers-reduced-motion:reduce){.burst,.leaf.now,.stop.here .dot,.toast{animation:none}}
 
-.tale{margin-top:6px}.taletop{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.taletop span{margin-right:auto}.taletop button{min-height:34px;font-size:13px}
-.lines{display:flex;flex-direction:column;gap:8px}
-.tline{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg);cursor:pointer}
-.tline.cur{border-color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .spk{display:inline-block;font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;margin-bottom:2px}
-.tj{font-size:19px;line-height:2.1;margin:0}.ten{margin:0;font-size:14px;color:var(--mute)}.ten.hidden{font-size:12px;opacity:.6}
-.tq{border-top:2px solid var(--ink);margin-top:14px;padding-top:10px}
-.quill{width:40px;height:40px;margin:30px auto 10px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--red);animation:spin 1s linear infinite}
-
+.my{--tint:#7fa6c9;color:var(--ink)}
+.mytop{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px}.mytop span:first-child{margin-right:auto}.mytop button{min-height:36px;font-size:13px;padding:0 10px}
+.mymap{position:relative;aspect-ratio:5/6;max-height:56vh;margin:0 auto 10px;border-radius:18px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--tint) 35%,#10141c),#0b0d12 70%);box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
+.mymap .mist{position:absolute;inset:-20%;pointer-events:none;opacity:.55;
+  background:radial-gradient(40% 25% at 20% 30%,rgba(255,255,255,.10),transparent 70%),radial-gradient(35% 22% at 80% 60%,rgba(255,255,255,.08),transparent 70%),radial-gradient(45% 30% at 40% 85%,rgba(255,255,255,.07),transparent 70%);
+  animation:mist 26s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translate(-4%,0)}to{transform:translate(5%,-3%)}}
+.myedges{position:absolute;inset:0;width:100%;height:100%}
+.myedges line{stroke:rgba(235,225,200,.5);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 7}
+.myedges line.sealed{stroke:#e0574a;stroke-dasharray:none;stroke-width:3;opacity:.8}
+.myedges .sealt{fill:#ffb3a8;font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#1a0d0d;stroke-width:4px}
+.room{position:absolute;transform:translate(-50%,-50%);width:13%;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;
+  border:2px solid rgba(235,225,200,.35);background:rgba(20,22,30,.85);color:#f3ead3;font-size:16px;font-weight:700;display:grid;place-items:center;transition:transform .2s,box-shadow .2s}
+.room.m{opacity:.45;border-style:dashed}
+.room.v{background:rgba(48,44,40,.92);border-color:rgba(235,225,200,.6)}
+.room.adj{border-color:color-mix(in srgb,var(--tint) 70%,#fff);box-shadow:0 0 14px color-mix(in srgb,var(--tint) 60%,transparent);animation:adjp 2.4s ease-in-out infinite}
+.room.adj:not(.v){background:rgba(30,34,46,.75);color:rgba(243,234,211,.6)}
+@keyframes adjp{50%{box-shadow:0 0 22px color-mix(in srgb,var(--tint) 85%,transparent)}}
+.room.here{background:#f3ead3;color:#14161c;border-color:#fff;box-shadow:0 0 0 4px rgba(243,234,211,.25),0 0 26px rgba(243,234,211,.55);animation:none;z-index:2}
+.room.here::after{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(243,234,211,.4);animation:ring 2s ease-out infinite}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.35);opacity:0}}
+.room.stain::before{content:'';position:absolute;inset:18%;border-radius:47% 53% 40% 60%;background:radial-gradient(#000 40%,rgba(0,0,0,.4) 70%,transparent 72%);z-index:-1;transform:scale(1.8)}
+.myroom{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card,var(--bg))}
+.myroom .lm{font-size:24px;margin:0;display:inline-block;line-height:1.9}
+.enpeek{min-height:28px;font-size:12px;padding:0 8px;margin-left:8px;vertical-align:middle}
+.ensub{display:block;color:var(--mute);font-size:14px;margin:2px 0 6px}.ensub.hide{display:none}
+.myroom .say{font-size:17px;line-height:2;margin:6px 0}
+.note-paper{font-size:19px;line-height:2.2;padding:12px 14px;margin:6px 0;border-radius:6px;background:#efe6cf;color:#2a2418;box-shadow:0 3px 10px rgba(0,0,0,.25);transform:rotate(-.6deg)}
+.sign{font-size:19px;line-height:2.2;padding:10px 14px;margin:6px 0;background:#5a4630;color:#f5e9d2;border-radius:4px;border:3px solid #3b2d1e}
+.lore{font-size:18px;line-height:2.2;padding:12px 14px;margin:6px 0;border-radius:12px;background:#3a3d44;color:#e6e6e6;font-family:serif;box-shadow:inset 0 0 20px rgba(0,0,0,.5)}
+.myroom .row button.on{border-color:var(--ink);font-weight:700}
+.mymsg{margin:10px 2px 0;font-size:15px;line-height:1.9}
+.stainbox{border:1px dashed var(--mute);border-radius:12px;padding:8px 12px;margin:6px 0}
+.sealbox{text-align:center}.sealk{font-size:64px;margin:0;line-height:1.2;color:#e0574a;text-shadow:0 0 18px rgba(224,87,74,.5);animation:sealp 1.6s ease-in-out infinite}
+@keyframes sealp{50%{text-shadow:0 0 30px rgba(224,87,74,.8)}}
+.sealbox .opts{text-align:left}
+@media (prefers-reduced-motion:reduce){.mymap .mist,.room.adj,.room.here::after,.sealk{animation:none}}
+.notice{background:#f6f1e4;color:#1d1b17;border-radius:8px;padding:10px 10px 6px;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.25);border-top:6px solid var(--tint,#7fa6c9)}
+.notice .nh{font-weight:700;font-size:16px;margin:0 0 6px;text-align:center}
+.notice table{width:100%;border-collapse:collapse;font-size:13px}.notice th,.notice td{border:1px solid #c9bfa8;padding:3px 4px;text-align:center;white-space:nowrap}.notice th{background:#e8dfc8;font-weight:600}
+.notice td:nth-child(2){white-space:normal}.notice ul{margin:8px 0 0;padding:0;list-style:none;font-size:14px;line-height:2}.notice li{margin:0}
+.notice rt{color:#6b5f48}.tabi .tq{font-size:17px;line-height:2.1;border-left:4px solid var(--tint);padding:4px 10px;margin:0}
+.gearrow{display:flex;gap:6px;margin-top:6px}.gearrow button{flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;border-color:#ffd34d55}
+.gearrow button b{font-size:18px;color:#ffd34d;line-height:1}.gearrow small{font-size:11px;opacity:.85}.gearrow button:disabled{opacity:.35}
+.recipe{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.rtop{display:flex;align-items:center;gap:8px}.rtop b{font-size:20px;margin-right:auto}.lv{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.gearchip{font-size:12px;background:#2a2433;color:#ffd34d;border-radius:8px;padding:2px 8px}
+.rm{margin:4px 0 0;font-weight:600}.rc{margin:2px 0;color:var(--mute);font-size:13px}.rex{font-size:18px;line-height:2.1;margin:4px 0}.rex mark{background:#ffd34d55;color:inherit;border-radius:4px;padding:0 2px}.ren{margin:0;color:var(--mute);font-size:14px}
+.rlist{display:flex;flex-direction:column;gap:6px}.rbtn{display:flex;align-items:center;gap:10px;text-align:left;min-height:52px;padding:6px 10px}
+.rbtn .gl{font-size:22px;width:1.4em;text-align:center;color:#c99a1e}.rbtn small{display:block;color:var(--mute);font-size:12px;font-weight:400}.rbtn.s0{border-color:#e0574a}.rbtn.s2{opacity:.75}.rbtn.on{border-color:#c99a1e;box-shadow:0 0 0 2px #c99a1e44}
+.mats{margin:0 0 10px;font-size:14px}.matgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.matgrid button{min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mw{font-size:22px}.matgrid small{color:var(--mute);font-size:12px}.matline{font-size:17px;line-height:1.9}
+.anvil{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;padding:18px 10px;border-radius:16px;background:radial-gradient(circle at 50% 120%,#ff9a3c44,transparent 70%),#1d1a20;color:#f3ead3}
+.anvil .plus{font-size:20px;color:#ffb36b}
+.fillq{font-size:19px;line-height:2.2;margin:8px 0}.blank{display:inline-block;min-width:3em;border-bottom:2px solid var(--ink);text-align:center}.blank.filled{color:#c99a1e;font-weight:700}
+.bench h3{margin:14px 0 6px}
 .oen{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
+.mvname{color:#ffd34d}.kdprompt.en{font-size:22px;font-weight:600}
+.cst{position:relative;height:250px;border-radius:14px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.06),transparent 70%);touch-action:none;user-select:none;-webkit-user-select:none;margin-top:6px}
+.cst svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cst polyline{fill:none;stroke:#ffd34d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,211,77,.8))}.cst circle{fill:#ffd34d}
+.node{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:#2a2333;border:2px solid #5a5068;color:var(--kdink);box-shadow:0 0 12px rgba(160,120,255,.25);animation:twinkle 2.4s ease-in-out infinite}
+.node.on{background:#ffd34d;color:#1a1420;border-color:#fff;box-shadow:0 0 18px rgba(255,211,77,.9)}
+@keyframes twinkle{50%{box-shadow:0 0 20px rgba(160,120,255,.5)}}
+.cst.good{box-shadow:inset 0 0 0 2px var(--kdok)}.cst.badl{box-shadow:inset 0 0 0 2px #ff4d6d;animation:shake .35s}
+.cstout{text-align:center;font-size:24px;min-height:34px;margin:6px 0 0;letter-spacing:.1em;color:#ffd34d}
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.slot{min-width:46px;min-height:50px;border-radius:10px;border:2px dashed #5a5068;background:transparent;color:var(--kdink);font-size:22px;padding:0 8px}
+.slot.full{border-style:solid;border-color:#ffd34d;background:#2a2333}
+.slots.sent .slot{min-width:64px;font-size:17px}.slots.good .slot{border-color:var(--kdok)}.slots.badl .slot{border-color:#ff4d6d}
+.tile{min-width:46px;min-height:50px;border-radius:10px;border:1px solid #6a5f78;background:linear-gradient(#3a3046,#2a2333);color:var(--kdink);font-size:22px;padding:0 8px;box-shadow:0 3px 0 #1a1420}
+.tiles.sent .tile{font-size:17px}.tile.used{opacity:.2}
+.strike{width:100%;min-height:50px;border-radius:12px;margin-top:4px}.strike:disabled{opacity:.35}
+.fixline{margin:8px 0 0;color:#ffd34d;font-size:15px}
+.oddf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.oddc{min-height:70px;border-radius:14px;border:1px solid #5a5068;background:#211c29;color:var(--kdink);font-size:18px;padding:8px;animation:drift 3s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes drift{50%{transform:translateY(-5px)}}
+.oddc.slashed{position:relative;overflow:hidden}.oddc.slashed::after{content:'';position:absolute;left:-10%;right:-10%;top:50%;height:3px;background:#fff;transform:rotate(-20deg);box-shadow:0 0 10px #fff}
+.oddc.okb{border:2px solid var(--kdok);background:rgba(95,211,141,.18)}.oddc.bad{border:2px solid #ff4d6d;background:rgba(255,77,109,.18)}
+.barrage .bdots{display:flex;gap:6px;justify-content:center;margin:6px 0}.bdots i{width:9px;height:9px;border-radius:50%;background:#3b3446}.bdots i.d{background:#8b8199}.bdots i.c{background:#ff4d6d}
+.bcard{margin:8px auto;max-width:300px;min-height:150px;border-radius:18px;background:linear-gradient(#2e2638,#211c29);border:1px solid #6a5f78;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .05s}
+.btop{font-size:30px;font-weight:700}.beq{font-size:12px;color:var(--kdmute)}.bbot{font-size:22px;text-align:center}
+.bcard.flyr{transform:translateX(140%) rotate(18deg)!important;transition:transform .2s ease-in;opacity:.6}.bcard.flyl{transform:translateX(-140%) rotate(-18deg)!important;transition:transform .2s ease-in;opacity:.6}
+.bcard.okc{border-color:var(--kdok)}.bcard.badc{border-color:#ff4d6d}
+.bbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bbtn button{min-height:52px;border-radius:14px;border:1px solid #5a5068;background:#211c29;color:var(--kdink);font-size:17px;font-weight:700}
+.bbtn #bNo{color:#ff8a9e}.bbtn #bYes{color:#7ee2a8}
+@media (prefers-reduced-motion:reduce){.node,.oddc{animation:none}}
+
 pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -257,7 +337,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v6.2</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v7.1</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -424,7 +504,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <div id="pCodex" class="hide"></div>
   <div id="pJourney" class="hide"></div>
   <div id="pHenro" class="hide"></div>
-  <div id="pStory" class="hide"></div>
+  <div id="pMayoi" class="hide"></div>
   <div id="pGame" class="hide">
     <div class="gbar"><span><b id="gName"></b><small id="gCount"></small></span><span class="gsc"><b id="gScore">0</b><small id="gStreak"></small></span></div>
     <div class="prog clock" id="gProgWrap"><i id="gProg"></i></div>
@@ -475,13 +555,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v6.2.</p>
+  <p id="updNote" class="note">You're on Yomu v7.1.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='6.2';
+const VERSION='7.1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -912,10 +992,9 @@ let best=jget('yomu.best',{});
 // The scoring changed (endless runs, the clock, the clean bonus), so old best scores are wiped once.
 if(ls.get('yomu.bestReset','')!=='3.4'){best={};ls.set('yomu.best','{}');ls.set('yomu.bestReset','3.4')}
 const GAMES={ // ordered by how much they help on the JLPT
-  battle:{name:'Kotodama 言霊',desc:'Battle the Mojibake: answer to strike, answer fast to counter. Silent.',sec:'JLPT practice'},
+  battle:{name:'Mayoimichi 迷い道',desc:'Explore Japan room by room: read signs and notes, break kanji seals, fight Mojibake in Kotodama battles. Silent.',sec:'JLPT practice'},
   match:{name:'Match',desc:'Silent JLPT practice: meanings, kanji reading, 表記, vocab questions, listening. 3 lives',sec:'JLPT practice'},
   vocab:{name:'Word Recall',desc:'See the meaning, say the word. 3 lives; 5 in a row wins one back',sec:'JLPT practice'},
-  story:{name:'Monogatari 物語',desc:'An adventure in Japanese at your level: read, answer, choose what happens',sec:'JLPT practice'},
   gram:{name:'Grammar Recall',desc:'Make your own sentence with a grammar point. 3 lives',sec:'JLPT practice'},
   say:{name:'Say It',desc:'See the English, say the Japanese line. 15–25 s each, until you miss',sec:'Speaking'}
 };
@@ -926,12 +1005,12 @@ function renderPlay(){
   $('pBank').textContent=`${P.length} saved line${P.length===1?'':'s'} · ${dueCount(P)} due for Say It`;
   renderProfile();renderProgress();
   const vp=vocabPool(),now=Date.now(),vdue=vp.filter(x=>!stats[x.jp]||stats[x.jp].d<=now).length;
-  const sub={story:ST?`Chapter ${ST.chapter} · ${ST.name}: continue your tale`:'An adventure in Japanese at your level (needs internet)',battle:`Battle with your words · best ${kdBest.best.toLocaleString()} · ${kdBest.paths} Paths cleared`,match:'Silent JLPT practice: meanings · kanji reading · 表記 · vocab · listening (headphones)',vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
+  const sub={battle:MY?`${ZONES[Math.min(ZONES.length-1,MY.region-1)].name} ${ZONES[Math.min(ZONES.length-1,MY.region-1)].jp} · ${MY.visited.length} of ${MY_COLS*MY_ROWS} rooms explored · ${MY.mon} 文`:'Explore Japan room by room, fight Mojibake with your words. Silent.',match:'Silent JLPT practice: meanings · kanji reading · 表記 · vocab · listening (headphones)',vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
   let lastSec='';
-  $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>(g.sec!==lastSec?(lastSec=g.sec,`<h3 style="margin:16px 0 0">${esc(g.sec)}</h3>`):'')+`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span>${k==='story'?'':`<em>Best<b>${(k==='battle'?kdBest.best:(best[k]||0)).toLocaleString()}</b></em>`}</button>`).join('');
+  $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>(g.sec!==lastSec?(lastSec=g.sec,`<h3 style="margin:16px 0 0">${esc(g.sec)}</h3>`):'')+`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span>${k==='battle'?`<em>Region<b>${MY?MY.region:1}</b></em>`:`<em>Best<b>${(best[k]||0).toLocaleString()}</b></em>`}</button>`).join('');
   $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
 }
-function pShow(w){const P={battle:'pBattle',match:'pMatch',place:'pPlace',menu:'pMenu',game:'pGame',end:'pEnd',trial:'pTrial',sweep:'pSweep',codex:'pCodex',journey:'pJourney',henro:'pHenro',story:'pStory'};for(const k in P){const e=$(P[k]);if(e)e.classList.toggle('hide',w!==k)}window.scrollTo({top:0})}
+function pShow(w){const P={battle:'pBattle',match:'pMatch',place:'pPlace',menu:'pMenu',game:'pGame',end:'pEnd',trial:'pTrial',sweep:'pSweep',codex:'pCodex',journey:'pJourney',henro:'pHenro',mayoi:'pMayoi'};for(const k in P){const e=$(P[k]);if(e)e.classList.toggle('hide',w!==k)}window.scrollTo({top:0})}
 function leavePlay(){
   if(!G)return;
   if(G.kind==='speed'&&G.state!=='end'){clearInterval(G.tick);clearTimeout(G.auto);G=null;pShow('menu')}
@@ -956,8 +1035,7 @@ function speak(text){
 // Word Recall lives: lose one per miss; 5 right in a row wins one back (up to 3).
 const VOCAB_LIVES=3,VOCAB_REGEN=5;
 function startGame(kind){
-  if(kind==='story'){openStory();return}
-  if(kind==='battle'){startKotodama();return}
+  if(kind==='battle'){openMayoi();return}
   if(kind==='match'){startMatch();return}
   if(kind==='vocab'&&!ls.get('yomu.placed','')){startPlacement();return}
   const all=kind==='vocab'?vocabPool():kind==='gram'?gramPool():pool();
@@ -1350,6 +1428,7 @@ function gramPool(){
   const m=new Map();const add=(g,x)=>{const p=String(g.p||'').trim(),e=String(g.e||'').trim();if(!p||!e||m.has(p))return;m.set(p,{jp:'g:'+p,p,e,parts:[{t:p,r:''}],en:e,ex:{parts:x.parts,en:x.en}})};
   for(const c of cards)for(const g of c.grammar||[])add(g,c);
   for(const ep of eps)for(const l of ep.lines)if(l.a)for(const g of l.a.grammar||[])add(g,l.a);
+  if(typeof CR!=='undefined'&&CR&&typeof GRBY!=='undefined')for(const p of CR.recipes){const g=GRBY.get(p);if(g)add({p:g.p,e:g.m},{parts:exParts(g.before+g.tail+g.after),en:g.en})}
   return [...m.values()];
 }
 async function gramSubmit(){
@@ -1638,14 +1717,17 @@ function kanjiRunMap(){
   return KRUN;
 }
 function autoParts(text){
-  const out=[],map=kanjiRunMap();
-  for(const seg of String(text||'').match(/[一-鿿々〆ヵヶ]+|[^一-鿿々〆ヵヶ]+/g)||[]){
+  const out=[],map=kanjiRunMap(),segs=String(text||'').match(/[一-鿿々〆ヵヶ]+|[^一-鿿々〆ヵヶ]+/g)||[];
+  for(let si=0;si<segs.length;si++){const seg=segs[si];
     if(!KJ.test(seg)){out.push({t:seg,r:''});continue}
-    if(map.has(seg)){out.push({t:seg,r:map.get(seg)});continue}
+    if(map.has(seg)){let r=String(map.get(seg)).replace(/\s*[（(].*?[)）]/g,'');
+      // a kanji with okurigana: pick the verb/adjective whose ending fits what follows (着いた → つ, not き)
+      const c=typeof stemR==='function'&&GO?stemR().get(seg):null;if(c){const pr=stemPick(c,segs[si+1]||'');if(pr)r=pr;else if(EXR[seg]&&!/^[ぁ-ん]/.test(segs[si+1]||'')===false)r=EXR[seg]}
+      out.push({t:seg,r});continue}
     // a longer run: split into known words (2+ kanji each); a lone kanji only when the run is one kanji long
     let i=0;
     while(i<seg.length){let hit=false;
-      for(let L=Math.min(4,seg.length-i);L>=2;L--){const sub=seg.slice(i,i+L);if(map.has(sub)){out.push({t:sub,r:map.get(sub)});i+=L;hit=true;break}}
+      for(let L=Math.min(4,seg.length-i);L>=2;L--){const sub=seg.slice(i,i+L);if(map.has(sub)){out.push({t:sub,r:String(map.get(sub)).replace(/\s*[（(].*?[)）]/g,'')});i+=L;hit=true;break}}
       if(!hit){out.push({t:seg[i],r:'',unk:true});i++}}
   }
   return out;
@@ -1836,13 +1918,14 @@ function kdFoe(i){
     kinds:boss?['form','reading','meaning']:[['meaning','reading'],['reading','meaning'],['meaning','word','reading']][i]};
 }
 // ----- flow -----
-function startKotodama(){
+function startKotodama(opts){
+  if(opts&&opts.type)opts=null; // ignore click events
   if(!ls.get('yomu.placed','')){startPlacement();return}
   const pool=kdPool();
   if(pool.length<8){pShow('menu');$('pBank').textContent='Kotodama needs at least 8 words you\'ve met. Play some Word Recall first.';return}
   if(kdVoice)startMic(true);else if(running&&typing)setTyping(false);
-  const zone=META.journey.at!=null?Math.min(META.journey.at,META.journey.zone):META.journey.zone;META.journey.at=null;saveMeta();
-  B={voice:kdVoice,zone,pool,recent:[],stage:0,php:KD.hp,combo:0,maxCombo:0,unleash:0,score:0,right:0,wrong:0,kaeshi:0,dodges:0,hits:0,crits:0,missed:[],busy:false};
+  const zone=opts?Math.min(ZONES.length-1,(opts.region||1)-1):META.journey.at!=null?Math.min(META.journey.at,META.journey.zone):META.journey.zone;if(!opts){META.journey.at=null;saveMeta()}
+  B={voice:kdVoice,zone,pool,recent:[],stage:opts?(opts.boss?3:Math.floor(Math.random()*3)):0,php:opts?opts.hp:KD.hp,max:opts?opts.max:KD.hp,sk:opts||null,mods:opts?opts.mods:{},gear:opts&&opts.gear?opts.gear.map(g=>({...g})):null,combo:0,maxCombo:0,unleash:0,score:0,right:0,wrong:0,kaeshi:0,dodges:0,hits:0,crits:0,missed:[],busy:false};
   sfx('dodge');pShow('battle');kdNextFoe(true);
 }
 function kdNextFoe(first){
@@ -1855,23 +1938,23 @@ function kdNextFoe(first){
 function kdRender(){
   const f=B.foe;
   $('pBattle').innerHTML=`<div class="kd${B.surging?' surge':''}" id="kd" style="--tint:${ZONES[B.zone].tint}">
-    <div class="kdtop"><span lang="ja">${ZONES[B.zone].jp}</span><span>Path · ${B.stage+1} of 4</span><span>${B.score.toLocaleString()} pts</span><button type="button" id="kdMode" aria-label="Answer mode">${B.voice?'🎙 Voice':'👆 Tap'}</button><button type="button" id="kdMute" aria-label="Sound">${kdMute?'🔇':'🔊'}</button><button type="button" id="kdQuit">Flee</button></div>
+    <div class="kdtop"><span lang="ja">${ZONES[B.zone].jp}</span><span>${B.sk?'迷い道':`Path · ${B.stage+1} of 4`}</span><span>${B.score.toLocaleString()} pts</span><button type="button" id="kdMode" aria-label="Answer mode">${B.voice?'🎙 Voice':'👆 Tap'}</button><button type="button" id="kdMute" aria-label="Sound">${kdMute?'🔇':'🔊'}</button><button type="button" id="kdQuit">Flee</button></div>
     <div class="kdfoe"><div class="kdname">${esc(f.name)}${f.boss&&f.phase===2?' · enraged':''}</div>
       <div class="bar foe"><i id="kdFoeHp" style="width:${f.hp/f.max*100}%"></i></div>
       <div class="arena" id="kdArena"><div class="moji${f.boss?' boss':''}" id="kdMoji" lang="ja">${f.glyphs.map((g,i)=>`<span style="--i:${i}">${esc(g)}</span>`).join('')}<b>${esc(f.core)}</b></div></div></div>
     <p class="kdlog" id="kdLog" role="status"></p>
     <div id="kdQ"></div>
-    <div class="kdme"><div><small>You</small><div class="bar me"><i id="kdHp" style="width:${B.php/KD.hp*100}%"></i></div><small id="kdHpN">${B.php} / ${KD.hp}</small></div>
+    <div class="kdme"><div><small>You</small><div class="bar me"><i id="kdHp" style="width:${B.php/B.max*100}%"></i></div><small id="kdHpN">${B.php} / ${B.max}</small></div>
       <div><small>Unleash</small><div class="bar ul"><i id="kdUl" style="width:${B.unleash}%"></i></div><button type="button" id="kdUnleash" class="${B.unleash>=100&&!B.surging?'ready':''}"${B.unleash>=100&&!B.surging?'':' disabled'}>Unleash</button></div></div>
-    <p class="note" id="kdCombo">${B.combo>=2?`Combo ×${B.combo}`:''}</p>
+    <p class="note" id="kdCombo">${B.combo>=2?`Combo ×${B.combo}`:''}</p>${B.gear&&B.gear.length?'<div class="gearrow" id="kdGear"></div>':''}
   </div>`;
   $('kdMute').onclick=()=>{kdMute=!kdMute;ls.set('yomu.kdmute',kdMute?'1':'');$('kdMute').textContent=kdMute?'🔇':'🔊'};
   $('kdQuit').onclick=()=>kdEnd(false,true);
   $('kdMode').onclick=()=>{kdVoice=!B.voice;ls.set('yomu.kdvoice',kdVoice?'1':'');B.voice=kdVoice;B.modeMixed=true;if(kdVoice)startMic(true);else setTyping(false);$('kdMode').textContent=kdVoice?'🎙 Voice':'👆 Tap';kdLog(kdVoice?'Voice mode: say the words. 答え gives up on one.':'Tap mode.')};
-  $('kdUnleash').onclick=kdUnleash;
+  $('kdUnleash').onclick=kdUnleash;kdGearRow();
 }
 function kdLog(t){const e=$('kdLog');if(e)e.textContent=t}
-function kdBars(){const f=B.foe;$('kdFoeHp').style.width=Math.max(0,f.hp/f.max*100)+'%';$('kdHp').style.width=Math.max(0,B.php/KD.hp*100)+'%';$('kdHpN').textContent=`${Math.max(0,B.php)} / ${KD.hp}`;
+function kdBars(){const f=B.foe;$('kdFoeHp').style.width=Math.max(0,f.hp/f.max*100)+'%';$('kdHp').style.width=Math.max(0,B.php/B.max*100)+'%';$('kdHpN').textContent=`${Math.max(0,B.php)} / ${B.max}`;
   $('kdUl').style.width=Math.min(100,B.unleash)+'%';const u=$('kdUnleash');const ready=B.unleash>=100&&!B.surging;u.disabled=!ready;u.classList.toggle('ready',ready);
   $('kdCombo').textContent=B.combo>=2?`Combo ×${B.combo}`:'';}
 // floating numbers and stamps
@@ -1912,66 +1995,248 @@ function kdAsk(q,who,timeLimit,onAnswer){
   $('kdQ').querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>finish(+b.dataset.kd,b));
   if(timeLimit&&timeLimit.total)timer=setTimeout(()=>finish(-1),timeLimit.total);
 }
+// ----- Kotodama moves -----
+// Your attacks rotate between four mechanics; harder ones hit harder. Their attacks are a Barrage of true/false
+// cards you swipe. Unleash turns the Barrage around on them. Voice mode keeps its own say-it questions.
+const MOVE_MULT={mc:1,odd:1.2,forge:1.3,const:1.4},MOVE_CRIT={mc:1,odd:1.6,forge:2.6,const:2.4};
+const MOVE_NAME={mc:'Strike',odd:'Odd One Out 仲間外れ',forge:'Forge 鍛冶',const:'Constellation 星座'};
+const KANA_ALL='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ';
+function kanaDecoys(chars,n){
+  const have=new Set(chars),out=new Set();
+  for(const c of shuffle(chars)){for(const d of [DAK[c],UNDAK[c],SMALL[c],BIG[c],c==='っ'?'つ':null,c==='つ'?'っ':null,c==='う'?'お':null,c==='い'?'え':null])if(d&&!have.has(d))out.add(d)}
+  const list=shuffle([...out]).slice(0,n);while(list.length<n){const c=KANA_ALL[Math.floor(Math.random()*KANA_ALL.length)];if(!have.has(c)&&!list.includes(c))list.push(c)}
+  return list;
+}
+const isKanjiWord=w=>/^[一-鿿々]{2,4}$/.test(w);
+function kdMove(){
+  const r=Math.random(),order=r<.3?['const','forge','odd','mc']:r<.55?['forge','const','odd','mc']:r<.8?['odd','const','forge','mc']:['mc'];
+  for(const k of order){const m=k==='const'?buildConst():k==='forge'?buildForge():k==='odd'?buildOdd():null;if(m)return m}
+  const f=B.foe,q=kdQuestion(f.kinds[Math.floor(Math.random()*f.kinds.length)],4);return {kind:'mc',q,x:q.x};
+}
+// Constellation: draw a line through the tiles in order (kana reading, or the kanji of a word)
+function buildConst(){
+  for(let t=0;t<6;t++){const x=kdPick();
+    if(isKanjiWord(x.w)&&Math.random()<.5){
+      const target=[...x.w],dec=new Set();
+      for(const ch of target)for(const base of (KRD[ch]?KRD[ch].on:[]))for(const k2 of shuffle(KBYR.get(base)||[]).slice(0,3))if(k2!==ch&&KCOMMON.has(k2)&&!target.includes(k2))dec.add(k2);
+      const decoys=shuffle([...dec]).slice(0,4);if(decoys.length<2)continue;
+      return {kind:'const',x,mode:'kanji',target:x.w,tiles:shuffle([...target,...decoys]),prompt:x.m,hint:'Draw the kanji for this word',en:true};
+    }
+    const r=hiraOf(x.r);if(r.length<2||r.length>7||/[～〜~]/.test(x.w+r))continue;
+    const target=[...r];return {kind:'const',x,mode:'kana',target:r,tiles:shuffle([...target,...kanaDecoys(target,Math.min(4,8-target.length+1))]),prompt:hasKanji(x.w)?x.w:x.m,hint:hasKanji(x.w)?'Draw its reading':'Draw the word for this',en:!hasKanji(x.w)};
+  }
+  return null;
+}
+// tiles always start out of order
+function scramble(list){if(list.length<2)return list.slice();for(let k=0;k<20;k++){const t=shuffle(list);if(t.some((v,i)=>v.t!==list[i].t))return t}return list.slice().reverse()}
+// Forge: put tiles in order. Sentences from your saved lines (the N2 ★ question), or a reading.
+function sentenceChunks(){
+  const lines=shuffle(pool().filter(l=>l.jp&&l.jp.length>=8&&l.jp.length<=40));
+  for(const l of lines){
+    const jp=l.jp.replace(/[。！？!?\s]+$/,''),out=[];let cur='';
+    for(const ch of jp){cur+=ch;if('はがをにでともへ、'.includes(ch)&&cur.length>=2){out.push(cur);cur=''}}
+    if(cur)out.push(cur);
+    while(out.length>5){let k=0;for(let i=1;i<out.length-1;i++)if(out[i].length+out[i+1].length<out[k].length+out[k+1].length)k=i;out.splice(k,2,out[k]+out[k+1])}
+    if(out.length>=3&&new Set(out).size===out.length)return {line:l,chunks:out};
+  }
+  return null;
+}
+function buildForge(){
+  if(Math.random()<.55){const s=sentenceChunks();if(s)return {kind:'forge',mode:'sent',x:null,line:s.line,target:s.chunks,tiles:scramble(s.chunks.map((c,i)=>({t:c,i}))),prompt:s.line.en,hint:'Put the pieces in order',en:true}}
+  for(let t=0;t<6;t++){const x=kdPick(),r=hiraOf(x.r);if(r.length<3||r.length>8||/[～〜~]/.test(x.w+r))continue;
+    return {kind:'forge',mode:'kana',x,target:[...r],tiles:scramble([...r].map((c,i)=>({t:c,i}))),prompt:hasKanji(x.w)?x.w:x.m,hint:hasKanji(x.w)?'Forge its reading':'Forge the word for this',en:!hasKanji(x.w)}}
+  return null;
+}
+// Odd One Out: which word reads the kanji differently? Or which pairing is wrong?
+function kanjiFamilies(){
+  if(B.fam)return B.fam;const fam={};
+  for(const x of B.pool){if(!x.r)continue;const r=hiraOf(x.r);
+    for(const ch of new Set([...x.w].filter(c=>KRD[c]))){const reads=new Set();
+      for(const base of [...KRD[ch].on,...KRD[ch].kun])if(base)for(const v of readVariants(base))if(r.includes(v))reads.add(base);
+      if(reads.size===1){const rd=[...reads][0];((fam[ch]=fam[ch]||{})[rd]=fam[ch][rd]||[]).push(x)}}}
+  B.fam=Object.entries(fam).filter(([k,g])=>{const s=Object.values(g).map(a=>a.length).sort((a,b)=>b-a);return s[0]>=3&&s[1]>=1});
+  return B.fam;
+}
+function buildOdd(){
+  const fams=kanjiFamilies();
+  if(fams.length&&Math.random()<.5){const [ch,g]=fams[Math.floor(Math.random()*fams.length)];const groups=Object.entries(g).sort((a,b)=>b[1].length-a[1].length);
+    const same=shuffle(groups[0][1]).slice(0,3),oddG=groups[1+Math.floor(Math.random()*(groups.length-1))],odd=shuffle(oddG[1])[0];
+    const cards=shuffle([...same.map(x=>({x,label:x.w})),{x:odd,label:odd.w,odd:true}]);
+    return {kind:'odd',mode:'family',x:odd,ch,cards,prompt:ch,hint:`Which word reads ${ch} differently?`,explain:`${ch} is read ${groups[0][0]} in ${same.map(x=>x.w).join('・')}, but ${oddG[0]} in ${odd.w}.`};
+  }
+  const xs=[];for(let t=0;t<12&&xs.length<4;t++){const x=kdPick();if(x.r&&!xs.some(y=>y.w===x.w))xs.push(x)}if(xs.length<4)return null;
+  const oi=Math.floor(Math.random()*4),byMeaning=Math.random()<.5||!nearMisses(hiraOf(xs[oi].r),1).length;
+  const cards=xs.map((x,i)=>i!==oi?{x,label:`${x.w}　${byMeaning?x.m:x.r}`,en:byMeaning}:{x,odd:true,en:byMeaning,label:`${x.w}　${byMeaning?xs[(i+1)%4].m:nearMisses(hiraOf(x.r),1)[0]}`});
+  return {kind:'odd',mode:byMeaning?'meaning':'reading',x:xs[oi],cards,prompt:'',hint:byMeaning?'Slash the wrong meaning':'Slash the wrong reading',explain:`${xs[oi].w} is ${xs[oi].r}: ${xs[oi].m}.`};
+}
+// ----- playing a move -----
+function kdPlay(mv,cb){
+  if(mv.kind==='mc'){kdAsk(mv.q,'me',null,(ok,ms)=>cb(ok,ms));return}
+  const start=Date.now();let done=false;const finish=ok=>{if(done)return;done=true;cb(ok,Date.now()-start)};B.moveFinish=finish;
+  const head=`<p class="note" style="margin:0"><b class="mvname">${MOVE_NAME[mv.kind]}</b> · ${esc(mv.hint)}</p>${mv.prompt?`<p class="kdprompt${mv.en?' en':''}" lang="${mv.en?'en':'ja'}">${esc(mv.prompt)}</p>`:''}`;
+  if(mv.kind==='const'){
+    $('kdQ').innerHTML=`<div class="kdcard me">${head}<div class="cst" id="cst"><svg id="cstSvg"></svg>${mv.tiles.map((t,i)=>`<div class="node" data-n="${i}" lang="ja">${esc(t)}</div>`).join('')}</div><p class="cstout" id="cstOut" lang="ja">&nbsp;</p></div>`;
+    const box=$('cst'),W=box.clientWidth,H=box.clientHeight,n=mv.tiles.length,cols=n<=6?3:4,rows=Math.ceil(n/cols),cells=shuffle([...Array(cols*rows).keys()]).slice(0,n);
+    const pos=[];box.querySelectorAll('.node').forEach((e,i)=>{const c=cells[i]%cols,r=Math.floor(cells[i]/cols),cw=W/cols,ch=H/rows;
+      const x=cw*c+cw/2+(Math.random()-.5)*cw*.35,y=ch*r+ch/2+(Math.random()-.5)*ch*.3;pos[i]={x,y};e.style.left=x+'px';e.style.top=y+'px'});
+    const path=[];let drawing=false,px=0,py=0;
+    const draw=()=>{const pts=path.map(i=>`${pos[i].x},${pos[i].y}`);$('cstSvg').innerHTML=(path.length?`<polyline points="${pts.join(' ')}${drawing?` ${px},${py}`:''}"/>`:'')+path.map(i=>`<circle cx="${pos[i].x}" cy="${pos[i].y}" r="5"/>`).join('');
+      box.querySelectorAll('.node').forEach((e,i)=>e.classList.toggle('on',path.includes(i)));$('cstOut').textContent=path.map(i=>mv.tiles[i]).join('')||' '};
+    const nodeAt=(cx,cy)=>{const el=document.elementFromPoint(cx,cy);const nd=el&&el.closest&&el.closest('.node');return nd&&box.contains(nd)?+nd.dataset.n:-1};
+    const rel=e=>{const b=box.getBoundingClientRect();px=e.clientX-b.left;py=e.clientY-b.top};
+    box.addEventListener('pointerdown',e=>{if(done)return;const i=nodeAt(e.clientX,e.clientY);if(i<0)return;e.preventDefault();drawing=true;path.length=0;path.push(i);try{box.setPointerCapture(e.pointerId)}catch(_){}rel(e);sfx('dodge');draw()});
+    box.addEventListener('pointermove',e=>{if(!drawing)return;rel(e);const i=nodeAt(e.clientX,e.clientY);
+      if(i>=0){if(path.length>1&&path[path.length-2]===i)path.pop();else if(!path.includes(i)){path.push(i);sfx('slash')}}draw()});
+    const up=()=>{if(!drawing)return;drawing=false;draw();const said=path.map(i=>mv.tiles[i]).join('');
+      if(path.length<2){path.length=0;draw();return}
+      const ok=said===mv.target;box.classList.add(ok?'good':'badl');setTimeout(()=>finish(ok),ok?250:600)};
+    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+    return;
+  }
+  if(mv.kind==='forge'){
+    const placed=[];
+    const render=()=>{
+      $('kdQ').innerHTML=`<div class="kdcard me">${head}
+        <div class="slots${mv.mode==='sent'?' sent':''}" lang="ja">${mv.target.map((_,k)=>`<button type="button" class="slot${placed[k]!=null?' full':''}" data-s="${k}">${placed[k]!=null?esc(mv.tiles[placed[k]].t):''}</button>`).join('')}</div>
+        <div class="tiles${mv.mode==='sent'?' sent':''}" lang="ja">${mv.tiles.map((t,i)=>`<button type="button" class="tile${placed.includes(i)?' used':''}" data-t="${i}"${placed.includes(i)?' disabled':''}>${esc(t.t)}</button>`).join('')}</div>
+        <button type="button" class="go strike" id="fgGo"${placed.filter(v=>v!=null).length===mv.target.length?'':' disabled'}>Strike ⚔</button></div>`;
+      $('kdQ').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=placed.findIndex(v=>v==null);const slot=k<0?placed.length:k;if(slot>=mv.target.length)return;placed[slot]=+b.dataset.t;sfx('dodge');render()});
+      $('kdQ').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=+b.dataset.s;if(placed[k]==null)return;placed[k]=null;render()});
+      $('fgGo').onclick=()=>{const ok=mv.target.every((t,k)=>placed[k]!=null&&mv.tiles[placed[k]].t===t);
+        $('kdQ').querySelector('.slots').classList.add(ok?'good':'badl');if(!ok)$('kdQ').querySelector('.slots').insertAdjacentHTML('afterend',`<p class="fixline" lang="ja">${esc(mv.target.join(mv.mode==='sent'?' ':''))}</p>`);setTimeout(()=>finish(ok),ok?300:1400)};
+    };
+    render();return;
+  }
+  if(mv.kind==='odd'){
+    $('kdQ').innerHTML=`<div class="kdcard me">${head}<div class="oddf">${mv.cards.map((c,i)=>`<button type="button" class="oddc" data-o="${i}" style="--d:${i*.35}s" lang="ja">${esc(c.label)}</button>`).join('')}</div></div>`;
+    $('kdQ').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(done)return;const c=mv.cards[+b.dataset.o];b.classList.add('slashed');
+      $('kdQ').querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(mv.cards[+x.dataset.o].odd)x.classList.add('okb')});
+      if(!c.odd)b.classList.add('bad');$('kdQ').querySelector('.kdcard').insertAdjacentHTML('beforeend',`<p class="fixline">${esc(mv.explain)}</p>`);setTimeout(()=>finish(!!c.odd),c.odd?700:1600)});
+  }
+}
+function kdAnswerText(mv){if(mv.kind==='forge'&&mv.mode==='sent')return `${mv.line.jp}: ${mv.line.en}`;if(mv.kind==='odd')return mv.explain;const x=mv.x;return `${x.w} = ${x.r}, ${x.m}`}
+// ----- your turn -----
 function kdYourTurn(){
-  if(!B)return;const f=B.foe;const type=f.kinds[Math.floor(Math.random()*f.kinds.length)];
-  kdLog(B.surging?'Unleashed! Strike fast.':'Your turn: answer to strike.');
-  kdAsk(kdQuestion(type,4),'me',null,(ok,ms)=>{
-    const q=B.q;
-    if(ok){grade(q.x.jp,true,q.x.r);B.right++;B.combo++;B.maxCombo=Math.max(B.maxCombo,B.combo);
-      const crit=ms<(B.voice?KDV.crit:KD.crit);let dmg=KD.atk+Math.min(B.combo,10)*3;if(crit)dmg=Math.round(dmg*1.5);if(B.surging)dmg*=2;
-      f.hp-=dmg;B.score+=dmg*(crit?2:1)+10;if(crit){B.crits++;emit('crit')}B.unleash=Math.min(100,B.unleash+(B.surging?0:crit?18:12));
-      sfx(crit?'crit':'slash');kdSlash(crit);kdFloat((crit?'CRIT ':'')+'-'+dmg,crit?'crit':'dmg');kdLog(crit?`Critical! ${q.x.w} = ${q.x.r}, ${q.x.m}`:`${q.x.w} = ${q.x.r}, ${q.x.m}`);
-    }else{grade(q.x.jp,false);B.wrong++;B.combo=0;if(!B.missed.some(m=>m.w===q.x.w))B.missed.push(q.x);sfx('miss');kdFloat('MISS','miss');kdLog(`Miss. ${q.x.w} is ${q.x.r}: ${q.x.m}`)}
-    kdBars();
-    setTimeout(()=>{if(!B)return;if(f.hp<=0){kdFoeDown();return}
-      if(f.boss&&f.phase===1&&f.hp<=f.max/2){f.phase=2;f.kinds=['form','reading'];kdFloat('PHASE 2','title');kdLog('The Monban is enraged: it attacks every turn now, and faster.');sfx('windup');kdShake();
-        const n=$('kdMoji');if(n)n.classList.add('rage');}
-      if(B.surging){kdYourTurn();return}
-      B.turn++;kdFoeTurn()},ok?1100:1700);
-  });
+  if(!B)return;const f=B.foe;B.phase='you';kdGearRow();
+  if(B.voice){const type=f.kinds[Math.floor(Math.random()*f.kinds.length)];kdLog('Your turn: say it to strike.');
+    kdAsk(kdQuestion(type,4),'me',null,(ok,ms)=>kdResolveAttack(ok,ms,{kind:'mc',x:B.q.x}));return}
+  const mv=kdMove();B.mv=mv;kdLog(`Your turn: ${MOVE_NAME[mv.kind]}.`);
+  kdPlay(mv,(ok,ms)=>kdResolveAttack(ok,ms,mv));
+}
+function kdResolveAttack(ok,ms,mv){
+  if(!B||B.phase!=='you')return;B.phase='resolve';const f=B.foe,x=mv.x||(mv.q&&mv.q.x);
+  if(ok){if(x)grade(x.jp,true,x.r);B.right++;B.combo++;B.maxCombo=Math.max(B.maxCombo,B.combo);
+    const crit=B.omen||ms<(B.voice?KDV.crit:KD.crit*(MOVE_CRIT[mv.kind]||1));B.omen=false;let dmg=Math.round((KD.atk+Math.min(B.combo,10)*3)*(MOVE_MULT[mv.kind]||1));if(crit)dmg=Math.round(dmg*1.5);if(B.edge)dmg=Math.round(dmg*1.3);if(B.twin){dmg*=2;B.twin=false;kdFloat('双','crit')}
+    f.hp-=dmg;B.score+=dmg*(crit?2:1)+10;if(crit){B.crits++;emit('crit')}B.unleash=Math.min(100,B.unleash+((crit?18:12)+(mv.kind!=='mc'?4:0))*(B.mods.koi?1.25:1));
+    sfx(crit?'crit':'slash');kdSlash(crit);kdFloat((crit?'CRIT ':'')+'-'+dmg,crit?'crit':'dmg');kdLog(`${crit?'Critical! ':''}${kdAnswerText(mv)}`);
+  }else{if(x){grade(x.jp,false);if(!B.missed.some(m=>m.w===x.w))B.missed.push(x)}B.wrong++;B.combo=0;sfx('miss');kdFloat('MISS','miss');kdLog(`Miss. ${kdAnswerText(mv)}`)}
+  kdBars();
+  setTimeout(()=>{if(!B)return;if(f.hp<=0){kdFoeDown();return}
+    if(f.boss&&f.phase===1&&f.hp<=f.max/2){f.phase=2;f.kinds=['form','reading'];kdFloat('PHASE 2','title');sfx('windup');kdShake();const n=$('kdMoji');if(n)n.classList.add('rage');kdSeal();return}
+    B.turn++;kdFoeTurn()},ok?1100:1900);
+}
+// the Monban's seal: forge its sentence to break it, or it heals
+function kdSeal(){
+  const f=B.foe,s=sentenceChunks();
+  kdLog('The Monban casts a seal. Forge its words to break it!');
+  const mv=s?{kind:'forge',mode:'sent',x:null,line:s.line,target:s.chunks,tiles:scramble(s.chunks.map((c,i)=>({t:c,i}))),prompt:s.line.en,hint:'Break the seal: put the pieces in order',en:true}:buildForge();
+  if(!mv){B.turn++;kdFoeTurn();return}
+  B.phase='seal';
+  kdPlay(mv,ok=>{if(!B)return;
+    if(ok){f.hp-=30;B.score+=200;sfx('kaeshi');kdFloat('封 破','stamp');kdLog('Seal broken! The Monban staggers.')}
+    else{f.hp=Math.min(f.max,f.hp+30);sfx('hurt');kdFloat('+30','miss');kdLog(`The seal holds and the Monban heals. ${kdAnswerText(mv)}`)}
+    kdBars();setTimeout(()=>{if(!B)return;if(f.hp<=0){kdFoeDown();return}B.turn++;kdFoeTurn()},1500)});
+}
+// ----- their turn: a Barrage of true/false cards -----
+function barrageCard(){
+  for(let t=0;t<8;t++){const x=kdPick(),truth=Math.random()<.5,k=Math.random();
+    if(k<.4&&x.r){const nm=nearMisses(hiraOf(x.r),1)[0];if(!truth&&!nm)continue;return {x,truth,top:x.w,bot:truth?x.r:nm,ja:true}}
+    if(k<.75){const o=B.pool.find(y=>y.w!==x.w&&y.m!==x.m&&Math.random()<.2)||B.pool.find(y=>y.m!==x.m);return {x,truth,top:x.w,bot:truth?x.m:o.m}}
+    if(isKanjiWord(x.w)){const ch=orthoChoices(x);if(!truth&&!ch)continue;return {x,truth,top:hiraOf(x.r),bot:truth?x.w:ch.filter(c=>c!==x.w)[0],ja:true,ortho:true}}
+  }
+  const x=kdPick();return {x,truth:true,top:x.w,bot:x.m};
+}
+function kdBarrage(n,totalMs,winMs,onDone,frenzy){
+  const cards=[];for(let i=0;i<n;i++)cards.push(barrageCard());
+  const start=Date.now();let i=0,right=0,wrong=0,done=false,timer=null;
+  const end=()=>{if(done)return;done=true;clearTimeout(timer);clearInterval(B.bclk);onDone({right,wrong:frenzy?wrong:wrong+(n-i),ms:Date.now()-start,n})};
+  const show=()=>{
+    if(i>=n){end();return}
+    const c=cards[i];
+    $('kdQ').innerHTML=`<div class="kdcard foe barrage"><p class="note" style="margin:0">${frenzy?'<b class="mvname">Unleash</b> · every right swipe hits!':'Incoming Barrage! Swipe → if it\'s right, ← if it\'s wrong'}</p>
+      <div class="bar ul" style="margin:6px 0"><i id="bBar" style="width:${Math.max(0,100-(Date.now()-start)/totalMs*100)}%"></i></div>
+      <div class="bdots">${cards.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
+      <div class="bcard" id="bCard"><span class="btop" lang="${c.ja||c.top.match(/[ぁ-ん一-鿿]/)?'ja':'en'}">${esc(c.top)}</span><span class="beq">${c.ortho?'is written':'='}</span><span class="bbot" lang="${c.ja?'ja':'en'}">${esc(c.bot)}</span></div>
+      <div class="bbtn"><button type="button" id="bNo" aria-label="Wrong">✗ Wrong</button><button type="button" id="bYes" aria-label="Right">✓ Right</button></div></div>`;
+    const card=$('bCard');let sx=null;
+    const pick=yes=>{if(done)return;const ok=yes===c.truth;if(ok){right++;grade(c.x.jp,true,c.x.r)}else{wrong++;grade(c.x.jp,false);if(!B.missed.some(m=>m.w===c.x.w))B.missed.push(c.x)}
+      if(frenzy&&ok){const f=B.foe,d=(10+Math.min(B.combo,10))*2;f.hp-=d;B.score+=d;kdSlash(false);kdFloat('-'+d,'dmg');kdBars();sfx('slash')}else sfx(ok?'dodge':'miss');
+      card.classList.add(yes?'flyr':'flyl',ok?'okc':'badc');i++;setTimeout(()=>{if(frenzy&&B.foe.hp<=0){end();return}show()},ok?170:420)};
+    card.addEventListener('pointerdown',e=>{sx=e.clientX;try{card.setPointerCapture(e.pointerId)}catch(_){}});
+    card.addEventListener('pointermove',e=>{if(sx==null)return;card.style.transform=`translateX(${e.clientX-sx}px) rotate(${(e.clientX-sx)/20}deg)`});
+    card.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>60)pick(dx>0);else card.style.transform=''});
+    $('bYes').onclick=()=>pick(true);$('bNo').onclick=()=>pick(false);
+  };
+  clearInterval(B.bclk);B.bclk=setInterval(()=>{const b=document.getElementById('bBar');if(b)b.style.width=Math.max(0,100-(Date.now()-start)/totalMs*100)+'%'},100);
+  timer=setTimeout(end,totalMs);show();
 }
 function kdFoeTurn(){
-  if(!B)return;const f=B.foe;
-  // phase 2 bosses attack every turn; normal foes too, but you always get a turn in between
+  if(!B)return;const f=B.foe;B.phase='foe';kdGearRow();
   kdLog(`${f.boss?'The Monban':'The Mojibake'} gathers ink…`);sfx('windup');
   kdAnim($('kdMoji'),[{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1.05)'}],{duration:800,fill:'none'});
   $('kdQ').innerHTML='<div class="kdcard foe"><p class="note" style="margin:0">Get ready…</p></div>';
   setTimeout(()=>{if(!B)return;
-    const zs=zoneScale(B.zone).win;const win=zs*(B.voice?(f.boss&&f.phase===2?KDV.kaeshi-1000:KDV.kaeshi):f.boss&&f.phase===2?KD.bossKaeshi:KD.kaeshi),total=B.voice?KDV.dodge:KD.dodge,type=Math.random()<.5?'meaning':'word';
-    kdLog('Answer fast to counter!');
-    kdAsk(kdQuestion(f.boss&&f.phase===2?'reading':type,3),'foe',{kaeshi:win,total},(ok,ms)=>{
-      const q=B.q;
-      if(ok&&ms<=win){grade(q.x.jp,true,q.x.r);B.kaeshi++;emit('kaeshi');B.right++;const dmg=15+Math.min(B.combo,10)*2;f.hp-=dmg;B.score+=dmg*2+20;B.unleash=Math.min(100,B.unleash+25);
-        sfx('kaeshi');kdFloat('返し','stamp');kdFloat('-'+dmg,'crit');kdSlash(true);kdLog(`Kaeshi! You turned it back. ${q.x.w}: ${q.x.m}`)}
-      else if(ok){grade(q.x.jp,true,q.x.r);B.dodges++;B.right++;sfx('dodge');kdFloat('Sidestep','dodge');kdLog('Sidestep: right, but answer faster to counter.')}
-      else{grade(q.x.jp,false);B.hits++;B.wrong++;B.combo=0;if(!B.missed.some(m=>m.w===q.x.w))B.missed.push(q.x);
-        const dmg=Math.round((f.boss?(f.phase===2?32:28):22)*zoneScale(B.zone).dmg);B.php-=dmg;sfx('hurt');kdShake();const k=$('kd');if(k){k.classList.add('hurt');setTimeout(()=>k&&k.classList.remove('hurt'),450)}
-        kdLog(`Hit for ${dmg}! ${q.x.w} = ${q.x.r}: ${q.x.m}`)}
-      kdBars();
-      setTimeout(()=>{if(!B)return;if(B.php<=0){kdEnd(false);return}if(f.hp<=0){kdFoeDown();return}
-        if(f.boss&&f.phase===2&&B.turn%2===1){B.turn++;kdFoeTurn();return} // enraged: sometimes two attacks in a row
-        kdYourTurn()},ok?1000:1600);
-    });
+    const zs=zoneScale(B.zone).win,hit=Math.round((f.boss?(f.phase===2?32:28):22)*zoneScale(B.zone).dmg);
+    const after=()=>{kdBars();setTimeout(()=>{if(!B)return;if(B.php<=0){kdEnd(false);return}if(f.hp<=0){kdFoeDown();return}
+      if(f.boss&&f.phase===2&&B.turn%2===1){B.turn++;kdFoeTurn();return}kdYourTurn()},1300)};
+    if(B.voice){ // voice keeps a single say-it attack
+      const win=zs*(f.boss&&f.phase===2?KDV.kaeshi-1000:KDV.kaeshi)*(B.mods.fox?1.2:1)*(B.mirror?1.3:1);kdLog('Say it fast to counter!');
+      kdAsk(kdQuestion('word',3),'foe',{kaeshi:win,total:KDV.dodge},(ok,ms)=>{const q=B.q;
+        if(ok&&ms<=win){grade(q.x.jp,true,q.x.r);kdCounter(1)}else if(ok){grade(q.x.jp,true,q.x.r);B.dodges++;B.right++;sfx('dodge');kdFloat('Sidestep','dodge');kdLog('Sidestep: right, but faster counters.')}
+        else{grade(q.x.jp,false);kdHurt(hit,`${q.x.w} = ${q.x.r}: ${q.x.m}`)}after()});return}
+    const n=f.boss&&f.phase===2?6:5,total=Math.round((f.boss&&f.phase===2?8500:9500)*zs),win=Math.round((f.boss&&f.phase===2?5200:6200)*zs*(B.mods.fox?1.2:1)*(B.mirror?1.3:1));
+    kdLog('Barrage! Swipe each card.');
+    kdBarrage(n,total,win,res=>{
+      B.right+=res.right;B.wrong+=res.wrong;
+      if(!res.wrong&&res.ms<=win)kdCounter(res.n);
+      else if(!res.wrong){B.dodges++;sfx('dodge');kdFloat('Sidestep','dodge');kdLog('All dodged! Faster to counter.')}
+      else kdHurt(Math.round(hit*Math.min(1,.35+res.wrong*.3)),`${res.wrong} card${res.wrong>1?'s':''} got through.`);
+      after()});
   },900);
 }
+function kdCounter(n){const f=B.foe;B.kaeshi++;emit('kaeshi');B.right++;const dmg=15+Math.min(B.combo,10)*2+n*2;f.hp-=dmg;B.score+=dmg*2+20;B.unleash=Math.min(100,B.unleash+25*(B.mods.koi?1.25:1));if(B.mods.crane){B.php=Math.min(B.max,B.php+6);kdFloat('+6','dodge')}
+  sfx('kaeshi');kdFloat('返し','stamp');kdFloat('-'+dmg,'crit');kdSlash(true);kdLog('Kaeshi! You turned it back.')}
+function kdHurt(dmg,why){if(B.ward){B.ward=false;B.dodges++;sfx('kaeshi');kdFloat('盾','dodge');kdLog('Your Ward blocks the hit.');return}B.hits++;B.combo=0;B.php-=dmg;sfx('hurt');kdShake();const k=$('kd');if(k){k.classList.add('hurt');setTimeout(()=>k&&k.classList.remove('hurt'),450)}kdLog(`Hit for ${dmg}! ${why}`)}
+// ----- Unleash: a Barrage frenzy aimed at them, on your turn -----
 function kdUnleash(){
-  if(!B||B.unleash<100||B.surging||!B.qDone&&B.q&&$('kdQ').querySelector('.kdcard.foe'))return;
-  B.surging=true;B.unleash=0;sfx('unleash');kdFloat('UNLEASH','title');$('kd').classList.add('surge');kdBars();
-  clearTimeout(B.surgeT);B.surgeT=setTimeout(()=>{if(!B)return;B.surging=false;const k=$('kd');if(k)k.classList.remove('surge');kdLog('Unleash fades.');kdBars()},KD.unleashSecs*1000);
+  if(!B||B.unleash<100||B.surging||B.phase!=='you')return;
+  B.surging=true;B.phase='frenzy';B.unleash=0;if(B.moveFinish)B.moveFinish=()=>{};sfx('unleash');kdFloat('UNLEASH','title');$('kd').classList.add('surge');kdBars();
+  kdLog('Unleashed! Every right swipe hits.');
+  kdBarrage(12,KD.unleashSecs*1000,0,res=>{if(!B)return;B.surging=false;const k=$('kd');if(k)k.classList.remove('surge');B.right+=res.right;B.wrong+=res.wrong;
+    kdLog(`Unleash fades: ${res.right} hits.`);kdBars();setTimeout(()=>{if(!B)return;if(B.foe.hp<=0){kdFoeDown();return}B.turn++;kdFoeTurn()},900)},true);
 }
+
 function kdFoeDown(){
   const f=B.foe;sfx('shatter');
   // the glyphs scatter and fade
   const m=$('kdMoji');if(m&&!reduceMotion())m.querySelectorAll('span,b').forEach(s=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*120;
     s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${(Math.random()-.5)*720}deg)`,opacity:0}],{duration:900,fill:'forwards',easing:'cubic-bezier(.2,.7,.3,1)'})});
   else if(m)m.style.opacity=0;
-  B.score+=f.boss?500:150;kdFloat(f.boss?'Gate open':'Purified','title');
+  B.score+=f.boss?500:150;emit('mojibake');kdFloat(f.boss?'Gate open':'Purified','title');
   kdLog(f.boss?'The Monban falls. The gate opens.':'Purified. The static clears.');
   $('kdQ').innerHTML='';
-  setTimeout(()=>{if(!B)return;if(f.boss){kdEnd(true);return}B.stage++;B.php=Math.min(KD.hp,B.php+10);kdNextFoe(false)},1500);
+  setTimeout(()=>{if(!B)return;if(f.boss||B.sk){kdEnd(true);return}B.stage++;B.php=Math.min(KD.hp,B.php+10);kdNextFoe(false)},1500);
 }
 function kdEnd(won,fled){
   if(!B)return;clearTimeout(B.surgeT);
+  if(B.sk){const sk=B.sk,php=B.php,score=B.score,boss=B.foe&&B.foe.boss,voice=B.voice,missed=B.missed;if(voice)setTyping(false);const res=won?awardSession('battle',score):null;B=null;setBox();
+    if(fled){sk.onFlee(php);return}
+    if(!won){sk.onEnd(false,0,score);return}
+    if(voice)emit('voiceWin');
+    $('pBattle').innerHTML=`<div class="scroll"><p class="note" style="margin:0">${boss?'The Monban falls':'Mojibake purified'}</p><p class="big" style="margin:0">${score.toLocaleString()}</p>${sessionHtml(res)}
+      ${missed.length?`<ul class="miss"><li style="border:0;padding-bottom:0"><b>Words that got you</b></li>${missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts,true)}</span><small>${esc(x.m)}</small></li>`).join('')}</ul>`:''}
+      <div class="row"><button type="button" class="go" id="kdBackMap">Back to the forest</button></div></div>`;
+    $('kdBackMap').onclick=()=>sk.onEnd(true,php,score);return}
   const total=B.right+B.wrong,acc=total?B.right/total:0;
   const grade_=won?(acc>=.92&&B.hits<=1?'S':acc>=.82?'A':acc>=.7?'B':'C'):'D';
   let travel='';
@@ -2028,13 +2293,13 @@ applyTheme();
 function placementRankSync(){META.trialTier=Math.max(META.trialTier,rawRank(knownCount()).t);saveMeta()}
 // ----- Ema (絵馬): 3 small wishes a day -----
 const EMA_POOL=[
-  {id:'sweep',ev:'sweep',goal:1,text:'Finish a Shrine Sweep'},{id:'kaeshi',ev:'kaeshi',goal:5,text:'Land 5 Kaeshi in Kotodama'},
-  {id:'path',ev:'path',goal:1,text:'Clear a Kotodama Path'},{id:'kanji',ev:'kanjiMem',goal:10,text:'Read 10 kanji from memory in Match'},
+  {id:'sweep',ev:'sweep',goal:1,text:'Sweep a shrine clean in Mayoimichi'},{id:'kaeshi',ev:'kaeshi',goal:5,text:'Land 5 Kaeshi in Kotodama'},
+  {id:'path',ev:'mojibake',goal:3,text:'Purify 3 Mojibake in Mayoimichi'},{id:'kanji',ev:'kanjiMem',goal:10,text:'Read 10 kanji from memory in Match'},
   {id:'new',ev:'newword',goal:5,text:'Learn 5 new words in Word Recall'},{id:'clean',ev:'cleanStreak',goal:8,max:true,text:'8 in a row with no hints in Word Recall'},
   {id:'conv',ev:'conv',goal:1,text:'Finish a Conversation'},{id:'quiz',ev:'quiz60',goal:1,text:'Score 60%+ on a reading quiz'},
-  {id:'voice',ev:'voicePath',goal:1,text:'Clear a Path in Voice mode'},{id:'say',ev:'sayRight',goal:10,text:'Get 10 lines right in Say It'},
+  {id:'voice',ev:'voiceWin',goal:1,text:'Win a Mayoimichi fight in Voice mode'},{id:'say',ev:'sayRight',goal:10,text:'Get 10 lines right in Say It'},
   {id:'crit',ev:'crit',goal:15,text:'Land 15 crits in Kotodama'},{id:'ortho',ev:'ortho',goal:5,text:'Get 5 表記 right in Match'},
-  {id:'tale',ev:'chapter',goal:1,text:'Read a chapter of Monogatari'}];
+  {id:'tale',ev:'seal',goal:1,text:'Break a kanji seal in Mayoimichi'},{id:'cache',ev:'cache',goal:1,text:'Find a hidden cache from a note'},{id:'tabi',ev:'tabi',goal:1,text:'Read a timetable right in Mayoimichi'},{id:'craft',ev:'craft',goal:2,text:'Craft 2 grammar gear at a workbench'},{id:'scroll',ev:'scroll',goal:1,text:'Find a recipe scroll'}];
 const EMA_KI=60,EMA_ALL=100;
 function emaToday(){
   if(META.quests.d!==dayKey()){const pick=shuffle(EMA_POOL).slice(0,3).map(q=>({id:q.id,n:0,done:false}));META.quests={d:dayKey(),list:pick,all:false};saveMeta()}
@@ -2126,10 +2391,10 @@ function renderProfile(){
       <span><b>Henro ${hl}</b> · season ${META.henro.season}<span class="pbar"><i style="width:${hl>=HENRO_MAX?100:hk/HENRO_STEP*100}%"></i></span></span><span>${META.dawn!==dayKey()?'<b>Dawn bonus</b> ready (×2)':'Dawn bonus used'}${META.onsen?` · Onsen ×1.5 (${META.onsen})`:''}<br><small>${days} days left in the season</small></span></div>
     <h3 style="margin:14px 0 4px">Ema · today's wishes</h3>
     ${q.map(x=>`<div class="ema${x.done?' done':''}"><span>${esc(x.text)}</span><small>${x.done?'Granted':`${x.n} / ${x.goal}`}</small><span class="pbar"><i style="width:${x.n/x.goal*100}%"></i></span></div>`).join('')}
-    <div class="hub"><button type="button" id="hSweep">Shrine Sweep</button><button type="button" id="hCodex">Kanji Codex</button><button type="button" id="hJourney">Journey 旅</button><button type="button" id="hHenro">Henro 遍路</button></div>
+    <div class="hub"><button type="button" id="hCodex">Kanji Codex</button><button type="button" id="hHenro">Henro 遍路</button></div>
   </div>`;
   if($('trGo'))$('trGo').onclick=startTrial;
-  $('hSweep').onclick=startSweep;$('hCodex').onclick=openCodex;$('hJourney').onclick=openJourney;$('hHenro').onclick=openHenro;
+  $('hCodex').onclick=openCodex;$('hHenro').onclick=openHenro;
 }
 function openHenro(){
   pShow('henro');const hl=henroLevel();
@@ -2151,11 +2416,12 @@ function openHenro(){
 // Today's due words are fallen leaves on the shrine grounds. Sweep each one with a quick answer, against the clock.
 // Soaked leaves (overdue 3+ days) are worth double. A wrong answer leaves the leaf there: it comes round again.
 let SW=null;
-function startSweep(){
+function startSweep(opts){
+  if(opts&&opts.type)opts=null;
   const now=Date.now(),due=vocabPool().filter(x=>x.r&&x.m&&(!stats[x.jp]||stats[x.jp].d<=now));
   if(!due.length){pShow('sweep');$('pSweep').innerHTML=`<div class="shrine clean"><h1>The grounds are clean</h1><p>No words are due right now. Come back tomorrow, or learn new ones in Word Recall.</p><div class="row"><button type="button" class="go" id="swBack" style="flex:1">Back</button></div></div>`;$('swBack').onclick=()=>{pShow('menu');renderPlay()};return}
-  const list=pickItems(due,due.length).slice(0,40).map(x=>({x,soaked:!!stats[x.jp]&&now-stats[x.jp].d>3*864e5,id:Math.random().toString(36).slice(2)}));
-  SW={pile:list.slice(),total:list.length,swept:0,soaked:0,wrong:0,t0:Date.now(),leaves:list.map((l,i)=>({...l,x0:Math.random()*86+2,y0:Math.random()*70+8,rot:Math.random()*360,hue:[18,28,40,8][i%4]})),gone:new Set(),missed:[]};
+  const list=pickItems(due,due.length).slice(0,opts?opts.max:40).map(x=>({x,soaked:!!stats[x.jp]&&now-stats[x.jp].d>3*864e5,id:Math.random().toString(36).slice(2)}));
+  SW={opts,pile:list.slice(),total:list.length,swept:0,soaked:0,wrong:0,t0:Date.now(),leaves:list.map((l,i)=>({...l,x0:Math.random()*86+2,y0:Math.random()*70+8,rot:Math.random()*360,hue:[18,28,40,8][i%4]})),gone:new Set(),missed:[]};
   if(running&&typing)setTyping(false);
   pShow('sweep');sweepQ();
   SW.tick=setInterval(()=>{const e=$('swTime');if(!SW){clearInterval(this);return}if(e)e.textContent=fmtT(Date.now()-SW.t0)},250);
@@ -2194,8 +2460,8 @@ function sweepEnd(stopped){
     <p class="big" style="margin:0">${fmtT(ms)}</p><p class="note">${SW.swept} of ${SW.total} leaves swept${SW.soaked?` · ${SW.soaked} soaked`:''} · ${SW.swept?(ms/1000/SW.swept).toFixed(1):'–'} s a leaf</p>
     ${sessionHtml(res)}
     ${SW.missed.length?`<ul class="miss"><li style="border:0;padding-bottom:0"><b>Leaves that stuck</b></li>${SW.missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts,true)}</span><small>${esc(x.m)}</small></li>`).join('')}</ul>`:''}
-    <div class="row"><button type="button" class="go" id="swBack" style="flex:1">Back</button></div></div>`;
-  SW=null;$('swBack').onclick=()=>{pShow('menu');renderPlay()};
+    <div class="row"><button type="button" class="go" id="swBack" style="flex:1">${SW.opts?'Back to the forest':'Back'}</button></div></div>`;
+  const o=SW.opts,sw=SW.swept,tot=SW.total;SW=null;$('swBack').onclick=()=>{if(o){o.onDone(sw,tot);return}pShow('menu');renderPlay()};
 }
 
 // ---------- KANJI CODEX ----------
@@ -2247,63 +2513,494 @@ function openJourney(){
   $('jBack').onclick=()=>{pShow('menu');renderPlay()};
 }
 
-// ---------- MONOGATARI 物語 ----------
-// An AI-written adventure in Japanese at your level, a chapter at a time. Read each line (tap for English),
-// answer a question about the chapter, then choose what you do next. Your study words show up in the story.
-let ST=jget('yomu.story',null),STC=null;
-const saveST=()=>ls.set('yomu.story',JSON.stringify(ST));
-const GENRES=[['Fantasy quest','a fantasy quest with a magical forest, an old map and a talking fox'],['Tokyo mystery','a mystery in modern Tokyo: a missing phone, a strange café, late trains'],['Samurai era','an Edo-period tale of a wandering swordsman and a village in trouble'],['Neon future','a sci-fi story in a neon future city with a friendly robot']];
-function openStory(){
-  pShow('story');if(running&&typing)setTyping(false);
-  if(!ST){$('pStory').innerHTML=`<h1>Monogatari 物語</h1><p class="note">An adventure written for your level. You're the hero, あなた. Read each line (tap it for the English), answer a question about the chapter, then choose what happens next. Needs internet.</p>
-    <div>${GENRES.map((g,i)=>`<button type="button" class="gcard" data-gen="${i}"><span><b>${esc(g[0])}</b><small>${esc(g[1])}</small></span></button>`).join('')}</div>
-    <div class="row"><button type="button" class="go" id="stBack" style="flex:1">Back</button></div>`;
-    $('pStory').querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{const g=GENRES[+b.dataset.gen];ST={genre:g[1],name:g[0],chapter:0,summary:'',choice:''};saveST();storyNext()});
-    $('stBack').onclick=()=>{pShow('menu');renderPlay()};return}
-  if(STC&&STC.chapter===ST.chapter)storyRender();else storyNext(true);
+const GRAM_SRC="～たい|5|V:m|wi|want to|水が飲み【たい】です。|I want to drink some water.\n～ましょう|5|V:m|wi|let's|一緒に行き【ましょう】。|Let's go together.\n～ましょうか|5|V:m|wi|shall I / shall we|窓を開け【ましょうか】。|Shall I open the window?\n～ませんか|5|V:m|wi|won't you… (invitation)|映画を見に行き【ませんか】。|Won't you come see a movie?\n～に行く|5|V:m|ti|go (somewhere) to do|パンを買い【に行く】。|I'm going to buy bread.\n～ながら|5|V:m|ti|while (doing two things at once)|音楽を聞き【ながら】勉強する。|I study while listening to music.\n～てください|5|V:te|wi|please do|ここに名前を書いて【ください】。|Please write your name here.\n～てもいい|5|V:te|wi|may, it's OK to|ここで写真を撮って【もいい】ですか。|May I take pictures here?\n～てはいけない|5|V:te|wi|must not|ここでたばこを吸って【はいけない】。|You must not smoke here.\n～ている|5|V:te|ti|is doing / ongoing state|今、雨が降って【いる】。|It's raining now.\n～てから|5|V:te|ti|after doing|ご飯を食べて【から】出かける。|I'll go out after I eat.\n～たことがある|5|V:ta|li|have done before|日本に行った【ことがある】。|I have been to Japan.\n～たり～たりする|5|V:tari|li|do things like A and B|週末は本を読ん【だり】、映画を見たりする。|On weekends I do things like read books and watch movies.\n～ないでください|5|V:nai|wi|please don't|ここに座らない【でください】。|Please don't sit here.\n～前に|5|V:d,N:no|ti|before|寝る【前に】歯を磨く。|I brush my teeth before I sleep.\n～後で|5|V:ta,N:no|ti|after|授業が終わった【後で】、図書館へ行く。|After class ends, I'll go to the library.\n～とき|5|V:p,A:d,N:no|ti|when|子どもの【とき】、よく川で泳いだ。|When I was a child, I often swam in the river.\n～から（理由）|5|V:p,A:d,N:da|ca|because (reason)|雨が降っている【から】、傘を持っていく。|It's raining, so I'll take an umbrella.\n～が（逆接）|5|V:p,A:d,N:da|cn|but|日本語は難しい【が】、面白い。|Japanese is hard, but it's interesting.\n～でしょう|5|V:p,A:d,N:n|gu|probably|明日は雨【でしょう】。|It will probably rain tomorrow.\n～より～のほうが|5|N:no|de|(B) is more … than (A)|バスより電車の【ほうが】速い。|The train is faster than the bus.\n～がほしい|5|N:n|wi|want (a thing)|新しい靴【がほしい】。|I want new shoes.\n～くなる|5|A:ku|ti|become (い-adjective)|部屋が暖かく【なった】。|The room got warm.\n～になる|5|N:n|ti|become (noun)|もうすぐ春【になる】。|It will soon be spring.\n～だけ|5|N:n,V:d|de|only, just|水【だけ】飲んだ。|I only drank water.\n～ないで|4|V:nai|li|without doing|朝ご飯を食べない【で】学校へ行った。|I went to school without eating breakfast.\n～なければならない|4|V:n|wi|must, have to|明日は早く起き【なければならない】。|I have to get up early tomorrow.\n～ないといけない|4|V:n|wi|have to (spoken)|もう帰ら【ないといけない】。|I have to go home now.\n～なくてもいい|4|V:n|wi|don't have to|明日は来【なくてもいい】。|You don't have to come tomorrow.\n～ほうがいい|4|V:ta,V:nai|wi|had better|早く寝た【ほうがいい】。|You'd better go to bed early.\n～すぎる|4|V:m,A:s|de|too much|食べ【すぎる】と、おなかが痛くなる。|If you eat too much, your stomach will hurt.\n～やすい|4|V:m|de|easy to|このペンは書き【やすい】。|This pen is easy to write with.\n～にくい|4|V:m|de|hard to|この字は読み【にくい】。|This handwriting is hard to read.\n～方|4|V:m|li|how to, way of doing|漢字の読み【方】を教えてください。|Please teach me how to read the kanji.\n～始める|4|V:m|ti|start doing|雨が降{ふ}り【始めた】。|It started to rain.\n～終わる|4|V:m|ti|finish doing|この本はもう読み【終わった】。|I've already finished reading this book.\n～続ける|4|V:m|ti|keep doing|二時間も歩き【続けた】。|I kept walking for two whole hours.\n～なさい|4|V:m|wi|do it (command, parent/teacher)|早く寝【なさい】。|Go to bed now.\n～たら|4|V:tara|co|if / when (after)|駅に着い【たら】、電話してください。|When you get to the station, please call me.\n～ば|4|V:e,A:ke|co|if|もっと練習すれ【ば】、上手になる。|If you practice more, you'll get better.\n～と（条件）|4|V:d|co|when / if (natural result)|このボタンを押す【と】、ドアが開く。|When you press this button, the door opens.\n～なら|4|V:p,N:n|co|if (that's the case)|京都へ行く【なら】、新幹線が便利だ。|If you're going to Kyoto, the shinkansen is convenient.\n～ても|4|V:te,A:kute,N:de|cn|even if|雨が降って【も】、試合はある。|Even if it rains, the game is on.\n～のに|4|V:p,A:d,N:na|cn|even though|薬を飲んだ【のに】、まだ熱がある。|Even though I took medicine, I still have a fever.\n～ので|4|V:p,A:d,N:na|ca|because, so|道が混んでいた【ので】、遅れた。|The roads were crowded, so I was late.\n～ために（目的）|4|V:d,N:no|wi|in order to|日本で働く【ために】、日本語を勉強している。|I'm studying Japanese in order to work in Japan.\n～ように（目的）|4|V:nai,V:d|wi|so that|忘れない【ように】、メモする。|I take notes so that I don't forget.\n～ようにする|4|V:d|wi|make a point of doing|毎日野菜を食べる【ようにしている】。|I make a point of eating vegetables every day.\n～ようになる|4|V:d|ti|come to (be able to) do|日本語の新聞が読める【ようになった】。|I've become able to read Japanese newspapers.\n～ことにする|4|V:d|wi|decide to|毎朝走る【ことにした】。|I decided to run every morning.\n～ことになる|4|V:d|ti|it has been decided that|来月、大阪に転勤する【ことになった】。|It's been decided that I'll transfer to Osaka next month.\n～ことができる|4|V:d|li|can, be able to|彼はピアノを弾く【ことができる】。|He can play the piano.\n～ことがある（時々）|4|V:d|ti|sometimes (does)|時々、会社まで歩く【ことがある】。|Sometimes I walk to the office.\n～そうだ（様子）|4|V:m,A:s|gu|looks like, seems about to|今にも雨が降{ふ}り【そうだ】。|It looks like it's about to rain.\n～そうだ（伝聞）|4|V:p,A:d,N:da|gu|I hear that|明日は雪が降る【そうだ】。|I hear it will snow tomorrow.\n～ようだ|4|V:p,A:d,N:no|gu|it seems (judging from evidence)|誰か来た【ようだ】。|It seems someone came.\n～みたいだ|4|V:p,A:d,N:n|gu|seems; like (casual)|あの人は先生【みたいだ】。|That person seems to be a teacher.\n～らしい（推量）|4|V:p,A:d,N:n|gu|apparently, I gather|山田さんは結婚した【らしい】。|Apparently Yamada got married.\n～かもしれない|4|V:p,A:d,N:n|gu|might, maybe|明日は雨【かもしれない】。|It might rain tomorrow.\n～はずだ|4|V:p,A:d,N:no|gu|should be, I expect|彼はもう着いた【はずだ】。|He should have arrived by now.\n～と思う|4|V:p,A:d,N:da|gu|I think that|彼は来ない【と思う】。|I don't think he'll come.\n～だろう|4|V:p,A:d,N:n|gu|probably (plain)|彼はもう寝た【だろう】。|He's probably already asleep.\n～かな|4|V:p,A:d,N:n|gu|I wonder|明日は晴れる【かな】。|I wonder if it'll be sunny tomorrow.\n～てしまう|4|V:te|ti|end up doing / do completely|財布をなくして【しまった】。|I went and lost my wallet.\n～ておく|4|V:te|wi|do in advance|旅行の前に、ホテルを予約して【おく】。|I'll book the hotel before the trip.\n～てみる|4|V:te|li|try doing|一度、納豆を食べて【みた】。|I tried eating natto once.\n～てある|4|V:te|ti|has been done (and stays so)|壁に地図が貼って【ある】。|A map has been put up on the wall.\n～てあげる|4|V:te|li|do (something) for someone|弟に本を読んで【あげた】。|I read a book to my little brother.\n～てもらう|4|V:te|li|have someone do (for me)|友達に駅まで送って【もらった】。|My friend drove me to the station.\n～てくれる|4|V:te|li|someone does (something) for me|母がお弁当を作って【くれた】。|My mom made me a lunch box.\n～ていく|4|V:te|ti|go on doing / change going forward|これからもっと寒くなって【いく】。|It will keep getting colder from here.\n～てくる|4|V:te|ti|come to / start to (change)|だんだん暖かくなって【きた】。|It's gradually gotten warmer.\n～ところだ（直前）|4|V:d|ti|about to|今から出かける【ところだ】。|I'm just about to go out.\n～ているところだ|4|V:te|ti|in the middle of doing|今、ご飯を食べて【いるところだ】。|I'm in the middle of eating right now.\n～たところだ|4|V:ta|ti|just did|今、家に着いた【ところだ】。|I just got home.\n～たばかりだ|4|V:ta|ti|just did (recently)|日本に来た【ばかりだ】。|I only just came to Japan.\n～し|4|V:p,A:d,N:da|li|and also (listing reasons)|この店は安い【し】、おいしい。|This place is cheap, and it's tasty too.\n～かどうか|4|V:p,A:d,N:n|li|whether or not|明日行ける【かどうか】、わからない。|I don't know whether I can go tomorrow.\n～のが好きだ|4|V:d|li|like doing|絵を描く【のが好きだ】。|I like drawing pictures.\n～のが上手だ|4|V:d|li|good at doing|彼は料理を作る【のが上手だ】。|He's good at cooking.\n～のを忘れる|4|V:d|li|forget to do|電気を消す【のを忘れた】。|I forgot to turn off the light.\n～つもりだ|4|V:d,V:nai|wi|intend to|来年、日本へ行く【つもりだ】。|I intend to go to Japan next year.\n～(よ)うと思う|4|V:v|wi|thinking of doing|夏休みに北海道へ行こう【と思う】。|I'm thinking of going to Hokkaido for summer break.\n～までに|4|N:n,V:d|ti|by (a deadline)|金曜日【までに】レポートを出す。|I'll hand in the report by Friday.\n～間に|4|V:d,N:no|ti|while, during (at some point)|母が寝ている【間に】、部屋を掃除した。|While Mom was asleep, I cleaned the room.\n～と言う|4|V:p,N:da|li|say that|母は明日帰る【と言った】。|Mom said she'd come home tomorrow.\n～という|4|N:n|li|called, named|「さくら」【という】店で会った。|We met at a shop called Sakura.\n～くする|4|A:ku|wi|make (something) more…|音を小さく【して】ください。|Please turn the sound down.\n～にする|4|N:n|wi|decide on, choose|飲み物はコーヒー【にします】。|I'll have coffee to drink.\n～ばいい|4|V:e|wi|you just need to|わからなければ、先生に聞け【ばいい】。|If you don't understand, just ask the teacher.\n～たらいい|4|V:tara|wi|what should (I) do / it'd be good to|どうし【たらいい】ですか。|What should I do?\n～しか～ない|4|N:n|de|only (nothing but)|財布に百円【しか】ない。|I only have 100 yen in my wallet.\n～ほど～ない|4|N:n|de|not as … as|今年は去年【ほど】寒くない。|This year isn't as cold as last year.\n～とか|4|N:n|li|things like (casual listing)|りんご【とか】バナナとかが好きだ。|I like things like apples and bananas.\n～など|4|N:n|li|such as, and so on|ペンやノート【など】を買った。|I bought pens, notebooks and so on.\n～のです・んです|4|V:p,A:d,N:na|li|(explaining a situation)|頭が痛い【んです】。|It's that I have a headache.\n～まだ～ていない|4|V:te|ti|haven't … yet|まだ宿題をして【いない】。|I haven't done my homework yet.\n～さ|4|A:s|li|-ness (turns い-adj into a noun)|この山の高【さ】は三千メートルだ。|This mountain's height is 3,000 meters.\n～はずがない|3|V:p,A:d,N:no|gu|there's no way that|あの真面目な人が嘘をつく【はずがない】。|There's no way that honest person would lie.\n～ずに|3|V:z|li|without doing|辞書を使わ【ずに】読んだ。|I read it without using a dictionary.\n～うちに|3|V:nai,V:d,A:d,N:no|ti|while (before it changes)|暗くならない【うちに】帰ろう。|Let's go home before it gets dark.\n～ようとする|3|V:v|wi|try to / be about to|ドアを開けよう【とした】が、開かなかった。|I tried to open the door, but it wouldn't open.\n～ために（原因）|3|V:p,N:no|ca|because of, due to|大雪の【ために】、電車が止まった。|The trains stopped because of the heavy snow.\n～によると|3|N:n|gu|according to|天気予報【によると】、明日は晴れるそうだ。|According to the forecast, tomorrow will be sunny.\n～について|3|N:n|li|about, concerning|日本の歴史【について】調べている。|I'm researching Japanese history.\n～に対して|3|N:n|li|toward, against, in contrast to|目上の人【に対して】、失礼なことを言ってはいけない。|You mustn't be rude toward your superiors.\n～によって|3|N:n|li|depending on; by means of|国【によって】習慣が違う。|Customs differ from country to country.\n～として|3|N:n|li|as (a role or status)|通訳【として】働いている。|I work as an interpreter.\n～にとって|3|N:n|li|for, from the viewpoint of|私【にとって】、家族は一番大切だ。|For me, family is the most important thing.\n～おかげで|3|N:no,V:ta|ca|thanks to|先生の【おかげで】合格できた。|Thanks to my teacher, I passed.\n～せいで|3|N:no,V:ta|ca|because of (blame)|雨の【せいで】、試合が中止になった。|Because of the rain, the game was canceled.\n～わけだ|3|V:p,N:na|gu|that's why, no wonder|三年も住んでいたのだから、日本語が話せる【わけだ】。|He lived there three years, so no wonder he speaks Japanese.\n～わけがない|3|V:p,A:d|gu|there's no way that|こんな難しい問題、子どもに解ける【わけがない】。|There's no way a child could solve a problem this hard.\n～わけではない|3|V:p,A:d|cn|it doesn't mean that|肉を全然食べない【わけではない】。|It's not that I never eat meat.\n～わけにはいかない|3|V:d|wi|can't (for social or moral reasons)|大事な試験なので、休む【わけにはいかない】。|It's an important exam, so I can't skip it.\n～ことはない|3|V:d|wi|there's no need to|そんなに心配する【ことはない】。|There's no need to worry so much.\n～べきだ|3|V:d|wi|should, ought to|約束は守る【べきだ】。|You should keep your promises.\n～べきではない|3|V:d|wi|should not|人の悪口を言う【べきではない】。|You shouldn't speak ill of others.\n～ば～ほど|3|-|de|the more … the more|考えれば考える【ほど】わからなくなる。|The more I think about it, the less I understand.\n～ほど（程度）|3|V:d,N:n|de|to the extent that|涙が出る【ほど】笑った。|I laughed so hard I cried.\n～くらい|3|V:d,N:n|de|about; so … that|声が出なくなる【くらい】歌った。|I sang until I nearly lost my voice.\n～さえ|3|N:n|de|even|ひらがな【さえ】書けない。|I can't even write hiragana.\n～さえ～ば|3|N:n|co|if only, as long as|時間【さえあれば】、旅行に行ける。|As long as I have time, I can travel.\n～こそ|3|N:n|de|precisely, (this) for sure|今度【こそ】合格したい。|This time for sure, I want to pass.\n～だらけ|3|N:n|de|full of, covered in (bad)|この作文は間違い【だらけ】だ。|This essay is full of mistakes.\n～っぽい|3|V:m,N:n|gu|-ish, tends to|最近、忘れ【っぽく】なった。|Lately I've become forgetful.\n～がち|3|V:m,N:n|gu|tend to (usually bad)|冬は風邪をひき【がち】だ。|I tend to catch colds in winter.\n～気味|3|V:m,N:n|gu|a bit, slightly (unwelcome)|最近、疲れ【気味】だ。|I've been feeling a bit tired lately.\n～向き|3|N:n|li|suited to|この料理は子ども【向き】だ。|This dish is suited to children.\n～向け|3|N:n|li|made for, aimed at|これは留学生【向け】の本だ。|This book is made for international students.\n～最中に|3|N:no|ti|right in the middle of|会議の【最中に】電話が鳴った。|The phone rang right in the middle of the meeting.\n～たびに|3|V:d,N:no|ti|every time|この歌を聞く【たびに】、国を思い出す。|Every time I hear this song, I think of home.\n～とたん(に)|3|V:ta|ti|the moment, just as|立ち上がった【とたん】、めまいがした。|The moment I stood up, I got dizzy.\n～ついでに|3|V:d,N:no|ti|while (you're at it)|買い物に行く【ついでに】、郵便局に寄った。|While I was out shopping, I stopped by the post office.\n～ばかりでなく|3|N:n,V:p|de|not only … but also|彼は勉強【ばかりでなく】、スポーツもできる。|He's good not only at studying but at sports too.\n～だけでなく|3|A:d,V:p,N:n|de|not only … but also|この店は安い【だけでなく】、おいしい。|This place is not only cheap but tasty.\n～によっては|3|N:n|li|depending on (in some cases)|人【によっては】、この味が苦手だ。|Some people don't like this taste.\n～ものだ（当然）|3|V:d|wi|one should (it's natural to)|人の話は最後まで聞く【ものだ】。|You should listen to people until they finish.\n～ものだ（回想）|3|V:ta|ti|used to (nostalgic)|子どもの頃、よくこの川で泳いだ【ものだ】。|As a kid, I used to swim in this river a lot.\n～ものだから|3|V:p|ca|because (giving an excuse)|道が混んでいた【ものだから】、遅れてしまった。|The roads were so crowded, so I ended up late.\n～ことだ（忠告）|3|V:d,V:nai|wi|you should (advice)|上手になりたければ、毎日練習する【ことだ】。|If you want to get good, practice every day.\n～ように言う|3|V:d,V:nai|wi|tell (someone) to|医者にたばこをやめる【ように言われた】。|The doctor told me to quit smoking.\n～ような・ように（比況）|3|N:no|li|like, similar to|夢の【ような】話だ。|It's like a dream.\n～わりに(は)|3|V:p,A:d,N:no|cn|considering, for|この店は値段の【わりに】おいしい。|This place is tasty considering the price.\n～に比べて|3|N:n|li|compared to|去年【に比べて】、今年は雨が多い。|Compared to last year, there's more rain this year.\n～ことにしている|3|V:d|wi|make it a rule to|毎晩日記を書く【ことにしている】。|I make it a rule to keep a diary every night.\n～ことになっている|3|V:d|li|it's the rule that|この寮では十時までに帰る【ことになっている】。|In this dorm, the rule is to be back by ten.\n～とおりに|3|V:ta,N:no|li|just as, in the way that|説明書の【とおりに】組み立てた。|I assembled it just as the manual said.\n～どおり|3|N:n|li|as (planned/expected)|予定【どおり】、出発した。|We left as planned.\n～ばよかった|3|V:e|wi|should have, I wish I had|もっと早く来れ【ばよかった】。|I should have come earlier.\n～な（禁止）|3|V:d|wi|don't! (blunt prohibition)|ここで泳ぐ【な】。|Don't swim here!\n～てほしい|3|V:te|wi|want (someone) to do|もっと話を聞いて【ほしい】。|I want you to listen to me more.\n～ていただけませんか|3|V:te|wi|could you please (polite)|窓を開けて【いただけませんか】。|Could you please open the window?\n～てもかまわない|3|V:te|wi|don't mind if, it's fine to|ここで食べて【もかまわない】。|It's fine to eat here.\n～てばかりいる|3|V:te|de|do nothing but|弟はゲームをして【ばかりいる】。|My brother does nothing but play games.\n～はもちろん|3|N:n|li|not to mention, of course|彼は英語【はもちろん】、フランス語も話せる。|He speaks French, not to mention English.\n～なんか|3|N:n|li|things like (casual, often dismissive)|私【なんか】、まだまだだ。|Someone like me still has a long way to go.\n～なんて|3|N:n,V:p|de|things like (surprise/disdain)|彼が来る【なんて】、思わなかった。|I never thought he'd actually come.\n～って（話題）|3|N:n|li|speaking of, (casual topic)|田中さん【って】、どんな人？|What's Tanaka like?\n～ということだ|3|N:n,V:p|gu|I hear that; that means|明日は休み【ということだ】。|I hear tomorrow is a day off.\n～というのは|3|N:n|li|what (X) means is|「DIY」【というのは】、自分で作ることだ。|\"DIY\" means making things yourself.\n～に違いない|3|N:n,V:p|gu|must be, no doubt|あの人が犯人【に違いない】。|That person must be the culprit.\n～しかない|3|V:d|wi|have no choice but to|終電がないので、歩いて帰る【しかない】。|There's no last train, so I have no choice but to walk home.\n～まま|3|V:ta,N:no|ti|as is, unchanged|靴をはいた【まま】、部屋に入らないでください。|Please don't come in with your shoes on.\n～たがる|3|V:m|wi|(someone else) wants to|子どもは何でも知り【たがる】。|Kids want to know everything.\n～ところだった|3|V:d|ti|almost (happened)|もう少しで電車に遅れる【ところだった】。|I almost missed the train.\n～気がする|3|V:p|gu|have a feeling that|どこかで会った【気がする】。|I feel like we've met somewhere.\n～だろうか|3|V:p|gu|I wonder if|彼は本当に来る【だろうか】。|I wonder if he'll really come.\n～のに（用途）|3|V:d|li|for (the purpose of / used for)|このはさみは紙を切る【のに】使う。|These scissors are used for cutting paper.\n～だって|3|N:n|de|even (casual)|先生【だって】間違えることがある。|Even teachers make mistakes sometimes.\n～かわりに|3|V:d,N:no|li|instead of; in exchange|映画を見る【かわりに】、本を読んだ。|Instead of watching a movie, I read a book.\n～ふりをする|3|V:nai,V:p|li|pretend to|聞こえない【ふりをした】。|I pretended not to hear.\n～に代わって|3|N:n|li|in place of, on behalf of|社長【に代わって】、部長が挨拶した。|The manager gave a speech on behalf of the president.\n～に向かって|3|N:n|li|facing, toward|山【に向かって】叫んだ。|I shouted toward the mountain.\n～に関して|3|N:n|li|regarding|この件【に関して】、質問がある。|I have a question regarding this matter.\n～まで（極端）|3|N:n|de|even (to the extreme)|子ども【まで】、そのことを知っている。|Even children know that.\n～らしい（典型）|3|N:n|li|typical of, like a true|今日は春【らしい】天気だ。|Today's weather is truly spring-like.\n～的|3|N:n|li|-ic, -al (makes na-adjectives)|彼は積極【的】に発言する。|He speaks up proactively.\n～中|3|N:n|ti|during, in the middle of|会議【中】は静かにしてください。|Please be quiet during the meeting.\n～がる|3|A:s|gu|(someone) shows signs of feeling|子どもが寂し【がって】いる。|The child is acting lonely.\n～合う|3|V:m|li|do to each other|困った時は助け【合おう】。|Let's help each other when we're in trouble.\n～直す|3|V:m|ti|redo, do over|もう一度書き【直して】ください。|Please write it over again.\n～出す|3|V:m|ti|suddenly start|急に雨が降{ふ}り【出した】。|It suddenly started to rain.\n～ぶり|3|N:n|ti|for the first time in (a period)|三年【ぶり】に国へ帰った。|I went home for the first time in three years.\n～おきに|3|-|ti|every other, at intervals of|二日【おきに】ジムに行く。|I go to the gym every third day.\nお～になる|3|-|li|(respectful: someone does)|先生はもうお帰り【になりました】。|The teacher has already gone home.\nお～する|3|-|li|(humble: I do for you)|荷物をお持ち【します】。|Let me carry your bags.\n～させていただく|3|-|wi|(humble: allow me to)|明日、休ま【せていただけませんか】。|Could you allow me to take tomorrow off?\n～っけ|3|-|gu|was it? (trying to recall)|会議は何時からだった【っけ】。|What time was the meeting again?\n～ずつ|3|-|li|each, at a time|一人二つ【ずつ】取ってください。|Please take two each.\n～ばかりか|2|N:n,V:p|de|not only … but even|彼は英語【ばかりか】、中国語も話せる。|He speaks not only English but even Chinese.\n～ものの|2|V:p|cn|although|大学は卒業した【ものの】、仕事が見つからない。|Although I graduated, I can't find a job.\n～ものなら|2|V:d|co|if (one could)|行ける【ものなら】、今すぐ行きたい。|If I could go, I'd go right now.\n～ことか|2|V:p|de|how (very much)!|何度注意した【ことか】。|How many times have I warned you!\n～ことから|2|V:p|ca|from the fact that|富士山が見える【ことから】、この町は富士見町と呼ばれる。|Because Mt. Fuji can be seen from it, this town is called Fujimi.\n～ことに|2|V:ta,A:d|de|to my (surprise etc.)|驚いた【ことに】、彼は全部知っていた。|To my surprise, he knew everything.\n～ことなく|2|V:d|li|without (ever) doing|彼は一日も休む【ことなく】働いた。|He worked without taking a single day off.\n～ないことには|2|V:nai|co|unless|実際に見ない【ことには】、何とも言えない。|Unless I actually see it, I can't say anything.\n～ことだから|2|N:no|gu|knowing (someone), surely|真面目な田中さんの【ことだから】、きっと時間通りに来る。|Knowing how serious Tanaka is, he'll surely be on time.\n～ことは～が|2|V:d|cn|it's true that … but|読める【ことは】読めるが、意味がわからない。|I can read it, sure, but I don't get the meaning.\n～ようがない|2|V:m|de|there's no way to|連絡先がわからないので、連絡し【ようがない】。|I don't have their contact info, so there's no way to reach them.\n～かのようだ|2|V:p|gu|as if|彼はまるで何も知らない【かのように】振る舞った。|He acted as if he knew nothing.\n～にしては|2|N:n,V:p|cn|for (unexpectedly)|初めて作った【にしては】、上手にできた。|For a first try, it came out well.\n～くせに|2|V:p,A:d,N:no|cn|even though (critical)|知っている【くせに】、教えてくれない。|He knows, yet he won't tell me.\n～にもかかわらず|2|N:n,V:p|cn|despite|雨【にもかかわらず】、多くの人が集まった。|Despite the rain, many people gathered.\n～ながらも|2|A:d,V:m|cn|although, while|狭い【ながらも】、居心地のいい部屋だ。|It's small, but it's a cozy room.\n～つつ|2|V:m|cn|while; although|悪いと思い【つつ】、うそをついてしまった。|Although I knew it was wrong, I ended up lying.\n～つつある|2|V:m|ti|is in the process of|景気は回復し【つつある】。|The economy is recovering.\n～一方だ|2|V:d|de|keeps (increasing/worsening)|物価は上がる【一方だ】。|Prices just keep going up.\n～一方で|2|V:p|cn|on the other hand, while|仕事が増える【一方で】、給料は変わらない。|While the work increases, the pay stays the same.\n～に反して|2|N:n|cn|contrary to|予想【に反して】、試合に負けた。|Contrary to expectations, we lost the game.\n～に加えて|2|N:n|li|in addition to|雨【に加えて】、風も強くなった。|On top of the rain, the wind got stronger too.\n～にかけて|2|N:n|ti|over, through (a period/area)|夜から朝【にかけて】雪が降る。|Snow will fall from night through morning.\n～にわたって|2|N:n|ti|throughout, spanning|三日間【にわたって】会議が行われた。|The conference was held over three days.\n～をはじめ|2|N:n|li|starting with, including|東京【をはじめ】、多くの都市で雨が降った。|It rained in many cities, starting with Tokyo.\n～を中心に|2|N:n|li|centered on|駅【を中心に】、町が広がっている。|The town spreads out around the station.\n～をもとに|2|N:n|li|based on (as a source)|この映画は実話【をもとに】作られた。|This movie was made based on a true story.\n～に基づいて|2|N:n|li|based on (grounds)|調査の結果【に基づいて】、計画を立てた。|We made the plan based on the survey results.\n～を通じて|2|N:n|li|through, via|友人【を通じて】彼女と知り合った。|I met her through a friend.\n～を問わず|2|N:n|li|regardless of|この仕事は年齢【を問わず】、誰でもできる。|Anyone can do this job, regardless of age.\n～にかかわらず|2|N:n|li|regardless of|天気【にかかわらず】、試合は行われる。|The game will be held regardless of the weather.\n～もかまわず|2|N:n|li|without caring about|人目【もかまわず】、泣き出した。|She started crying without caring who saw.\n～に限らず|2|N:n|li|not only, not limited to|この歌は若者【に限らず】、お年寄りにも人気だ。|This song is popular not only with young people but with the elderly too.\n～に限って|2|N:n|de|(of all times) only when|急いでいる時【に限って】、電車が遅れる。|Of all times, the train is late when I'm in a hurry.\n～に限る|2|V:d,N:n|wi|nothing beats|疲れた時は寝る【に限る】。|When you're tired, nothing beats sleep.\n～限り|2|V:d,N:no|co|as long as, as far as|私が知っている【限り】、彼は正直な人だ。|As far as I know, he's an honest person.\n～ない限り|2|V:nai|co|unless|練習しない【限り】、上手にならない。|Unless you practice, you won't improve.\n～上で|2|V:ta,N:no|ti|after (doing), upon|よく考えた【上で】、決めてください。|Please decide after thinking it over carefully.\n～上は|2|V:ta,V:d|wi|now that, since|約束した【上は】、守らなければならない。|Now that I've promised, I have to keep it.\n～以上(は)|2|V:p|wi|since, now that|引き受けた【以上】、最後までやる。|Since I took it on, I'll see it through.\n～からには|2|V:p|wi|since, now that (resolve)|試合に出る【からには】、勝ちたい。|Since I'm in the match, I want to win.\n～うえに|2|V:p,A:d,N:no|li|on top of, besides|この部屋は狭い【うえに】、暗い。|This room is small, and dark on top of that.\n～ばかりに|2|V:ta|ca|simply because (bad result)|一言言った【ばかりに】、けんかになった。|Just because I said one thing, it turned into a fight.\n～あまり|2|V:p,N:no|de|so much … that|緊張の【あまり】、何も言えなかった。|I was so nervous I couldn't say anything.\n～せいか|2|N:no,V:p|ca|perhaps because|年の【せいか】、最近疲れやすい。|Maybe because of my age, I tire easily lately.\n～につれて|2|V:d,N:n|ti|as (one changes, so does the other)|年をとる【につれて】、体が弱くなる。|As you get older, your body gets weaker.\n～にしたがって|2|V:d,N:n|ti|as; in accordance with|上に登る【にしたがって】、寒くなる。|The higher you climb, the colder it gets.\n～とともに|2|V:d,N:n|ti|along with, as|時代【とともに】、言葉も変わる。|Language changes along with the times.\n～次第（すぐ）|2|V:m|ti|as soon as|資料が届き【次第】、お送りします。|We'll send it as soon as the materials arrive.\n～次第だ|2|N:n|li|depends on|合格できるかどうかは、努力【次第だ】。|Whether you pass depends on your effort.\n～か～ないかのうちに|2|-|ti|no sooner than, just as|ベルが鳴るか鳴らない【かのうちに】、学生たちは教室を出た。|The students left the room the instant the bell rang.\n～てからでないと|2|V:te|co|not until (after)|よく調べて【からでないと】、決められない。|I can't decide until I've looked into it carefully.\n～ないことはない|2|V:nai|cn|it's not that (one) can't|頑張れば、できない【ことはない】。|If you try hard, it's not impossible.\n～ずにはいられない|2|V:z|de|can't help doing|その話を聞いて、笑わ【ずにはいられなかった】。|Hearing that story, I couldn't help laughing.\n～ないではいられない|2|V:nai|de|can't help doing|彼のことを心配しない【ではいられない】。|I can't help worrying about him.\n～ざるを得ない|2|V:z|wi|have no choice but to|雨なので、中止せ【ざるを得ない】。|It's raining, so we have no choice but to cancel.\n～ほかない|2|V:d|wi|have no choice but to|バスが来ないので、待つ【ほかない】。|The bus isn't coming, so all we can do is wait.\n～に決まっている|2|N:n,V:p|gu|is definitely, is bound to|そんな話、うそ【に決まっている】。|A story like that is definitely a lie.\n～おそれがある|2|V:d,N:no|gu|there's a risk that|台風が来る【おそれがある】。|There's a risk a typhoon will come.\n～かねない|2|V:m|gu|could well (something bad)|そんな運転をしたら、事故を起こし【かねない】。|Driving like that, you could cause an accident.\n～かねる|2|V:m|wi|can't (politely decline)|その質問にはお答えし【かねます】。|I'm afraid I can't answer that question.\n～得る|2|V:m|gu|can, is possible|それは十分あり【得る】ことだ。|That's entirely possible.\n～っこない|2|V:m|gu|there's no way|言っても分かり【っこない】。|Even if I tell them, there's no way they'll understand.\n～まい|2|V:d|wi|will not; probably won't|二度とうそはつく【まい】と決めた。|I decided I'll never lie again.\n～っぱなし|2|V:m|ti|leave on; keep (doing)|電気をつけ【っぱなし】にしないで。|Don't leave the lights on.\n～きる|2|V:m|ti|do completely, to the end|一晩でこの本を読み【きった】。|I read this whole book in one night.\n～きれない|2|V:m|de|can't finish; too many to|こんなにたくさん食べ【きれない】。|I can't eat this much.\n～抜く|2|V:m|ti|do through to the end|最後まで走り【抜いた】。|I ran all the way to the finish.\n～かける|2|V:m|ti|half-done, start to|読み【かけ】の本がある。|There's a book I'm halfway through.\n～がたい|2|V:m|de|hard to (emotionally)|信じ【がたい】話だ。|It's a hard story to believe.\n～づらい|2|V:m|de|hard to (uncomfortable)|この靴は歩き【づらい】。|These shoes are hard to walk in.\n～通す|2|V:m|ti|keep doing to the end|最後まで意見を言い【通した】。|I stuck to my opinion to the end.\n～込む|2|V:m|ti|into; thoroughly|部屋に駆け【込んだ】。|I ran into the room.\n～たて|2|V:m|ti|freshly done|焼き【たて】のパンはおいしい。|Freshly baked bread is delicious.\n～み|2|A:s|li|-ness (a sense of)|この料理は甘【み】が強い。|This dish has a strong sweetness.\n～ものがある|2|V:d,A:d|de|there's something (truly) …|彼の歌には心を打つ【ものがある】。|There's something truly moving about his songs.\n～に過ぎない|2|N:n,V:p|de|merely, nothing more than|それはうわさ【に過ぎない】。|That's nothing more than a rumor.\n～に越したことはない|2|V:d,N:n|wi|it's best to, nothing's better than|早く行く【に越したことはない】。|It's best to go early.\n～ばかりだ|2|V:d|de|keeps getting (worse)|病気は悪くなる【ばかりだ】。|The illness just keeps getting worse.\n～かと思ったら|2|V:ta|ti|just when I thought|雨がやんだ【かと思ったら】、また降{ふ}り出した。|Just when I thought the rain had stopped, it started again.\n～ところに|2|V:p|ti|just as (something interrupts)|出かけようとした【ところに】、電話が来た。|Just as I was about to leave, the phone rang.\n～ところを|2|A:d,V:p|ti|at a time when (thanks/apology)|お忙しい【ところを】、ありがとうございます。|Thank you for coming when you're so busy.\n～たところで|2|V:ta|cn|even if (it's no use)|今から行った【ところで】、間に合わない。|Even if I go now, I won't make it.\n～ほど～はない|2|N:n|de|nothing is as … as|富士山【ほど】美しい山はない。|No mountain is as beautiful as Mt. Fuji.\n～だけあって|2|V:p,N:n|ca|as you'd expect from|一流のホテル【だけあって】、サービスがいい。|As you'd expect of a top hotel, the service is great.\n～だけに|2|V:p,N:n|ca|all the more because|期待していた【だけに】、がっかりした。|I'd been looking forward to it, so I was all the more let down.\n～てまで|2|V:te|de|go so far as to|借金して【まで】、車を買いたくない。|I don't want a car so badly that I'd go into debt for it.\n～てたまらない|2|A:kute,V:te|de|unbearably, dying to|暑くて【たまらない】。|It's unbearably hot.\n～てしかたがない|2|A:kute,V:te|de|can't help feeling, extremely|眠くて【しかたがない】。|I'm so sleepy I can't stand it.\n～てならない|2|V:te,A:kute|de|can't help feeling|将来のことが気になって【ならない】。|I can't stop worrying about the future.\n～てこそ|2|V:te|de|only by (doing)|努力して【こそ】、成功できる。|Only by working hard can you succeed.\n～てはじめて|2|V:te|ti|not until, only after|病気になって【はじめて】、健康の大切さがわかった。|Only after getting sick did I understand the value of health.\n～て以来|2|V:te|ti|ever since|日本に来て【以来】、ずっとこの町に住んでいる。|Ever since I came to Japan, I've lived in this town.\n～ずにすむ|2|V:z|li|get by without having to|友達が手伝ってくれたので、徹夜せ【ずにすんだ】。|My friend helped, so I didn't have to stay up all night.\n～ても仕方がない|2|V:te|wi|it's no use doing|今さら後悔して【も仕方がない】。|There's no use regretting it now.\n～くらいなら|2|V:d|wi|if (I'd have to) … I'd rather|あんな人に頼む【くらいなら】、自分でやる。|Rather than ask someone like that, I'll do it myself.\n～きり|2|V:ta|ti|only (that once), since then|彼とは一度会った【きり】だ。|I've only met him that one time.\n～をきっかけに|2|N:n|ti|triggered by, taking (X) as a chance|留学【をきっかけに】、料理を始めた。|Studying abroad was what got me cooking.\n～に応じて|2|N:n|li|according to, in response to|季節【に応じて】、メニューが変わる。|The menu changes with the seasons.\n～に沿って|2|N:n|li|along; in line with|川【に沿って】歩いた。|I walked along the river.\n～にこたえて|2|N:n|li|in response to (wishes)|ファンの声【にこたえて】、もう一曲歌った。|In response to the fans, they sang one more song.\n～をめぐって|2|N:n|li|over, concerning (dispute)|遺産【をめぐって】、兄弟が争った。|The siblings fought over the inheritance.\n～における|2|N:n|li|in, at (formal, before a noun)|日本【における】外国人の数は増えている。|The number of foreigners in Japan is growing.\n～において|2|N:n|li|in, at (formal)|式は本館【において】行われる。|The ceremony will be held in the main building.\n～に先立って|2|N:n|ti|prior to|開会【に先立って】、挨拶があった。|There was a greeting before the opening.\n～際(に)|2|N:no,V:d|ti|when, on the occasion of (formal)|お帰りの【際に】、鍵を返してください。|Please return the key when you leave.\n～にあたって|2|V:d,N:n|ti|on the occasion of, when starting|新しい仕事を始める【にあたって】、準備をした。|I prepared before starting the new job.\n～に際して|2|N:n|ti|on the occasion of|出発【に際して】、注意事項を説明する。|Before departure, I'll explain the precautions.\n～につき|2|N:n|ca|due to (on notices)|工事中【につき】、通行止め。|Road closed due to construction.\n～に伴って|2|N:n,V:d|ti|along with, as|人口の増加【に伴って】、問題も増えた。|Problems grew along with the population.\n～を除いて|2|N:n|li|except for|日曜日【を除いて】、毎日営業している。|We're open every day except Sunday.\n～抜きで|2|N:n|li|without, leaving out|朝ご飯【抜きで】、会社へ行った。|I went to work without breakfast.\n～はともかく|2|N:n|li|leaving aside|味【はともかく】、量が多い。|Taste aside, the portions are big.\n～はもとより|2|N:n|li|let alone, not to mention|彼は英語【はもとより】、中国語もできる。|He can do Chinese, not to mention English.\n～上（観点）|2|N:n|li|from the standpoint of|健康【上】、たばこはよくない。|From a health standpoint, smoking is bad.\n～を込めて|2|N:n|li|with (feeling) put into it|心【を込めて】手紙を書いた。|I wrote the letter with all my heart.\n～というより|2|N:n,V:p|li|rather than|彼は友達【というより】、家族のような存在だ。|He's less a friend than family to me.\n～といっても|2|V:p,N:n|cn|even though I say … (actually)|料理ができる【といっても】、簡単なものだけだ。|I say I can cook, but only simple things.\n～といえば|2|N:n|li|speaking of|日本【といえば】、富士山だ。|Speaking of Japan, there's Mt. Fuji.\n～とすれば|2|V:p|co|if we assume, if|今出発する【とすれば】、何時に着くだろう。|If we leave now, what time would we arrive?\n～としたら|2|V:p|co|if (hypothetically)|もし百万円あった【としたら】、何をしますか。|If you had a million yen, what would you do?\n～としても|2|V:p|cn|even if, even supposing|今から急いだ【としても】、間に合わない。|Even if I hurry now, I won't make it.\n～にしても|2|N:n,V:p|cn|even if, even granting|冗談【にしても】、言いすぎだ。|Even as a joke, that's going too far.\n～にしろ～にしろ|2|V:d|li|whether … or …|行く【にしろ】行かないにしろ、連絡してください。|Whether you go or not, let me know.\n～ものか|2|V:d|wi|no way (will I)!|あんな店、二度と行く【ものか】。|No way I'm ever going to that place again!\n～ではないか|2|V:v|wi|let's (rallying call)|一緒にがんばろう【ではないか】。|Let's do our best together!\n～とは|2|V:p,N:n|de|(surprise) to think that|こんな所で会う【とは】、思わなかった。|I never imagined we'd meet in a place like this.\n～のではないだろうか|2|A:d,V:p|gu|isn't it the case that, I suspect|この計画は難しい【のではないだろうか】。|I suspect this plan may be difficult.\n～ねばならない|2|V:n|wi|must (formal/written)|約束は守ら【ねばならない】。|Promises must be kept.\n～とは限らない|2|A:d,V:p|cn|not necessarily|高い物がいい【とは限らない】。|Expensive things aren't necessarily good.\n～からといって|2|V:p|cn|just because … (doesn't mean)|お金がある【からといって】、幸せとは限らない。|Just because you have money doesn't mean you're happy.\n～からすると|2|N:n|gu|judging from|あの表情【からすると】、何かあったようだ。|Judging from that expression, something happened.\n～から見ると|2|N:n|gu|seen from, from the perspective of|子ども【から見ると】、大人は不思議だ。|From a child's perspective, adults are strange.\n～までもない|2|V:d|wi|needless to, no need to even|そんな簡単なことは、説明する【までもない】。|Something that simple doesn't even need explaining.\n～の末(に)|2|N:no,V:ta|ti|after (a long process), finally|長い話し合いの【末に】、結論が出た。|After a long discussion, a conclusion was reached.\n～あげく|2|V:ta,N:no|ti|after all that (bad end)|さんざん迷った【あげく】、何も買わなかった。|After agonizing for ages, I didn't buy anything.\n～に向けて|2|N:n|wi|toward (a goal)|試験【に向けて】、毎日勉強している。|I'm studying every day for the exam.\n～ようとしない|2|V:v|wi|won't (even) try to|息子は全然勉強しよう【としない】。|My son won't even try to study.\n～わけだから|2|V:p|ca|since (it's a given that)|彼は十年も住んでいる【わけだから】、町に詳しい。|He's lived here ten years, so naturally he knows the town.\n～につけ|2|V:d|ti|whenever|この写真を見る【につけ】、昔を思い出す。|Whenever I see this photo, I remember the old days.\n～ことになる（結果）|2|V:p|gu|it amounts to, it means that|毎日一時間なら、一年で三百六十五時間勉強する【ことになる】。|An hour a day means you'll study 365 hours in a year.";
+// ---------- GRAMMAR 文法 (N5–N2) & the WORKBENCH 作業台 ----------
+// 331 grammar points written for Yomu: pattern | level | connection | gear type | meaning | example (【】 = the grammar) | English.
+// Crafting = join a word to a grammar point in the right connected form (JLPT 文法形式の判断), then use it in a sentence.
+const GR=GRAM_SRC.trim().split('\n').map(l=>{const [p,lv,conn,cat,m,ex,en]=l.split('|');const a=ex.indexOf('【'),b=ex.indexOf('】');
+  return {p,lv:+lv,conn:conn==='-'?[]:conn.split(',').map(c=>c.split(':')),cat,m,ex:ex.replace(/[【】]/g,'').replace(/\{[^}]*\}/g,''),en,before:ex.slice(0,a),tail:ex.slice(a+1,b),after:ex.slice(b+1)}});
+const GRBY=new Map(GR.map(g=>[g.p,g]));
+const GEAR={ca:['盾','Ward','Blocks the next hit'],ti:['双','Twin','Your next attack hits twice'],co:['兆','Omen','Your next attack is a sure crit'],cn:['鏡','Mirror','Kaeshi window +30% for this fight'],
+  de:['刃','Edge','+30% damage for this fight'],wi:['癒','Balm','Heal 30 HP'],gu:['眼','Insight','Unleash +50'],li:['鎖','Chain','Combo +3']};
+const CONN_EN={'V:d':'verb dictionary form (行く)','V:p':'verb plain form (行く/行った/行かない)','V:m':'verb ます-stem (行き)','V:te':'verb て-form (行って)','V:ta':'verb た-form (行った)',
+  'V:tara':'verb た-form + ら (行ったら)','V:tari':'verb た-form + り (行ったり)','V:n':'verb ない-stem (行か)','V:z':'verb ない-stem (行か; する→せ)','V:nai':'verb ない-form (行かない)',
+  'V:v':'volitional (行こう)','V:e':'ば-stem (行け / 食べれ / すれ)','A:d':'い-adjective (高い)','A:s':'い-adjective stem (高)','A:ku':'い-adjective く (高く)','A:kute':'い-adjective くて (高くて)',
+  'A:ke':'い-adjective けれ (高けれ)','N:n':'noun','N:no':'noun + の','N:da':'noun + だ','N:na':'noun + な','N:de':'noun + で'};
+const connText=g=>g.conn.length?g.conn.map(c=>CONN_EN[c.join(':')]||c.join(':')).join(' · '):'set phrase (learn it whole)';
+// ----- conjugation -----
+var GO={'う':'いわえお','く':'きかけこ','ぐ':'ぎがげご','す':'しさせそ','つ':'ちたてと','ぬ':'になねの','ぶ':'びばべぼ','む':'みまめも','る':'りられろ'};
+const GODAN_RU=new Set('帰る 入る 走る 知る 切る 要る 減る 限る 喋る 滑る 握る 蹴る 照る 散る 混じる 交じる 参る 茂る 湿る 焦る 覆る 遮る 捻る 練る 迫る 陥る 蘇る 甦る 嘲る 罵る 侮る 翻る 耽る 弄る 煎る 遡る しゃべる すべる いじる ねじる'.split(' '));
+const IE_ROW='いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ';
+function vClass(w,r){if(/する$/.test(w))return 'suru';if(w==='来る'||w==='くる')return 'kuru';if(w==='ある'||w==='いい')return null;
+  const last=w.slice(-1);if(!GO[last])return null;if(last==='る'&&!GODAN_RU.has(w)&&r&&IE_ROW.includes(r.slice(-2,-1)))return 'ichi';return 'go'}
+function vForm(w,r,code){const c=vClass(w,r);if(!c)return null;const base=w.slice(0,-1),l=w.slice(-1);
+  if(c==='suru'){const s=w.slice(0,-2);return {d:w,p:w,m:s+'し',te:s+'して',ta:s+'した',n:s+'し',z:s+'せ',nai:s+'しない',v:s+'しよう',e:s+'すれ'}[code]}
+  if(c==='kuru'){const k=w==='くる'?['く','き','こ']:['来','来','来'];return {d:w,p:w,m:k[1],te:k[1]+'て',ta:k[1]+'た',n:k[2],z:k[2],nai:k[2]+'ない',v:k[2]+'よう',e:k[0]+(w==='くる'?'れ':'れ')}[code]}
+  if(c==='ichi')return {d:w,p:w,m:base,te:base+'て',ta:base+'た',n:base,z:base,nai:base+'ない',v:base+'よう',e:base+'れ'}[code];
+  const row=GO[l];const te=w==='行く'||w==='いく'?base+'って':{'う':'って','つ':'って','る':'って','く':'いて','ぐ':'いで','す':'して','ぬ':'んで','ぶ':'んで','む':'んで'}[l];
+  const teF=w==='行く'||w==='いく'?te:base+te;
+  return {d:w,p:w,m:base+row[0],te:teF,ta:teF.replace(/て$/,'た').replace(/で$/,'だ'),n:base+row[1],z:base+row[1],nai:base+row[1]+'ない',v:base+row[3]+'う',e:base+row[2]}[code];
 }
-async function storyNext(resume){
-  if(!online()){$('pStory').innerHTML=`<h1>Monogatari</h1><p>The story needs internet to write the next chapter.</p><div class="row"><button type="button" class="go" id="stBack" style="flex:1">Back</button></div>`;$('stBack').onclick=()=>{pShow('menu');renderPlay()};return}
-  const ch=resume&&ST.last?ST.chapter:ST.chapter+1;
-  if(resume&&ST.last){STC=ST.last;storyRender();return}
-  $('pStory').innerHTML=`<div class="tale"><p class="note">Chapter ${ch} · ${esc(ST.name)}</p><div class="quill" aria-hidden="true"></div><p>Writing the next chapter…</p></div>`;
-  try{
-    const learning=vocabPool().filter(x=>stats[x.jp]&&stats[x.jp].b<KNOWN_BOX).slice(0,12).map(x=>x.w);
-    const r=(await call({mode:'story',genre:ST.genre,summary:ST.summary,choice:ST.choice,chapter:ch,words:learning})).result;
-    if(!r||!Array.isArray(r.lines))throw new Error('Update Code.gs to the newest version to read Monogatari.');
-    const part=p=>(Array.isArray(p)&&p.length?p.map(x=>({t:String(x.t??''),r:x.r?String(x.r):''})):null);
-    const q=r.question||{};
-    STC={chapter:ch,title:String(r.title||''),lines:r.lines.map(l=>({sp:String(l.speaker||''),jp:String(l.japanese||''),parts:part(l.parts)||autoParts(l.japanese),en:String(l.english||'')})),
-      q:{q:String(q.q||''),choices:(q.choices||[]).map(String),answer:ansIndex({choices:q.choices||[],answer_text:q.answer_text,answer:0}),explain:String(q.explain||'')},
-      options:(r.options||[]).map(o=>({jp:String(o.japanese||''),parts:part(o.parts)||autoParts(o.japanese),en:String(o.english||'')})),summary:String(r.summary||ST.summary),i:0,shown:{},picked:-1};
-    ST.chapter=ch;ST.last=STC;saveST();storyRender();
-  }catch(e){$('pStory').innerHTML=`<h1>Monogatari</h1><p>${esc(isNetErr(e)?'No internet right now.':e.message)}</p><div class="row"><button type="button" class="go" id="stRetry" style="flex:1">Try again</button><button type="button" id="stBack" style="flex:1">Back</button></div>`;
-    $('stRetry').onclick=()=>storyNext(resume);$('stBack').onclick=()=>{pShow('menu');renderPlay()}}
+function aForm(w,code){if(w==='いい')return null;const s=w.slice(0,-1);return {d:w,p:w,s,ku:s+'く',kute:s+'くて',ke:s+'けれ'}[code]}
+function nForm(w,code){return {n:w,no:w+'の',da:w+'だ',na:w+'な',de:w+'で'}[code]}
+// the whole crafted piece: word in the connected form + the grammar
+function craftForm(x,t,code,tail){
+  if(t==='V'){if(code==='tara'||code==='tari'){const ta=vForm(x.w,x.r,'ta');return ta?ta+tail.slice(1):null}const f=vForm(x.w,x.r,code);return f==null?null:f+tail}
+  if(t==='A'){const f=aForm(x.w,code);return f==null?null:f+tail}
+  const f=nForm(x.w,code);return f==null?null:f+tail;
 }
-function storyRender(){
-  const c=STC,done=c.i>=c.lines.length;
-  const shownLines=c.lines.slice(0,Math.min(c.i+1,c.lines.length));
-  $('pStory').innerHTML=`<div class="tale"><div class="taletop"><span>Chapter ${c.chapter} · ${esc(ST.name)}</span><button type="button" id="stNew">New tale</button><button type="button" id="stQuit">Leave</button></div>
-    <h2 lang="ja" style="margin:4px 0 10px">${esc(c.title)}</h2>
-    <div class="lines">${shownLines.map((l,k)=>`<div class="tline${k===c.i&&!done?' cur':''}" data-tl="${k}">${l.sp?`<span class="spk" lang="ja">${esc(l.sp)}</span>`:''}<p lang="ja" class="tj">${rubyHtml(l.parts)}</p>${c.shown[k]?`<p class="ten">${esc(l.en)}</p>`:'<p class="ten hidden">Tap for English</p>'}</div>`).join('')}</div>
-    ${!done?`<button type="button" class="go" id="stNext" style="width:100%;margin-top:10px">Next ▸</button>`
-      :c.picked<0?`<div class="tq"><p class="note" style="margin:0">Question</p><p lang="ja" style="font-size:17px;line-height:2">${rubyAuto(c.q.q)}</p><div class="opts" lang="ja">${c.q.choices.map((x,i)=>`<button type="button" data-sq="${i}"><span>${rubyAuto(x)}</span></button>`).join('')}</div></div>`
-      :`<div class="tq"><p><b>${c.picked===c.q.answer?'✓ Right.':'✗ Not quite.'}</b> ${esc(c.q.explain)}</p><p class="note" style="margin:10px 0 4px">What do you do?</p>
-        <div class="opts" lang="ja">${c.options.map((o,i)=>`<button type="button" data-so="${i}"><span>${rubyHtml(o.parts)}<span class="oen" lang="en">${esc(o.en)}</span></span></button>`).join('')}</div></div>`}
+const WRONG_CODES={V:['d','m','te','ta','nai','v'],A:['d','s','ku','kute'],N:['n','no','da','na']};
+function craftChoices(g,x,t){
+  const okCodes=g.conn.filter(c=>c[0]===t).map(c=>c[1]),code=okCodes[0];
+  const valid=new Set(okCodes.flatMap(c=>c==='p'?['p','d','ta','nai']:c==='tara'?['tara','ta']:c==='tari'?['tari','ta']:c==='n'||c==='z'?['n','z']:[c]));
+  const ans=craftForm(x,t,code,g.tail);if(!ans)return null;
+  const okStrs=new Set([...valid].map(c=>craftForm(x,t,c,g.tail)));
+  const wrong=shuffle(WRONG_CODES[t].filter(c=>!valid.has(c))).map(c=>c==='tara'?null:(t==='V'?(vForm(x.w,x.r,c)||'')+(code==='tara'||code==='tari'?g.tail.slice(1):g.tail):craftForm(x,t,c,g.tail))).filter(s=>s&&!okStrs.has(s));
+  const uniq=[...new Set(wrong)].slice(0,3);if(uniq.length<2)return null;
+  return {answer:ans,choices:shuffle([ans,...uniq])};
+}
+function fillChoices(g){
+  const key=g.conn.length?g.conn[0].join(':'):'-';
+  const same=shuffle(GR.filter(o=>o!==g&&o.cat!==g.cat&&o.tail!==g.tail&&(o.conn.length?o.conn[0].join(':'):'-')===key));
+  const others=shuffle(GR.filter(o=>o!==g&&o.tail!==g.tail&&!same.includes(o)));
+  const ds=[...new Set([...same,...others].map(o=>o.tail))].slice(0,3);
+  return shuffle([g.tail,...ds]);
+}
+// ----- materials: words you've met, sorted into verbs / い-adjectives / nouns -----
+const ADJ_I='高い 安い 大きい 小さい 新しい 古い 早い 速い 遅い 暑い 寒い 熱い 冷たい 難しい 易しい 優しい 忙しい 楽しい 嬉しい 悲しい 寂しい 怖い 痛い 眠い 美味しい 甘い 辛い 広い 狭い 長い 短い 重い 軽い 強い 弱い 明るい 暗い 近い 遠い 多い 少ない 若い 汚い 危ない 珍しい 詳しい 厳しい 激しい 正しい 細かい 暖かい 涼しい 恥ずかしい 懐かしい 羨ましい 面白い つまらない 素晴らしい 大人しい 賢い 鋭い 濃い 薄い 固い 柔らかい 深い 浅い 白い 黒い 赤い 青い 太い 細い 丸い 偉い 酸っぱい 苦しい 悔しい 怪しい 可笑しい 美しい 親しい 等しい 貧しい 鈍い 緩い 乏しい 夥しい 煩い 眩しい'.split(' ');
+const ADJSET=new Set(ADJ_I);
+function matType(x){if(!x||!x.w||!x.r)return null;const m=String(x.m||'');
+  if(ADJSET.has(x.w))return 'A';
+  if(/^to /.test(m)&&vClass(x.w,x.r)&&!/する$/.test(x.w))return 'V';
+  if(/^[一-鿿]{2}$/.test(x.w)&&!/[一二三四五六七八九十百千万何]/.test(x.w)&&!/^to /.test(m)&&!/(ly|ful|ous)\b/.test(m.split(',')[0]))return 'N';
+  return null}
+var CR=jget('yomu.craft',null);const saveCR=()=>ls.set('yomu.craft',JSON.stringify(CR));
+function crInit(){if(CR)return;CR={recipes:[],mats:[],equip:[],made:{}};for(let i=0;i<6;i++)crDrop(['V','V','V','A','N','N'][i]);saveCR()}
+function crDrop(want){const pool=vocabPool().filter(x=>matType(x)&&(!want||matType(x)===want));if(!pool.length)return null;const x=pool[Math.floor(Math.random()*pool.length)];
+  CR.mats.push({w:x.w,r:x.r,m:x.m,t:matType(x)});if(CR.mats.length>30)CR.mats.shift();return x}
+const gearReady=p=>{const s=stats['g:'+p];return !!(s&&s.d>Date.now()&&CR.made[p])};
+const gearUntil=p=>{const s=stats['g:'+p];if(!s)return '';const d=Math.ceil((s.d-Date.now())/864e5);return d<=1?'until tomorrow':`for ${d} days`};
+function nextScrollRecipe(){return GR.filter(g=>!CR.recipes.includes(g.p)).sort((a,b)=>b.lv-a.lv)[0]||null}
+function recipeCard(g,open){
+  return `<div class="recipe" lang="ja"><div class="rtop"><b>${esc(g.p)}</b><span class="lv">N${g.lv}</span><span class="gearchip" title="${esc(GEAR[g.cat][2])}">${GEAR[g.cat][0]} ${GEAR[g.cat][1]}</span></div>
+    <p class="rm" lang="en">${esc(g.m)}</p><p class="rc" lang="en">Connects to: ${esc(connText(g))}</p>
+    <p class="rex">${rubyHtml(exParts(g.before))}<mark>${rubyHtml(exParts(g.tail))}</mark>${rubyHtml(exParts(g.after))}</p>${open?`<p class="ren" lang="en">${esc(g.en)}</p>`:`<button type="button" class="enpeek" data-en="${esc(g.en)}">EN</button>`}</div>`;
+}
+var EXR={説明書:'せつめいしょ',週末:'しゅうまつ',京都:'きょうと',大阪:'おおさか',転勤:'てんきん',山田:'やまだ',納豆:'なっとう',北海道:'ほっかいどう',百円:'ひゃくえん',三千:'さんぜん',大雪:'おおゆき',三年:'さんねん',十時:'じゅうじ',田中:'たなか',終電:'しゅうでん',発言:'はつげん',
+  何時:'なんじ',何度:'なんど',富士山:'ふじさん',富士見町:'ふじみちょう',居心地:'いごこち',東京:'とうきょう',実話:'じつわ',人目:'ひとめ',若者:'わかもの',二度:'にど',一晩:'ひとばん',一曲:'いっきょく',遺産:'いさん',本館:'ほんかん',事項:'じこう',百万円:'ひゃくまんえん',
+  十年:'じゅうねん',一年:'いちねん',三百六十五:'さんびゃくろくじゅうご',中国語:'ちゅうごくご',三日間:'みっかかん',二:'ふた',語:'ご',伴:'ともな',急:'きゅう',中:'ちゅう',今:'いま',間:'あいだ',上:'うえ',先:'さき',飯:'はん',舞:'ま',振:'ふ',日本:'にほん',一日:'いちにち',二時間:'にじかん',三時間:'さんじかん'};
+var STEMR=null;
+function stemR(){if(STEMR)return STEMR;STEMR=new Map();for(const j of JW){const m=j.w.match(/^([一-鿿々]+)([ぁ-ん]+)$/);if(!m||!j.r||!j.r.endsWith(m[2]))continue;if(!STEMR.has(m[1]))STEMR.set(m[1],[]);STEMR.get(m[1]).push({r:j.r.slice(0,-m[2].length),oku:m[2]})}return STEMR}
+// which verb/adjective fits the kana that follows? (着いた → 着く, not 着る)
+function stemPick(cands,next){if(!cands)return '';let best=cands[0],bs=-1;
+  for(const c of cands){let sc=0;const o=c.oku,n=next||'';
+    if(n.startsWith(o))sc=4;else if(o[0]===n[0]&&o.length>1)sc=3;
+    else if(o.length===1&&GO[o]){if(o==='る'&&'てたなまよれろさらず'.includes(n[0]))sc=1.5;const onbin={'く':c.r==='い'&&c.oku==='く'?'っ':'い','ぐ':'い','う':'っ','つ':'っ','る':'っ','ぬ':'ん','ぶ':'ん','む':'ん','す':''}[o];if(GO[o].includes(n[0])||(onbin&&n[0]===onbin))sc=Math.max(sc,2)}
+    else if(o==='い'&&'くかけさそ'.includes(n[0]))sc=2;
+    if(sc>bs){bs=sc;best=c}}return bs>0?best.r:''}
+function exParts(t){
+  if(/\{/.test(t))return P(t).flatMap(seg=>seg.r||!KJ.test(seg.t)?[seg]:exParts(seg.t));
+  const raw=autoParts(t),out=[];let run='';
+  const flush=next=>{if(!run)return;const S=stemR();let i=0;
+    while(i<run.length){let hit=false;for(let L=run.length-i;L>=1;L--){const k=run.slice(i,i+L),end=i+L===run.length,r=EXR[k]||(S.has(k)?stemPick(S.get(k),end?next:run.slice(i+L)):'');if(r){out.push({t:k,r});i+=L;hit=true;break}}
+      if(!hit){out.push({t:run[i],r:''});i++}}run=''};
+  for(const p of raw){if(p.unk){run+=p.t;continue}flush(p.t);out.push(p)}flush('');
+  const merged=[];for(const p of out){const l=merged[merged.length-1];if(l&&!l.r&&!p.r)l.t+=p.t;else merged.push({t:p.t,r:p.r})}return merged;
+}
+// ----- scrolls (in rooms) -----
+function myScrollHtml(r){
+  MY.scrolls=MY.scrolls||{};const got=MY.scrolls[r.id]||[];
+  const g=got.length?GRBY.get(got[got.length-1]):null;
+  if(!got.length)return `<p class="say">An old scroll lies here, sealed with wax. A grammar recipe is written inside.</p><div class="row"><button type="button" class="go" id="myScroll" style="flex:1">Open the scroll</button></div>`;
+  return `<p class="note">Recipe learned. Craft it at a shrine's workbench to make gear.</p>${recipeCard(g)}${got.length<3&&nextScrollRecipe()?`<div class="row"><button type="button" id="myScroll" style="flex:1">I know this one. Look for another (${3-got.length} left)</button></div>`:''}`;
+}
+function myScrollOpen(r){MY.scrolls=MY.scrolls||{};const g=nextScrollRecipe();if(!g){myRender('You already know every recipe.');return}
+  (MY.scrolls[r.id]=MY.scrolls[r.id]||[]).push(g.p);CR.recipes.push(g.p);saveCR();saveMY();sfx('unleash');emit('scroll');myRender(`New recipe: ${g.p}`)}
+// ----- workbench -----
+function openBench(msg){
+  crInit();const list=CR.recipes.map(p=>GRBY.get(p)).filter(Boolean);
+  const state=g=>gearReady(g.p)?2:CR.made[g.p]?0:1; // worn first, then new, then ready
+  list.sort((a,b)=>state(a)-state(b)||b.lv-a.lv);
+  const counts={V:0,A:0,N:0};for(const m of CR.mats)counts[m.t]++;
+  $('pMayoi').innerHTML=`<div class="my bench" style="--tint:${ZONES[myZone()].tint}">
+    <div class="mytop"><span><b lang="ja">作業台</b> · Workbench</span><button type="button" id="bnBack">Back</button></div>
+    <p class="note" style="margin:0 0 8px">Pick a recipe, then a material. Join them in the right form, then use it in a sentence. Gear lasts until that grammar is due for review, so re-crafting is your review.</p>
+    <p class="mats">Materials: <b>${counts.V}</b> verbs · <b>${counts.A}</b> い-adjectives · <b>${counts.N}</b> nouns <span class="note">(Mojibake drop more)</span></p>
+    ${msg?`<p class="mymsg">${msg}</p>`:''}
+    ${list.length?`<div class="rlist">${list.map(g=>{const s=state(g),can=g.conn.length&&g.conn.some(c=>counts[c[0]]>0);
+      return `<button type="button" class="rbtn s${s}" data-rp="${esc(g.p)}"${can?'':' disabled'}><span class="gl">${GEAR[g.cat][0]}</span><span><b lang="ja">${esc(g.p)}</b><small>${esc(g.m)} · ${s===2?`ready ${gearUntil(g.p)}`:s===0?'worn: re-craft':'new'}${g.conn.length?'':' · set phrase: read only'}${can||!g.conn.length?'':' · no fitting material'}</small></span></button>`}).join('')}</div>`
+      :'<p>You have no recipes yet. Find scrolls in the rooms, or buy one from the cartographer.</p>'}
   </div>`;
-  // the newest line types itself out
-  const cur=$('pStory').querySelector('.tline.cur .tj');
-  if(cur&&!reduceMotion()&&cur.animate)cur.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:Math.min(1400,250+shownLines[shownLines.length-1].jp.length*45),easing:'steps(24,end)'});
-  $('pStory').querySelectorAll('[data-tl]').forEach(e=>e.onclick=()=>{c.shown[+e.dataset.tl]=!c.shown[+e.dataset.tl];saveST();storyRender()});
-  if($('stNext'))$('stNext').onclick=()=>{c.i++;saveST();storyRender();const L=$('pStory').querySelector('.tline.cur')||$('pStory').querySelector('.tq');if(L)L.scrollIntoView({block:'nearest',behavior:'smooth'})};
-  $('pStory').querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{c.picked=+b.dataset.sq;saveST();
-    if(c.picked===c.q.answer){emit('chapter');const res=awardSession('story',800);if(res)toast(`+${res.ki} Ki${res.notes.length?' · '+res.notes.join(' · '):''}`)}else{const res=awardSession('story',300);if(res)toast(`+${res.ki} Ki`)}
-    storyRender()});
-  $('pStory').querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{const o=c.options[+b.dataset.so];ST.choice=`${o.jp} (${o.en})`;ST.summary=c.summary;ST.last=null;saveST();storyNext()});
-  $('stQuit').onclick=()=>{pShow('menu');renderPlay()};
-  $('stNew').onclick=()=>{const b=$('stNew');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again: end this tale';return}storyReset();openStory()};
+  $('bnBack').onclick=()=>{myRender()};
+  $('pMayoi').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>benchPick(GRBY.get(b.dataset.rp)));
 }
-function storyReset(){ST=null;STC=null;ls.set('yomu.story','null')}
+function benchPick(g){
+  const types=g.conn.map(c=>c[0]);const mats=CR.mats.map((m,i)=>({...m,i})).filter(m=>types.includes(m.t));
+  const seen=new Set(),opts=[];for(const m of shuffle(mats)){if(seen.has(m.w))continue;if(!craftChoices(g,m,m.t))continue;seen.add(m.w);opts.push(m);if(opts.length>=4)break}
+  if(!opts.length){openBench(`None of your materials fit ${esc(g.p)} (it needs: ${esc(connText(g))}).`);return}
+  $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span><b lang="ja">${esc(g.p)}</b> · choose a material</span><button type="button" id="bnBack">Back</button></div>
+    <p class="note">This recipe joins to: ${esc(connText(g))}</p>
+    <div class="matgrid">${opts.map(m=>`<button type="button" data-mi="${m.i}"><span lang="ja" class="mw">${esc(m.w)}</span><small>${esc(m.t==='V'?'verb':m.t==='A'?'い-adj':'noun')} · ${esc(cleanM(m.m).split(',')[0])}</small></button>`).join('')}</div></div>`;
+  $('bnBack').onclick=()=>openBench();
+  $('pMayoi').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>benchCraft(g,CR.mats[+b.dataset.mi],+b.dataset.mi));
+}
+function benchCraft(g,m,mi){
+  const cc=craftChoices(g,m,m.t);if(!cc){openBench();return}
+  let hinted=false,ok1=false;
+  const step1=()=>{
+    $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span>Craft · 1 of 2</span><button type="button" id="bnBack">Back</button></div>
+      <div class="anvil"><span lang="ja" class="mw">${esc(m.w)}</span><span class="plus">＋</span><span lang="ja" class="mw">${esc(g.p)}</span></div>
+      <p class="note" style="text-align:center">Which is the right way to join them?</p>
+      <div class="opts" lang="ja">${cc.choices.map((c,k)=>`<button type="button" data-c1="${k}"><span style="font-size:19px">${esc(c)}</span></button>`).join('')}</div>
+      <div class="row"><button type="button" id="bnHint" style="flex:1">Show the recipe (practice only, no gear)</button></div><div id="bnHintBox"></div></div>`;
+    $('bnBack').onclick=()=>openBench();
+    $('bnHint').onclick=()=>{hinted=true;$('bnHintBox').innerHTML=recipeCard(g,true);$('bnHint').disabled=true};
+    $('pMayoi').querySelectorAll('[data-c1]').forEach(b=>b.onclick=()=>{ok1=cc.choices[+b.dataset.c1]===cc.answer;
+      $('pMayoi').querySelectorAll('[data-c1]').forEach(x=>{x.disabled=true;if(cc.choices[+x.dataset.c1]===cc.answer)x.classList.add('okb')});if(!ok1)b.classList.add('bad');
+      sfx(ok1?'slash':'miss');kdAnim($('pMayoi').querySelector('.anvil'),[{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:300});
+      setTimeout(step2,ok1?600:1500)});
+  };
+  const step2=()=>{const ch=fillChoices(g);
+    $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span>Craft · 2 of 2</span></div>
+      <p class="note">Temper it: which grammar fits the blank?</p>
+      <p class="fillq" lang="ja">${rubyHtml(exParts(g.before))}<span class="blank">　？　</span>${rubyHtml(exParts(g.after))}</p>
+      <div class="opts" lang="ja">${ch.map((c,k)=>`<button type="button" data-c2="${k}"><span style="font-size:18px">${esc(c)}</span></button>`).join('')}</div><div id="bnRes"></div></div>`;
+    $('pMayoi').querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{const ok2=ch[+b.dataset.c2]===g.tail;
+      $('pMayoi').querySelectorAll('[data-c2]').forEach(x=>{x.disabled=true;if(ch[+x.dataset.c2]===g.tail)x.classList.add('okb')});if(!ok2)b.classList.add('bad');
+      const ok=ok1&&ok2;let head;
+      if(hinted){head=ok?'Good practice. You used the recipe, so no gear this time; your material is kept.':'Practice round: study the recipe and try again.'}
+      else{grade('g:'+g.p,ok);CR.mats.splice(mi,1);
+        if(ok){CR.made[g.p]=Date.now();if(!CR.equip.includes(g.p)&&CR.equip.length<3)CR.equip.push(g.p);emit('craft');sfx('unleash');head=`Crafted: ${GEAR[g.cat][0]} ${g.p} ${GEAR[g.cat][1]} (${GEAR[g.cat][2]}). It holds ${gearUntil(g.p)}.`}
+        else{sfx('shatter');head=`It cracked${!ok1?`: the right form was ${cc.answer}`:''}. The material is lost; the recipe will come up again soon.`}}
+      saveCR();
+      $('bnRes').innerHTML=`<p class="mymsg"><b>${ok?'✓':'✗'}</b> ${esc(head)}</p>${recipeCard(g,true)}<div class="row"><button type="button" class="go" id="bnMore" style="flex:1">Back to the workbench</button></div>`;
+      if(ok&&!hinted){const a=$('pMayoi').querySelector('.blank');if(a){a.textContent=g.tail;a.classList.add('filled')}}
+      $('bnMore').onclick=()=>openBench();$('bnMore').scrollIntoView({block:'nearest',behavior:'smooth'})});
+  };
+  step1();
+}
+// ----- pack: gear pouch (up to 3), recipes, materials -----
+function openPack(){
+  crInit();const ready=Object.keys(CR.made).filter(gearReady).map(p=>GRBY.get(p)).filter(Boolean);CR.equip=CR.equip.filter(gearReady);saveCR();
+  $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span><b lang="ja">荷物</b> · Pack</span><button type="button" id="pkBack">Back</button></div>
+    <h3>Gear pouch (${CR.equip.length}/3)</h3><p class="note">Equipped gear can be used once per fight. Tap to equip or unequip.</p>
+    ${ready.length?`<div class="rlist">${ready.map(g=>`<button type="button" class="rbtn ${CR.equip.includes(g.p)?'on':''}" data-eq="${esc(g.p)}"><span class="gl">${GEAR[g.cat][0]}</span><span><b lang="ja">${esc(g.p)}</b><small>${GEAR[g.cat][1]}: ${GEAR[g.cat][2]} · holds ${gearUntil(g.p)}${CR.equip.includes(g.p)?' · equipped':''}</small></span></button>`).join('')}</div>`:'<p class="note">No gear yet. Craft some at a shrine workbench.</p>'}
+    <h3>Recipes (${CR.recipes.length} of ${GR.length})</h3><div class="rlist">${CR.recipes.map(p=>GRBY.get(p)).filter(Boolean).map(g=>`<button type="button" class="rbtn" data-rv="${esc(g.p)}"><span class="gl">${GEAR[g.cat][0]}</span><span><b lang="ja">${esc(g.p)}</b><small>N${g.lv} · ${esc(g.m)}</small></span></button>`).join('')||'<p class="note">None yet: open scrolls in the rooms.</p>'}</div>
+    <h3>Materials (${CR.mats.length})</h3><p lang="ja" class="matline">${CR.mats.map(m=>esc(m.w)).join('　')||'–'}</p></div>`;
+  $('pkBack').onclick=()=>myRender();
+  $('pMayoi').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const p=b.dataset.eq;if(CR.equip.includes(p))CR.equip=CR.equip.filter(x=>x!==p);else{CR.equip.push(p);if(CR.equip.length>3)CR.equip.shift()}saveCR();openPack()});
+  $('pMayoi').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const g=GRBY.get(b.dataset.rv);const box=document.createElement('div');box.innerHTML=recipeCard(g,true);b.replaceWith(box.firstElementChild)});
+}
+window.yomuGram=()=>({GR,GRBY,JW,CR}); // for testing
+// ----- gear in Kotodama -----
+function kdGearRow(){const e=$('kdGear');if(!e||!B||!B.gear)return;
+  e.innerHTML=B.gear.map((g,i)=>`<button type="button" data-gu="${i}"${g.used||B.phase!=='you'?' disabled':''} title="${esc(GEAR[g.cat][2])}"><b>${GEAR[g.cat][0]}</b><small lang="ja">${esc(g.p)}</small></button>`).join('');
+  e.querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>kdUseGear(+b.dataset.gu));}
+function kdUseGear(i){const g=B&&B.gear[i];if(!g||g.used||B.phase!=='you')return;g.used=true;
+  const c=g.cat;if(c==='ca')B.ward=true;else if(c==='ti')B.twin=true;else if(c==='co')B.omen=true;else if(c==='cn')B.mirror=true;else if(c==='de')B.edge=true;
+  else if(c==='wi')B.php=Math.min(B.max,B.php+30);else if(c==='gu')B.unleash=Math.min(100,B.unleash+50);else if(c==='li'){B.combo+=3;B.maxCombo=Math.max(B.maxCombo,B.combo)}
+  sfx('kaeshi');kdFloat(GEAR[c][0],'stamp');kdLog(`${g.p} · ${GEAR[c][1]}: ${GEAR[c][2]}.`);kdBars();kdGearRow();}
+
+// ---------- MAYOIMICHI 迷い道 ----------
+// A misty region you explore room by room. Landmarks are written in Japanese; notes give directions to hidden
+// caches; signs warn of traps; kanji seals block the road to the Monban. Shrines heal and save. Fights are
+// Kotodama with your HP carried over. Fall, and your Mon stays in an ink stain where you fell: go back for it.
+const MY_COLS=5,MY_ROWS=6,MY_DIRS={n:[0,-1,'北','きた','north'],s:[0,1,'南','みなみ','south'],e:[1,0,'東','ひがし','east'],w:[-1,0,'西','にし','west']};
+// "漢字{よみ}" markup → furigana parts
+function P(src){const out=[];const re=/([^{}]*?)([一-鿿々]+)\{([^}]+)\}/gy;let m,last=0;src=String(src);
+  const rx=/([一-鿿々]+)\{([^}]+)\}/g;while((m=rx.exec(src))){if(m.index>last)out.push({t:src.slice(last,m.index),r:''});out.push({t:m[1],r:m[2]});last=rx.lastIndex}
+  if(last<src.length)out.push({t:src.slice(last),r:''});return out}
+const plainP=src=>String(src).replace(/\{[^}]+\}/g,'');
+const LANDMARKS=[['古{ふる}い木{き}','old tree'],['井戸{いど}','well'],['石{いし}の像{ぞう}','stone statue'],['赤{あか}い橋{はし}','red bridge'],['竹{たけ}の林{はやし}','bamboo grove'],['池{いけ}','pond'],['小屋{こや}','hut'],['鳥居{とりい}','torii gate'],['滝{たき}','waterfall'],['大{おお}きな岩{いわ}','big rock'],['花畑{はなばたけ}','flower field'],['洞窟{どうくつ}','cave'],['古{ふる}い寺{てら}','old temple'],['墓{はか}','grave'],['川{かわ}','river'],['畑{はたけ}','field'],['茶屋{ちゃや}','teahouse'],['灯籠{とうろう}','stone lantern'],['鐘{かね}','bell'],['倒{たお}れた木{き}','fallen tree'],['霧{きり}の谷{たに}','misty valley'],['狐{きつね}の像{ぞう}','fox statue'],['古{ふる}い家{いえ}','old house'],['白{しろ}い花{はな}','white flowers'],['黒{くろ}い池{いけ}','black pond'],['山道{やまみち}','mountain path'],['星見台{ほしみだい}','star-viewing platform'],['桜{さくら}の木{き}','cherry tree'],['石段{いしだん}','stone steps'],['門{もん}','great gate']];
+const LORE=[['昔{むかし}、この森{もり}には言葉{ことば}の神{かみ}が住{す}んでいた。','Long ago, a god of words lived in this forest.'],
+  ['神{かみ}がいなくなってから、文字{もじ}は霧{きり}の中{なか}で迷{まよ}っている。','Since the god left, the letters have been lost in the mist.'],
+  ['読{よ}まれない字{じ}は、やがて化{ば}け物{もの}になる。','Letters that nobody reads slowly turn into monsters.'],
+  ['門番{もんばん}は、正{ただ}しく読{よ}める者{もの}だけを通{とお}す。','The gatekeeper lets through only those who can read correctly.'],
+  ['封{ふう}を解{と}くには、その字{じ}の声{こえ}を知{し}らなければならない。','To break a seal, you must know the voice of its character.'],
+  ['旅人{たびびと}よ、急{いそ}がなくてもいい。霧{きり}はいつか晴{は}れる。','Traveler, there is no need to hurry. The mist will clear someday.']];
+const NETSUKE={tanuki:['狸{たぬき}の根付{ねつけ}','Tanuki','+20 max HP'],fox:['狐{きつね}の根付{ねつけ}','Fox','Kaeshi window +20%'],koi:['鯉{こい}の根付{ねつけ}','Koi','Unleash fills 25% faster'],crane:['鶴{つる}の根付{ねつけ}','Crane','Heal 6 HP on every Kaeshi'],cat:['招{まね}き猫{ねこ}','Lucky cat','+50% Mon from fights']};
+let MY=jget('yomu.mayoi',null);const saveMY=()=>ls.set('yomu.mayoi',JSON.stringify(MY));
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const myId=(x,y)=>y*MY_COLS+x,myXY=id=>[id%MY_COLS,Math.floor(id/MY_COLS)];
+const edgeKey=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+function myGenerate(seed){
+  const rnd=mulberry(seed),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const N=MY_COLS*MY_ROWS,start=myId(2,MY_ROWS-1),edges=new Set(),seen=new Set([start]),stack=[start];
+  while(stack.length){const c=stack[stack.length-1],[x,y]=myXY(c);const nb=sh(Object.values(MY_DIRS)).map(d=>[x+d[0],y+d[1]]).filter(([a,b])=>a>=0&&b>=0&&a<MY_COLS&&b<MY_ROWS).map(([a,b])=>myId(a,b)).filter(n=>!seen.has(n));
+    if(!nb.length){stack.pop();continue}const n=nb[0];edges.add(edgeKey(c,n));seen.add(n);stack.push(n)}
+  for(let k=0;k<5;k++){const c=Math.floor(rnd()*N),[x,y]=myXY(c),d=sh(Object.values(MY_DIRS))[0],nx=x+d[0],ny=y+d[1];if(nx>=0&&ny>=0&&nx<MY_COLS&&ny<MY_ROWS)edges.add(edgeKey(c,myId(nx,ny)))}
+  // distances from the start; the boss waits in the farthest room
+  const adj=id=>Object.values(MY_DIRS).map(d=>{const [x,y]=myXY(id);return [x+d[0],y+d[1]]}).filter(([a,b])=>a>=0&&b>=0&&a<MY_COLS&&b<MY_ROWS).map(([a,b])=>myId(a,b)).filter(n=>edges.has(edgeKey(id,n)));
+  const dist={[start]:0},prev={},q=[start];while(q.length){const c=q.shift();for(const n of adj(c))if(!(n in dist)){dist[n]=dist[c]+1;prev[n]=c;q.push(n)}}
+  const boss=+Object.keys(dist).sort((a,b)=>dist[b]-dist[a])[0];
+  const path=[boss];while(path[0]!==start)path.unshift(prev[path[0]]);
+  const seals=[.3,.6,.92].map(f=>{const i=Math.max(1,Math.min(path.length-1,Math.round(path.length*f)));return edgeKey(path[i-1],path[i])}).filter((v,i,a)=>a.indexOf(v)===i);
+  const rooms=[...Array(N).keys()].map(id=>({id,lm:0,kind:'',data:null}));
+  const lms=sh([...Array(LANDMARKS.length).keys()]);rooms.forEach((r,i)=>r.lm=lms[i%lms.length]);
+  rooms[start].kind='shrine';rooms[boss].kind='boss';
+  const free=()=>sh(rooms.filter(r=>!r.kind&&r.id!==start).map(r=>r.id));
+  const mid=path[Math.floor(path.length/2)];if(!rooms[mid].kind)rooms[mid].kind='shrine';else{const f=free()[0];rooms[f].kind='shrine'}
+  const near=sh(rooms.filter(r=>!r.kind&&dist[r.id]>=1&&dist[r.id]<=3).map(r=>r.id));if(near.length)rooms[near[0]].kind='carto';
+  // traps: a dead end next to a room whose sign warns you
+  let traps=0;for(const id of free()){if(traps>=2)break;const ns=adj(id);if(ns.length!==1)continue;const s=ns[0];if(rooms[s].kind||s===start)continue;
+    const [x,y]=myXY(id),[sx,sy]=myXY(s),dir=Object.keys(MY_DIRS).find(k=>MY_DIRS[k][0]===x-sx&&MY_DIRS[k][1]===y-sy);rooms[id].kind='trap';rooms[s].kind='sign';rooms[s].data={dir,trap:id};traps++}
+  // notes with directions to hidden caches
+  const rewards=sh(['mon','netsuke:tanuki','mon','netsuke:crane','netsuke:koi']);let notes=0;
+  for(const target of free()){if(notes>=3)break;if(rooms[target].kind)continue;const [tx,ty]=myXY(target);
+    const opts=[];
+    for(const k in MY_DIRS){const d=MY_DIRS[k];for(const n of [1,2]){const ax=tx-d[0]*n,ay=ty-d[1]*n;if(ax<0||ay<0||ax>=MY_COLS||ay>=MY_ROWS)continue;opts.push({type:n===1?'adj':'steps',a:myId(ax,ay),dir:k,n})}}
+    for(const k of ['e','s']){const d=MY_DIRS[k],ax=tx-d[0],ay=ty-d[1],bx=tx+d[0],by=ty+d[1];if(ax>=0&&ay>=0&&bx<MY_COLS&&by<MY_ROWS&&bx>=0&&by>=0&&ax<MY_COLS&&ay<MY_ROWS)opts.push({type:'between',a:myId(ax,ay),b:myId(bx,by)})}
+    if(!opts.length)continue;const o=sh(opts)[0];const host=free().find(h=>h!==target&&!rooms[h].kind&&h!==o.a&&h!==o.b);if(host==null)continue;
+    rooms[host].kind='note';rooms[host].data={...o,target};rooms[target].cache={reward:rewards[notes%rewards.length]};notes++}
+  {const f=free().find(id=>!rooms[id].kind&&dist[id]>=2);if(f!=null)rooms[f].kind='board'}
+  {let n=0;for(const id of free()){if(n>=3)break;if(!rooms[id].kind){rooms[id].kind='scroll';n++}}}
+  let lore=0;for(const id of free()){if(lore>=4)break;if(!rooms[id].kind){rooms[id].kind='lore';rooms[id].data={i:lore};lore++}}
+  let foes=0;for(const id of free()){if(foes>=6)break;if(!rooms[id].kind&&dist[id]>=2){rooms[id].kind='foe';foes++}}
+  return {start,boss,edges:[...edges],seals,rooms,dist};
+}
+function myNew(){const seed=Math.floor(Math.random()*1e9);MY={seed,region:1,pos:null,hp:100,mon:0,visited:[],mapped:false,sealsBroken:[],sealK:{},cleared:[],caches:[],readNotes:[],netsuke:['cat'],equip:['cat'],shrines:[],lastShrine:null,stain:null,bossDown:false,trapsSprung:[]};
+  const g=myGenerate(seed);MY.pos=g.start;MY.lastShrine=g.start;MY.shrines=[g.start];MY.visited=[g.start];saveMY()}
+let MYG=null;const myGen=()=>MYG&&MYG.seed===MY.seed?MYG:(MYG={...myGenerate(MY.seed),seed:MY.seed});
+const myMaxHp=()=>100+(MY.equip.includes('tanuki')?20:0);
+const myAdj=id=>{const g=myGen(),[x,y]=myXY(id);return Object.keys(MY_DIRS).map(k=>{const d=MY_DIRS[k],nx=x+d[0],ny=y+d[1];if(nx<0||ny<0||nx>=MY_COLS||ny>=MY_ROWS)return null;const n=myId(nx,ny);return g.edges.includes(edgeKey(id,n))?{n,k}:null}).filter(Boolean)};
+const myZone=()=>Math.min(ZONES.length-1,MY.region-1);
+const lmP=id=>P(LANDMARKS[myGen().rooms[id].lm][0]),lmEn=id=>LANDMARKS[myGen().rooms[id].lm][1];
+// ----- screen -----
+function openMayoi(){
+  if(!ls.get('yomu.placed','')){startPlacement();return}
+  if(!MY)myNew();
+  pShow('mayoi');if(running&&typing)setTyping(false);myAmbient(true);myRender();
+}
+function myRender(msg){
+  const g=myGen(),here=g.rooms[MY.pos],adj=myAdj(MY.pos),adjIds=adj.map(a=>a.n);
+  const known=id=>MY.visited.includes(id)||MY.mapped;
+  const cw=100/MY_COLS,ch=100/MY_ROWS,cx=id=>(myXY(id)[0]+.5)*cw,cy=id=>(myXY(id)[1]+.5)*ch;
+  const edgeSvg=g.edges.map(e=>{const [a,b]=e.split('-').map(Number);if(!(known(a)&&known(b))&&!((MY.visited.includes(a)&&adjIds.includes(b)&&a===MY.pos)||(MY.visited.includes(b)&&adjIds.includes(a)&&b===MY.pos)))return'';
+    const sealed=g.seals.includes(e)&&!MY.sealsBroken.includes(e);return `<line x1="${cx(a)}%" y1="${cy(a)}%" x2="${cx(b)}%" y2="${cy(b)}%" class="${sealed?'sealed':''}"/>${sealed?`<text x="${(cx(a)+cx(b))/2}%" y="${(cy(a)+cy(b))/2}%" class="sealt">封</text>`:''}`}).join('');
+  const cells=g.rooms.map(r=>{const v=MY.visited.includes(r.id),isAdj=adjIds.includes(r.id),cls=[r.id===MY.pos?'here':'',v?'v':'',!v&&MY.mapped?'m':'',isAdj?'adj':'',MY.stain&&MY.stain.room===r.id?'stain':''].join(' ');
+    if(!v&&!MY.mapped&&!isAdj)return'';
+    const icon=v?(r.kind==='shrine'?'⛩':r.kind==='boss'?(MY.bossDown?'✓':'門'):r.kind==='carto'?'図':r.kind==='board'&&!(MY.boards||[]).includes(r.id)?'掲':r.kind==='scroll'&&!(MY.scrolls&&MY.scrolls[r.id])?'巻':r.kind==='foe'&&!MY.cleared.includes(r.id)?'化':''):isAdj?'？':'';
+    return `<button type="button" class="room ${cls}" data-room="${r.id}" style="left:${cx(r.id)}%;top:${cy(r.id)}%" aria-label="${v?esc(lmEn(r.id)):'unexplored room'}">${icon}</button>`}).join('');
+  const hp=MY.hp,max=myMaxHp();
+  $('pMayoi').innerHTML=`<div class="my" style="--tint:${ZONES[myZone()].tint}">
+    <div class="mytop"><span><b lang="ja">${ZONES[myZone()].jp}</b> · ${esc(ZONES[myZone()].name)}${MY.region>ZONES.length?' '+(MY.region-ZONES.length+1):''}</span><span>${MY.mon} 文</span><button type="button" id="myPack" aria-label="Pack">荷物</button><button type="button" id="myMute">${kdMute?'🔇':'🔊'}</button><button type="button" id="myLeave">Leave</button></div>
+    <div class="bar me"><i style="width:${hp/max*100}%"></i></div><p class="note" style="margin:0 0 6px">${hp} / ${max} HP · Netsuke: ${MY.equip.map(k=>NETSUKE[k][1]).join(', ')||'none'}</p>
+    <div class="mymap" id="myMap"><div class="mist"></div><svg class="myedges">${edgeSvg}</svg>${cells}</div>
+    <div class="myroom" id="myRoom">${myRoomHtml(here)}</div>
+    ${msg?`<p class="mymsg" role="status">${msg}</p>`:''}
+  </div>`;
+  $('pMayoi').querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>myWalk(+b.dataset.room));
+  $('myPack').onclick=openPack;
+  $('myLeave').onclick=()=>{myAmbient(false);pShow('menu');renderPlay()};
+  $('myMute').onclick=()=>{kdMute=!kdMute;ls.set('yomu.kdmute',kdMute?'1':'');myAmbient(!kdMute);myRender()};
+  myBindRoom(here);
+}
+function myRoomHtml(r){
+  const g=myGen(),name=`<p class="lm" lang="ja">${rubyHtml(lmP(r.id))}</p><button type="button" class="enpeek" id="myEn">EN</button><span class="ensub hide" id="myEnT">${esc(lmEn(r.id))}</span>`;
+  let body='';
+  if(MY.stain&&MY.stain.room===r.id)body+=`<div class="stainbox"><p>Your ink stain lies here, holding ${MY.stain.mon} 文.</p><button type="button" class="go" id="myReclaim">Reclaim it</button></div>`;
+  if(r.kind==='shrine')body+=`<p lang="ja" class="say">${rubyHtml(P('静{しず}かな祠{ほこら}。ここで休{やす}める。'))}</p><p class="note">A quiet shrine. Sweep its leaves (your due reviews, up to 8) to heal. Each leaf you sweep heals a share of your missing HP.</p>
+    <div class="row"><button type="button" class="go" id="myRest" style="flex:1">Rest: sweep the shrine (heals)</button></div><div class="row"><button type="button" id="myBench" style="flex:1">作業台 Workbench: craft grammar gear</button></div>
+    <div class="row">${MY.netsuke.map(k=>`<button type="button" data-nk="${k}" class="${MY.equip.includes(k)?'on':''}" title="${esc(NETSUKE[k][2])}">${MY.equip.includes(k)?'◆ ':''}${esc(NETSUKE[k][1])}</button>`).join('')}</div><p class="note">Equip up to 2 Netsuke. ${MY.netsuke.map(k=>`${NETSUKE[k][1]}: ${NETSUKE[k][2]}`).join(' · ')}</p>
+    ${MY.shrines.length>1?`<div class="row">${MY.shrines.filter(s=>s!==r.id).map(s=>`<button type="button" data-ft="${s}">Travel to <span lang="ja">${esc(plainP(LANDMARKS[g.rooms[s].lm][0]))}</span></button>`).join('')}</div>`:''}`;
+  else if(r.kind==='carto')body+=`<p lang="ja" class="say"><span class="spk">地図屋</span> ${rubyHtml(P('地図{ちず}がほしいのかい？三十文{さんじゅうもん}だよ。根付{ねつけ}もあるよ。'))}</p><button type="button" class="enpeek" data-en="Want a map? It's 30 mon. I've got a netsuke too.">EN</button>
+    <div class="row"><button type="button" id="myBuyMap"${MY.mapped||MY.mon<30?' disabled':''}>${MY.mapped?'Map bought':'Buy the map (30 文)'}</button><button type="button" id="myBuyScroll"${MY.mon<15||!nextScrollRecipe()?' disabled':''}>Recipe scroll (15 文)</button><button type="button" id="myBuyNk"${MY.netsuke.includes('fox')||MY.mon<80?' disabled':''}>${MY.netsuke.includes('fox')?'Fox Netsuke bought':'Fox Netsuke (80 文)'}</button></div>`;
+  else if(r.kind==='note'){const d=r.data,t=myNoteText(d);body+=`<div class="note-paper" lang="ja">${rubyHtml(P(t[0]))}</div><button type="button" class="enpeek" data-en="${esc(t[1])}">EN</button><p class="note">A note, pinned to the ${esc(lmEn(r.id))}.</p>`;if(!MY.readNotes.includes(r.id)){MY.readNotes.push(r.id);saveMY()}}
+  else if(r.kind==='sign'){const d=r.data;body+=`<div class="sign" lang="ja">${rubyHtml(P(`${MY_DIRS[d.dir][2]}{${MY_DIRS[d.dir][3]}}へ行{い}くな。足元{あしもと}が危{あぶ}ない。`))}</div><button type="button" class="enpeek" data-en="Don't go ${MY_DIRS[d.dir][4]}. The footing is dangerous.">EN</button>`}
+  else if(r.kind==='scroll')body+=myScrollHtml(r);
+  else if(r.kind==='board'){const done=(MY.boards||[]).includes(r.id);body+=`<p lang="ja" class="say">${rubyHtml(P('古{ふる}い駅{えき}の掲示板{けいじばん}。時刻表{じこくひょう}が貼{は}ってある。'))}</p><p class="note">An old station notice board with timetables to the next region. Same kind of question as the travel check.</p>
+    <div class="row"><button type="button" class="go" id="myBoard" style="flex:1"${done?' disabled':''}>${done?'Already read':'Read the board (+25 文 if right)'}</button></div>`}
+  else if(r.kind==='lore'){const l=LORE[r.data.i%LORE.length];body+=`<div class="lore" lang="ja">${rubyHtml(P(l[0]))}</div><button type="button" class="enpeek" data-en="${esc(l[1])}">EN</button><p class="note">Words carved into an old stone.</p>`}
+  else if(r.kind==='foe'&&!MY.cleared.includes(r.id))body+=`<p class="say">A Mojibake glitches in the mist, blocking the way.</p><div class="row"><button type="button" class="go" id="myFight" style="flex:1">Fight</button></div>`;
+  else if(r.kind==='boss'&&!MY.bossDown)body+=`<p class="say">The great gate. The ${esc(ZONES[myZone()].boss)} stands before it.</p><div class="row"><button type="button" class="go" id="myBoss" style="flex:1">Face the Monban</button></div>`;
+  else if(r.kind==='boss')body+=`<p class="say">The gate stands open. The mist here has cleared.</p><div class="row"><button type="button" id="myNewRegion" style="flex:1">${MY.region<ZONES.length?`Travel on to ${esc(ZONES[myZone()+1].name)} ${ZONES[myZone()+1].jp}`:'Walk a new misty road'}</button></div>`;
+  const searched=(MY.searched||[]).includes(r.id);
+  if(r.kind!=='shrine'&&r.kind!=='boss')body+=`<div class="row"><button type="button" id="mySearch"${searched?' disabled':''}>${searched?'Searched':'Search this room (5 文)'}</button></div>`;
+  return name+body;
+}
+function myNoteText(d){
+  const A=plainP(LANDMARKS[myGen().rooms[d.a].lm][0]),Ap=LANDMARKS[myGen().rooms[d.a].lm][0],D=MY_DIRS[d.dir||'n'];
+  if(d.type==='adj')return [`${Ap}の${D[2]}{${D[3]}}にある部屋{へや}に、何{なに}かが隠{かく}されている。`,`Something is hidden in the room ${D[4]} of the ${lmEn(d.a)}.`];
+  if(d.type==='steps')return [`${Ap}から${D[2]}{${D[3]}}へ二{ふた}つ進{すす}んだところを調{しら}べよ。`,`Search two rooms ${D[4]} of the ${lmEn(d.a)}.`];
+  const Bp=LANDMARKS[myGen().rooms[d.b].lm][0];return [`${Ap}と${Bp}の間{あいだ}の部屋{へや}で、宝{たから}を探{さが}せ。`,`Look for treasure in the room between the ${lmEn(d.a)} and the ${lmEn(d.b)}.`];
+}
+function myBindRoom(r){
+  const q=id=>$(id);
+  if(q('myEn'))q('myEn').onclick=()=>q('myEnT').classList.toggle('hide');
+  $('pMayoi').querySelectorAll('[data-en]').forEach(b=>b.onclick=()=>{b.outerHTML=`<p class="ensub">${esc(b.dataset.en)}</p>`});
+  if(q('myRest'))q('myRest').onclick=()=>{MY.lastShrine=r.id;if(!MY.shrines.includes(r.id))MY.shrines.push(r.id);saveMY();
+    const now=Date.now(),due=vocabPool().filter(x=>x.r&&x.m&&stats[x.jp]&&stats[x.jp].d<=now);
+    if(!due.length){MY.hp=myMaxHp();saveMY();sfx('kaeshi');myRender('The shrine grounds are already clean. You rest fully, and you\'ll wake here if you fall.');return}
+    const lost=myMaxHp()-MY.hp;myAmbient(false);
+    startSweep({max:8,onDone:(swept,total)=>{const heal=lost>0?Math.round(lost*swept/total):0;MY.hp=Math.min(myMaxHp(),MY.hp+heal);saveMY();pShow('mayoi');myAmbient(true);
+      myRender(`You swept ${swept} of ${total} leaves${heal?` and healed ${heal} HP`:''}. You'll wake here if you fall.${due.length>total?` (${due.length-total} words still due: rest again to sweep more.)`:''}`)}})};
+  $('pMayoi').querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>{const k=b.dataset.nk;if(MY.equip.includes(k))MY.equip=MY.equip.filter(x=>x!==k);else{MY.equip.push(k);if(MY.equip.length>2)MY.equip.shift()}MY.hp=Math.min(MY.hp,myMaxHp());saveMY();myRender()});
+  $('pMayoi').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{MY.pos=+b.dataset.ft;saveMY();sfx('unleash');myRender('You travel between shrines.')});
+  if(q('myBuyMap'))q('myBuyMap').onclick=()=>{if(MY.mon<30)return;MY.mon-=30;MY.mapped=true;saveMY();sfx('kaeshi');myRender('The whole forest appears on your map.')};
+  if(q('myBuyNk'))q('myBuyNk').onclick=()=>{if(MY.mon<80)return;MY.mon-=80;MY.netsuke.push('fox');saveMY();sfx('kaeshi');myRender('You got the Fox Netsuke. Equip it at a shrine.')};
+  if(q('myScroll'))q('myScroll').onclick=()=>{crInit();myScrollOpen(r)};
+  if(q('myBench'))q('myBench').onclick=()=>openBench();
+  if(q('myBuyScroll'))q('myBuyScroll').onclick=()=>{crInit();const g=nextScrollRecipe();if(!g||MY.mon<15)return;MY.mon-=15;CR.recipes.push(g.p);saveCR();saveMY();sfx('kaeshi');myRender(`The cartographer hands you a scroll: ${g.p}. Craft it at a shrine.`)};
+  if(q('myReclaim'))q('myReclaim').onclick=()=>{MY.mon+=MY.stain.mon;const m=MY.stain.mon;MY.stain=null;saveMY();sfx('kaeshi');myRender(`You reclaim ${m} 文 from your ink stain.`)};
+  if(q('myFight'))q('myFight').onclick=()=>myFight(false);
+  if(q('myBoss'))q('myBoss').onclick=()=>myFight(true);
+  const nextZ=()=>MY.region<ZONES.length?MY.region:Math.floor(Math.random()*(ZONES.length-1));
+  if(q('myBoard'))q('myBoard').onclick=()=>{myAmbient(false);openTabi(myZone(),nextZ(),'board',ok=>{if(ok)MY.mon+=25;(MY.boards=MY.boards||[]).push(r.id);saveMY();myAmbient(true);myRender(ok?'You read the board right. +25 文':'You misread the board. Every ※ note counts.')})};
+  if(q('myNewRegion'))q('myNewRegion').onclick=()=>{myAmbient(false);const toZ=nextZ();openTabi(myZone(),toZ,'travel',(r1,r2)=>{
+    const keep={mon:MY.mon+(r1?30:0)+(r2?40:0),netsuke:MY.netsuke,equip:MY.equip,region:MY.region+1};myNew();Object.assign(MY,keep);if(!r1)MY.hp=Math.round(myMaxHp()*.6);saveMY();myAmbient(true);
+    myRender(`${r1?'You caught the right train and arrive on time (+30 文).':'You took the wrong train and arrive late at night, worn out (60% HP).'}${r2?' Fare worked out right (+40 文).':''} Welcome to ${ZONES[myZone()].name}. The mist is thick here.`)})};
+  if(q('mySearch'))q('mySearch').onclick=()=>mySearch(r);
+}
+function mySearch(r){
+  if(MY.mon<5){myRender('You need 5 文 to search. Defeat Mojibake to earn some.');return}
+  MY.mon-=5;MY.searched=MY.searched||[];MY.searched.push(r.id);
+  const c=r.cache;
+  if(c&&!MY.caches.includes(r.id)){MY.caches.push(r.id);emit('cache');let txt;
+    if(c.reward.startsWith('netsuke:')){const k=c.reward.split(':')[1];if(!MY.netsuke.includes(k)){MY.netsuke.push(k);txt=`You found the ${NETSUKE[k][1]} Netsuke (${NETSUKE[k][2]}). Equip it at a shrine.`}else{MY.mon+=60;txt='You found 60 文.'}}
+    else{MY.mon+=60;txt='You found a pouch: 60 文.'}
+    saveMY();sfx('unleash');myRender('Hidden cache! '+txt);return}
+  if(Math.random()<.5){crInit();const d=crDrop();saveCR();saveMY();if(d){sfx('dodge');myRender(`No treasure, but you find a word to craft with: ${d.w}.`);return}}
+  saveMY();sfx('miss');myRender('Nothing here. Read the notes carefully.');
+}
+// ----- Tabiji 旅路: travel between regions = JLPT 読解 情報検索 (information retrieval) practice -----
+// A timetable notice with ※ footnotes; read the traveler's conditions first, then scan for the one train that fits.
+const ZJP=['東京{とうきょう}','群馬{ぐんま}','大阪{おおさか}','福岡{ふくおか}','熊本{くまもと}'];
+const fmtHM=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const yenT=n=>`${n.toLocaleString()}円{えん}`,yenE=n=>`¥${n.toLocaleString()}`;
+function tabiMake(fromZ,toZ){
+  const pickR=a=>a[Math.floor(Math.random()*a.length)];
+  for(let tries=0;tries<600;tries++){
+    const kinds=shuffle([{k:'新幹線{しんかんせん}',en:'shinkansen',bus:0,sp:1,p:14000},{k:'特急{とっきゅう}',en:'limited express',bus:0,sp:1.5,p:9000},{k:'高速{こうそく}バス',en:'highway bus',bus:1,sp:2.3,p:4500},{k:'普通{ふつう}列車{れっしゃ}',en:'local train',bus:0,sp:2.9,p:6500}]);
+    const base=100+Math.floor(Math.random()*7)*10;
+    const rows=kinds.map((t,i)=>{const dep=7*60+Math.floor(Math.random()*28)*20,tr=t.bus?0:(Math.random()<.45?1:0),dur=Math.round(base*t.sp/10)*10+tr*30;
+      return {i,n:'①②③④'[i],k:t.k,en:t.en,bus:t.bus,dep,arr:dep+dur,tr,price:Math.round(t.p*(.8+Math.random()*.4)/100)*100,res:!t.bus&&t.sp<=1.5&&Math.random()<.65}});
+    if(rows.some(r=>r.arr>23*60))continue;
+    const day=18+Math.floor(Math.random()*10),cancel=Math.random()<.6?pickR(rows).i:-1;
+    const arrs=[...new Set(rows.map(r=>r.arr))].sort((a,b)=>a-b),deps=[...new Set(rows.map(r=>r.dep))].sort((a,b)=>a-b);
+    const T=arrs[1+Math.floor(Math.random()*(arrs.length-1))],D=deps[Math.floor(Math.random()*(deps.length-1))]+10;
+    const CONS={
+      arr:{jp:`${fmtHM(T)}までに${ZJP[toZ]}に着{つ}きたい。`,en:`arrive by ${fmtHM(T)}`,ok:r=>r.arr<=T,why:r=>`arrives ${fmtHM(r.arr)}, too late`},
+      tr:{jp:'乗{の}り換{か}えはしたくない。',en:'no transfers',ok:r=>!r.tr,why:()=>'has a transfer'},
+      dep:{jp:`${fmtHM(D)}までは用事{ようじ}があって出{で}られない。`,en:`can't leave before ${fmtHM(D)}`,ok:r=>r.dep>=D,why:r=>`leaves ${fmtHM(r.dep)}, too early`},
+      lug:{jp:'大{おお}きなスーツケースを持{も}っていく。',en:'big suitcase',ok:r=>!r.bus,why:()=>'is a bus, and buses don\'t take big luggage (※)'},
+      res:{jp:'急{きゅう}に決{き}まった旅行{りょこう}なので、まだ予約{よやく}していない。',en:'nothing booked yet',ok:r=>!r.res,why:()=>'is ◆ reserved-only, which needs booking the day before (※)'}};
+    const keys=shuffle(Object.keys(CONS)).slice(0,2);if(keys.includes('lug')&&Math.random()<.55)continue;if(!keys.includes('res')&&Math.random()<.25)continue;if(!rows.some(r=>r.bus)&&keys.includes('lug'))continue;if(!rows.some(r=>r.res)&&keys.includes('res'))continue;
+    const fail=r=>{if(r.i===cancel)return `doesn't run on the ${day}th (※)`;for(const k of keys)if(!CONS[k].ok(r))return CONS[k].why(r);return ''};
+    const valid=rows.filter(r=>!fail(r));if(valid.length<2)continue;
+    const minP=Math.min(...valid.map(r=>r.price));if(valid.filter(r=>r.price===minP).length>1)continue;
+    const ans=valid.find(r=>r.price===minP);if(ans.price===Math.min(...rows.map(r=>r.price)))continue; // the conditions must matter
+    // question 2: a fare calculation with the student discount (trains only) and a round trip
+    const X=Math.random()<.3?(rows.find(r=>r.bus&&r.i!==cancel)||pickR(rows.filter(r=>r.i!==cancel))):pickR(rows.filter(r=>!r.bus&&r.i!==cancel));
+    const disc=X.bus?X.price:Math.round(X.price*.8),total=2*(X.price+disc);
+    const wrong=[4*X.price,X.price+disc,4*Math.round(X.price*.8),2*X.price+disc,2*(X.price+Math.round(X.price*.9))].filter(v=>v!==total);
+    const ch2=shuffle([total,...[...new Set(wrong)].slice(0,3)]);if(ch2.length<4)continue;
+    return {fromZ,toZ,day,cancel,rows,keys,cons:CONS,
+      q1:{jp:`あなたは${day}日{にち}に${ZJP[toZ]}へ行{い}く。${keys.map(k=>CONS[k].jp).join('')}できるだけ安{やす}く行{い}きたい。どれに乗{の}ればいいか。`,
+        choices:rows.map(r=>r.i),answer:ans.i,
+        explain:`The conditions: travel on the ${day}th, ${keys.map(k=>CONS[k].en).join(', ')}, as cheap as possible. `+rows.map(r=>`${r.n} ${r.en}: ${fail(r)||`fits, ${yenE(r.price)}`}`).join(' · ')+`. Cheapest that fits: ${ans.n}.`},
+      q2:{jp:`学生{がくせい}の友達{ともだち}と二人{ふたり}で、${X.n}の${X.k}で往復{おうふく}する。あなたは学生{がくせい}ではない。料金{りょうきん}は二人{ふたり}で全部{ぜんぶ}でいくらか。`,
+        choices:ch2,answer:total,explain:X.bus?`${X.n} is a bus, and the student discount is for trains only (※), so it's ${yenE(X.price)} × 2 people × 2 ways = ${yenE(total)}.`:
+          `You pay ${yenE(X.price)}, your friend gets 20% off (2割引): ${yenE(disc)}. Round trip (往復) doubles it: (${yenE(X.price)} + ${yenE(disc)}) × 2 = ${yenE(total)}.`}};
+  }
+  return null;
+}
+function tabiNotice(t){
+  const head=`【${ZJP[t.fromZ]} → ${ZJP[t.toZ]}　交通{こうつう}のご案内{あんない}】`;
+  const rows=t.rows.map(r=>`<tr><td>${r.n}</td><td>${rubyHtml(P(r.k))}${r.res?' ◆':''}</td><td>${fmtHM(r.dep)}</td><td>${fmtHM(r.arr)}</td><td>${r.tr?rubyHtml(P('あり（1回{かい}）')):rubyHtml(P('なし'))}</td><td>${r.price.toLocaleString()}${rubyHtml(P('円{えん}'))}</td></tr>`).join('');
+  const notes=[t.cancel>=0?`${t.rows[t.cancel].n}は${t.day}日{にち}は運休{うんきゅう}です。`:null,
+    '◆の便{びん}は指定席{していせき}のみです。前日{ぜんじつ}までに予約{よやく}が必要{ひつよう}です。',
+    t.rows.some(r=>r.bus)?'バスには大{おお}きな荷物{にもつ}を持{も}ち込{こ}むことができません。':null,
+    '学生{がくせい}は電車{でんしゃ}の料金{りょうきん}が2割引{わりびき}になります（バスは割引{わりびき}なし）。','料金{りょうきん}は片道{かたみち}・大人{おとな}1人{ひとり}の料金{りょうきん}です。'].filter(Boolean);
+  return `<div class="notice" lang="ja"><p class="nh">${rubyHtml(P(head))}</p>
+    <table><thead><tr><th></th><th>${rubyHtml(P('種類{しゅるい}'))}</th><th>${rubyHtml(P('出発{しゅっぱつ}'))}</th><th>${rubyHtml(P('到着{とうちゃく}'))}</th><th>${rubyHtml(P('乗{の}り換{か}え'))}</th><th>${rubyHtml(P('料金{りょうきん}'))}</th></tr></thead><tbody>${rows}</tbody></table>
+    <ul>${notes.map(n=>`<li>※ ${rubyHtml(P(n))}</li>`).join('')}</ul></div>`;
+}
+// mode 'travel': both questions, then onDone(right1,right2). mode 'board': question 1 only, practice for a few Mon.
+function openTabi(fromZ,toZ,mode,onDone){
+  const t=tabiMake(fromZ,toZ);if(!t){onDone(true,true);return}
+  const qs=mode==='board'?[t.q1]:[t.q1,t.q2],res=[];let i=0;const t0=Date.now();
+  const draw=()=>{const q=qs[i];
+    $('pMayoi').innerHTML=`<div class="my tabi" style="--tint:${ZONES[toZ].tint}">
+      <div class="mytop"><span><b lang="ja">${mode==='board'?'掲示板':'旅路'}</b> · ${mode==='board'?'Station notice board':`Travel to ${esc(ZONES[toZ].name)}`}</span><span>${i+1} / ${qs.length}</span></div>
+      <p class="note" style="margin:0 0 8px">JLPT 情報検索 practice: read the question first, then scan the notice for what you need. Check every ※ note.</p>
+      <div class="tq" lang="ja">${rubyHtml(P(q.jp))}</div>
+      ${tabiNotice(t)}
+      <div class="opts" lang="ja">${q.choices.map((c,k)=>`<button type="button" data-tb="${k}"><span style="font-size:17px">${q===t.q1?`${esc(t.rows[c].n)} ${rubyHtml(P(t.rows[c].k))}`:rubyHtml(P(yenT(c)))}</span></button>`).join('')}</div>
+      <div id="tbAfter"></div></div>`;
+    if(i===0)kdAnim($('pMayoi').querySelector('.notice'),[{transform:'translateY(30px) rotate(-1deg)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'ease-out'});
+    $('pMayoi').querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const ok=q.choices[+b.dataset.tb]===q.answer;res.push(ok);
+      $('pMayoi').querySelectorAll('[data-tb]').forEach(x=>{x.disabled=true;if(q.choices[+x.dataset.tb]===q.answer)x.classList.add('okb')});if(!ok)b.classList.add('bad');
+      sfx(ok?'kaeshi':'miss');
+      $('tbAfter').innerHTML=`<p class="mymsg"><b>${ok?'Right.':'Not that one.'}</b> ${esc(q.explain)}</p><div class="row"><button type="button" class="go" id="tbNext" style="flex:1">${i+1<qs.length?'Next question':mode==='board'?'Back to the forest':'Board the train'}</button></div>`;
+      $('tbNext').scrollIntoView({block:'nearest',behavior:'smooth'});
+      $('tbNext').onclick=()=>{i++;if(i<qs.length){draw();window.scrollTo({top:0})}else{if(res.every(Boolean))emit('tabi');onDone(res[0],res[1],Date.now()-t0)}}});
+  };
+  pShow('mayoi');window.scrollTo({top:0});draw();
+}
+
+window.yomuMap=()=>({MY,G:myGen(),adj:myAdj}); // for testing
+// ----- walking -----
+function myWalk(to){
+  if(to===MY.pos)return;const g=myGen(),a=myAdj(MY.pos).find(x=>x.n===to);
+  if(!a){myRender('You can only walk to a room next to you, along a path.');return}
+  const here=g.rooms[MY.pos];
+  const e=edgeKey(MY.pos,to);
+  if(g.seals.includes(e)&&!MY.sealsBroken.includes(e)){mySeal(e,to);return}
+  if(here.kind==='foe'&&!MY.cleared.includes(MY.pos)&&to!==MY.from){myRender('The Mojibake blocks the way forward. Fight it, or go back the way you came.');return}
+  MY.from=MY.pos;MY.pos=to;if(!MY.visited.includes(to))MY.visited.push(to);sfx('step');
+  let msg='';const r=g.rooms[to];
+  if(r.kind==='trap'&&!MY.trapsSprung.includes(to)){MY.trapsSprung.push(to);MY.hp=Math.max(0,MY.hp-15);msg=`${rubyHtml(P('足元{あしもと}が崩{くず}れた！'))} The ground gives way: −15 HP. The sign warned you.`;kdShake();sfx('hurt');
+    if(MY.hp<=0){saveMY();myFall();return}}
+  saveMY();myRender(msg);
+  const m=document.querySelector('.room.here');kdAnim(m,[{transform:'translate(-50%,-50%) scale(.6)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:260,easing:'ease-out'});
+}
+// ----- kanji seals: prove you can read the kanji -----
+function mySealKanji(e){
+  if(MY.sealK[e])return MY.sealK[e];
+  const pool=vocabPool().filter(x=>x.r&&x.m),cnt={};for(const x of pool)for(const ch of new Set([...x.w].filter(c=>KJ.test(c)&&KRD[c])))cnt[ch]=(cnt[ch]||0)+1;
+  const used=Object.values(MY.sealK);const cands=Object.keys(cnt).filter(k=>cnt[k]>=2&&!used.includes(k));
+  const k=cands.length?cands[Math.floor(Math.random()*cands.length)]:(Object.keys(cnt)[0]||'言');MY.sealK[e]=k;saveMY();return k;
+}
+function mySeal(e,to){
+  const K=mySealKanji(e),pool=vocabPool().filter(x=>x.r&&x.m),with_=shuffle(pool.filter(x=>x.w.includes(K)));
+  const qs=[];if(with_[0])qs.push(kdQuestionFor(with_[0],'reading'));if(with_[1])qs.push(kdQuestionFor(with_[1],'meaning'));const x3=with_[2]||with_[0];if(x3)qs.push(kdQuestionFor(x3,isKanjiWord(x3.w)&&orthoChoices(x3)?'form':'reading'));
+  let i=0,right=0;
+  const ask=()=>{const q=qs[i];
+    $('myRoom').innerHTML=`<div class="sealbox"><p class="sealk" lang="ja">${esc(K)}</p><p class="note">A seal of ${esc(K)} bars the way. Answer 2 of ${qs.length} to break it. (${i+1} of ${qs.length})</p>
+      <p class="note">${esc(q.hint)}</p><p class="kdprompt" lang="${q.en?'en':'ja'}" style="color:var(--ink)">${esc(q.prompt)}</p>
+      <div class="opts" lang="${q.chEn?'en':'ja'}">${q.choices.map((c,k)=>`<button type="button" data-sq="${k}"><span style="font-size:17px">${esc(c)}</span></button>`).join('')}</div></div>`;
+    $('myRoom').querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{const ok=q.choices[+b.dataset.sq]===q.answer;grade(q.x.jp,ok,q.x.r);if(ok)right++;
+      $('myRoom').querySelectorAll('[data-sq]').forEach(x=>{x.disabled=true;if(q.choices[+x.dataset.sq]===q.answer)x.classList.add('okb')});if(!ok)b.classList.add('bad');
+      setTimeout(()=>{i++;if(i<qs.length&&right<2&&right+(qs.length-i)>=2)ask();else done()},ok?450:1200)});
+  };
+  const done=()=>{if(right>=Math.min(2,qs.length)){MY.sealsBroken.push(e);saveMY();emit('seal');sfx('unleash');kdFloat&&0;myWalk(to);setTimeout(()=>{const p=$('pMayoi').querySelector('.mymsg');},0);toast(`The seal of ${K} breaks.`,'big')}
+    else{MY.hp=Math.max(1,MY.hp-10);saveMY();sfx('hurt');myRender(`The seal of ${K} holds and burns you: −10 HP. Learn its words and come back.`)}};
+  if(!qs.length){MY.sealsBroken.push(e);saveMY();myWalk(to);return}
+  sfx('windup');ask();
+}
+// ----- fights (Kotodama with your HP and Netsuke) -----
+function myFight(boss){
+  const room=MY.pos;myAmbient(false);crInit();CR.equip=CR.equip.filter(gearReady);
+  startKotodama({skirmish:true,boss,region:MY.region,onFlee:php=>{MY.hp=Math.max(1,php);if(MY.from!=null)MY.pos=MY.from;saveMY();pShow('mayoi');myAmbient(true);myRender('You flee back the way you came.')},hp:MY.hp,max:myMaxHp(),mods:{fox:MY.equip.includes('fox'),koi:MY.equip.includes('koi'),crane:MY.equip.includes('crane')},gear:CR.equip.map(p=>GRBY.get(p)).filter(Boolean).map(g=>({p:g.p,cat:g.cat})),
+    onEnd:(won,php,score)=>{MY.hp=Math.max(0,php);
+      if(won){const base=boss?120:15+Math.floor(Math.random()*11),mon=Math.round(base*(MY.equip.includes('cat')?1.5:1));MY.mon+=mon;MY.cleared.push(room);const drops=[crDrop(),crDrop()].concat(boss?[crDrop(),crDrop()]:[]).filter(Boolean);saveCR();const dropTxt=drops.length?` Dropped: ${drops.map(d=>d.w).join(', ')}.`:'';
+        if(boss){MY.bossDown=true;emit('path');const z=myZone();META.journey.zone=Math.max(META.journey.zone,Math.min(ZONES.length-1,z+1));if(!META.unlocks.titles.includes('Wayfinder')){META.unlocks.titles.push('Wayfinder');}saveMeta()}
+        saveMY();pShow('mayoi');myAmbient(true);myRender((boss?`The Monban falls and the gate opens! +${mon} 文${MY.region===1?' · title "Wayfinder" unlocked':''}.`:`The Mojibake dissolves into the mist. +${mon} 文.`)+dropTxt);if(boss)toast(`${ZONES[myZone()].name} cleared`,'big')}
+      else{saveMY();myFall()}}});
+}
+function myFall(){
+  if(MY.mon>0)MY.stain={room:MY.pos,mon:MY.mon};MY.mon=0;MY.pos=MY.lastShrine;MY.hp=myMaxHp();saveMY();
+  pShow('mayoi');myAmbient(true);myRender('You fall… and wake at the last shrine you rested at. Your ink stain holds your 文 where you fell.');
+}
+// ----- ambient sound: a soft drone with wind (headphones) -----
+let myAmb=null;
+function myAmbient(on){
+  try{if(!on||kdMute){if(myAmb){myAmb.forEach(n=>{try{n.stop()}catch(e){}});myAmb=null}return}
+    if(myAmb)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    const g=AC.createGain();g.gain.value=.035;g.connect(AC.destination);const nodes=[];
+    for(const f of [110,164.8,220]){const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.05+Math.random()*.08;lg.gain.value=2;lfo.connect(lg);lg.connect(o.frequency);o.connect(g);o.start();lfo.start();nodes.push(o,lfo)}
+    myAmb=nodes;}catch(e){}
+}
 
 // ---------- saved list ----------
 function renderList(){
