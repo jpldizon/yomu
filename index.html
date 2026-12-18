@@ -298,6 +298,55 @@ ruby.kn rt{visibility:hidden}ruby.kn{cursor:pointer}ruby.kn.peek rt{visibility:v
 .anvil .plus{font-size:20px;color:#ffb36b}
 .fillq{font-size:19px;line-height:2.2;margin:8px 0}.blank{display:inline-block;min-width:3em;border-bottom:2px solid var(--ink);text-align:center}.blank.filled{color:#c99a1e;font-weight:700}
 .bench h3{margin:14px 0 6px}
+.kdfull header,.kdfull #micbar,.kdfull nav.tabs{display:none!important}
+.kd.scene{position:fixed;inset:0;z-index:40;margin:0;border-radius:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px);
+  background:radial-gradient(90% 55% at 50% 22%,var(--tint) 0%,var(--kdbg) 68%),var(--kdbg);overflow:hidden}
+.kd.scene .kdhud{position:relative;z-index:6}
+.kd.scene .kdstage{position:relative;flex:1;min-height:0}
+.kd.scene .arena{position:absolute;left:0;right:0;top:0;height:min(210px,34%);z-index:1}
+.kd.scene .arena::after{content:'';position:absolute;left:15%;right:15%;bottom:4%;height:26px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:-1}
+.kd.scene .kdlog{position:absolute;left:0;right:0;top:min(198px,32%);margin:0;text-align:center;font-size:13px;z-index:3;text-shadow:0 1px 6px #000;pointer-events:none}
+.kd.scene #kdQ{position:absolute;left:0;right:0;bottom:0;top:min(222px,36%);overflow-y:auto;overscroll-behavior:contain;z-index:2;display:flex;flex-direction:column;justify-content:flex-end}
+.kd.scene #kdQ .kdcard{background:rgba(16,12,22,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.12)}
+.kd.scene #kdQ .kdcard.foe{background:rgba(40,8,18,.55);border-color:#ff4d6d}
+.kd.scene #kdQ:has(.barrage){justify-content:flex-start}
+/* iPhone Duo unfolded (~626×890 pt) and other big screens: boss on top, action below, nothing overlapping */
+@media (min-width:560px) and (min-height:700px){
+  .kd.scene{font-size:17px;padding-left:20px;padding-right:20px}
+  .kd.scene .kdtop{font-size:14px}.kd.scene .kdname{font-size:17px}.kd.scene .bar{height:10px}
+  .kd.scene .arena{height:40%}
+  .kd.scene .moji{transform:scale(1.5)}
+  .kd.scene .kdfloat{font-size:34px}.kd.scene .kdfloat.crit{font-size:42px}
+  .kd.scene .kdlog{top:40%;font-size:16px}
+  .kd.scene #kdQ{top:calc(40% + 30px);justify-content:center}
+  .kd.scene #kdQ>*{width:100%;max-width:640px;margin:0 auto}
+  .kd.scene .kdprompt{font-size:42px}
+  .kd.scene .kdch button,.kd.scene .opts button{min-height:64px;font-size:20px}
+  .kd.scene .cst{height:320px}
+  .kd.scene .bcard{max-width:400px;min-height:190px}.kd.scene .btop{font-size:38px}.kd.scene .bbot{font-size:26px}
+  .kd.scene .bbtn button{min-height:64px;font-size:19px}
+  .kd.scene .tile,.kd.scene .slot{font-size:20px}
+  .kd.scene .kdme{font-size:14px}.kd.scene .kdme button{min-height:46px;font-size:15px}
+  .kd.scene .gearrow button{min-height:54px}
+}
+/* unfolded and turned sideways: boss on the left, action on the right */
+@media (min-width:760px) and (orientation:landscape){
+  .kd.scene .arena{height:auto;bottom:0;width:44%;right:auto}
+  .kd.scene .kdlog{top:auto;bottom:6px;width:44%;right:auto}
+  .kd.scene #kdQ{top:0;left:46%;justify-content:center}
+  .kd.scene .moji{transform:scale(1.7)}
+  .my{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .my>.mytop,.my>.bar,.my>.note,.my>.mymsg{grid-column:1/-1}
+  .my .mymap{width:100%;max-width:calc(78vh * 5 / 6);max-height:none;grid-row:span 3}
+  .my .myroom{grid-column:2}
+}
+/* unfolded portrait: a bigger map */
+@media (min-width:560px) and (min-height:700px) and (orientation:portrait){.my .mymap{max-height:52vh}.myroom .lm{font-size:28px}}
+.kd.scene .kdfloat,.kd.scene .slash{z-index:7}
+.kd.scene .kdme{margin-top:8px}
+.kd.scene .bcard{animation:incomingCard .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes incomingCard{from{transform:translateY(-190px) scale(.25) rotate(-12deg);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){.kd.scene .bcard{animation:none}}
 .oen{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
 .mvname{color:#ffd34d}.kdprompt.en{font-size:22px;font-weight:600}
 .cst{position:relative;height:250px;border-radius:14px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.06),transparent 70%);touch-action:none;user-select:none;-webkit-user-select:none;margin-top:6px}
@@ -337,7 +386,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v7.1</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v7.4</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -555,13 +604,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v7.1.</p>
+  <p id="updNote" class="note">You're on Yomu v7.4.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='7.1';
+const VERSION='7.4';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -1010,7 +1059,7 @@ function renderPlay(){
   $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>(g.sec!==lastSec?(lastSec=g.sec,`<h3 style="margin:16px 0 0">${esc(g.sec)}</h3>`):'')+`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span>${k==='battle'?`<em>Region<b>${MY?MY.region:1}</b></em>`:`<em>Best<b>${(best[k]||0).toLocaleString()}</b></em>`}</button>`).join('');
   $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
 }
-function pShow(w){const P={battle:'pBattle',match:'pMatch',place:'pPlace',menu:'pMenu',game:'pGame',end:'pEnd',trial:'pTrial',sweep:'pSweep',codex:'pCodex',journey:'pJourney',henro:'pHenro',mayoi:'pMayoi'};for(const k in P){const e=$(P[k]);if(e)e.classList.toggle('hide',w!==k)}window.scrollTo({top:0})}
+function pShow(w){if(w!=='battle')document.body.classList.remove('kdfull');const P={battle:'pBattle',match:'pMatch',place:'pPlace',menu:'pMenu',game:'pGame',end:'pEnd',trial:'pTrial',sweep:'pSweep',codex:'pCodex',journey:'pJourney',henro:'pHenro',mayoi:'pMayoi'};for(const k in P){const e=$(P[k]);if(e)e.classList.toggle('hide',w!==k)}window.scrollTo({top:0})}
 function leavePlay(){
   if(!G)return;
   if(G.kind==='speed'&&G.state!=='end'){clearInterval(G.tick);clearTimeout(G.auto);G=null;pShow('menu')}
@@ -1937,16 +1986,18 @@ function kdNextFoe(first){
 }
 function kdRender(){
   const f=B.foe;
-  $('pBattle').innerHTML=`<div class="kd${B.surging?' surge':''}" id="kd" style="--tint:${ZONES[B.zone].tint}">
+  document.body.classList.add('kdfull');
+  $('pBattle').innerHTML=`<div class="kd scene${B.surging?' surge':''}" id="kd" style="--tint:${ZONES[B.zone].tint}"><div class="kdhud top">
     <div class="kdtop"><span lang="ja">${ZONES[B.zone].jp}</span><span>${B.sk?'迷い道':`Path · ${B.stage+1} of 4`}</span><span>${B.score.toLocaleString()} pts</span><button type="button" id="kdMode" aria-label="Answer mode">${B.voice?'🎙 Voice':'👆 Tap'}</button><button type="button" id="kdMute" aria-label="Sound">${kdMute?'🔇':'🔊'}</button><button type="button" id="kdQuit">Flee</button></div>
     <div class="kdfoe"><div class="kdname">${esc(f.name)}${f.boss&&f.phase===2?' · enraged':''}</div>
       <div class="bar foe"><i id="kdFoeHp" style="width:${f.hp/f.max*100}%"></i></div>
-      <div class="arena" id="kdArena"><div class="moji${f.boss?' boss':''}" id="kdMoji" lang="ja">${f.glyphs.map((g,i)=>`<span style="--i:${i}">${esc(g)}</span>`).join('')}<b>${esc(f.core)}</b></div></div></div>
+      </div></div>
+    <div class="kdstage"><div class="arena" id="kdArena"><div class="moji${f.boss?' boss':''}" id="kdMoji" lang="ja">${f.glyphs.map((g,i)=>`<span style="--i:${i}">${esc(g)}</span>`).join('')}<b>${esc(f.core)}</b></div></div>
     <p class="kdlog" id="kdLog" role="status"></p>
-    <div id="kdQ"></div>
-    <div class="kdme"><div><small>You</small><div class="bar me"><i id="kdHp" style="width:${B.php/B.max*100}%"></i></div><small id="kdHpN">${B.php} / ${B.max}</small></div>
+    <div id="kdQ"></div></div>
+    <div class="kdhud bot"><div class="kdme"><div><small>You</small><div class="bar me"><i id="kdHp" style="width:${B.php/B.max*100}%"></i></div><small id="kdHpN">${B.php} / ${B.max}</small></div>
       <div><small>Unleash</small><div class="bar ul"><i id="kdUl" style="width:${B.unleash}%"></i></div><button type="button" id="kdUnleash" class="${B.unleash>=100&&!B.surging?'ready':''}"${B.unleash>=100&&!B.surging?'':' disabled'}>Unleash</button></div></div>
-    <p class="note" id="kdCombo">${B.combo>=2?`Combo ×${B.combo}`:''}</p>${B.gear&&B.gear.length?'<div class="gearrow" id="kdGear"></div>':''}
+    <p class="note" id="kdCombo">${B.combo>=2?`Combo ×${B.combo}`:''}</p>${B.gear&&B.gear.length?'<div class="gearrow" id="kdGear"></div>':''}</div>
   </div>`;
   $('kdMute').onclick=()=>{kdMute=!kdMute;ls.set('yomu.kdmute',kdMute?'1':'');$('kdMute').textContent=kdMute?'🔇':'🔊'};
   $('kdQuit').onclick=()=>kdEnd(false,true);
@@ -2156,20 +2207,23 @@ function barrageCard(){
   }
   const x=kdPick();return {x,truth:true,top:x.w,bot:x.m};
 }
-function kdBarrage(n,totalMs,winMs,onDone,frenzy){
+// every card has its own clock (perMs); the fly-away animation doesn't count against you
+function kdBarrage(n,perMs,winMs,onDone,frenzy){
   const cards=[];for(let i=0;i<n;i++)cards.push(barrageCard());
-  const start=Date.now();let i=0,right=0,wrong=0,done=false,timer=null;
-  const end=()=>{if(done)return;done=true;clearTimeout(timer);clearInterval(B.bclk);onDone({right,wrong:frenzy?wrong:wrong+(n-i),ms:Date.now()-start,n})};
+  let i=0,right=0,wrong=0,done=false,timer=null,start=Date.now(),slow=0,total=0;
+  const end=()=>{if(done)return;done=true;clearTimeout(timer);clearInterval(B.bclk);onDone({right,wrong,ms:total,slow,n})};
   const show=()=>{
     if(i>=n){end();return}
-    const c=cards[i];
+    const c=cards[i];start=Date.now();clearTimeout(timer);
+    timer=setTimeout(()=>{if(done||!B)return;const cd=$('bCard');wrong++;slow=Math.max(slow,perMs);total+=perMs;grade(c.x.jp,false);if(!B.missed.some(m=>m.w===c.x.w))B.missed.push(c.x);
+      sfx('miss');if(cd)cd.classList.add('flyl','badc');i++;setTimeout(()=>{if(frenzy&&B.foe.hp<=0){end();return}show()},420)},perMs);
     $('kdQ').innerHTML=`<div class="kdcard foe barrage"><p class="note" style="margin:0">${frenzy?'<b class="mvname">Unleash</b> · every right swipe hits!':'Incoming Barrage! Swipe → if it\'s right, ← if it\'s wrong'}</p>
-      <div class="bar ul" style="margin:6px 0"><i id="bBar" style="width:${Math.max(0,100-(Date.now()-start)/totalMs*100)}%"></i></div>
+      <div class="bar ul" style="margin:6px 0"><i id="bBar" style="width:100%"></i></div>
       <div class="bdots">${cards.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
       <div class="bcard" id="bCard"><span class="btop" lang="${c.ja||c.top.match(/[ぁ-ん一-鿿]/)?'ja':'en'}">${esc(c.top)}</span><span class="beq">${c.ortho?'is written':'='}</span><span class="bbot" lang="${c.ja?'ja':'en'}">${esc(c.bot)}</span></div>
       <div class="bbtn"><button type="button" id="bNo" aria-label="Wrong">✗ Wrong</button><button type="button" id="bYes" aria-label="Right">✓ Right</button></div></div>`;
     const card=$('bCard');let sx=null;
-    const pick=yes=>{if(done)return;const ok=yes===c.truth;if(ok){right++;grade(c.x.jp,true,c.x.r)}else{wrong++;grade(c.x.jp,false);if(!B.missed.some(m=>m.w===c.x.w))B.missed.push(c.x)}
+    const pick=yes=>{if(done||card.dataset.picked)return;card.dataset.picked='1';clearTimeout(timer);const ms=Date.now()-start;slow=Math.max(slow,ms);total+=ms;const ok=yes===c.truth;if(ok){right++;grade(c.x.jp,true,c.x.r)}else{wrong++;grade(c.x.jp,false);if(!B.missed.some(m=>m.w===c.x.w))B.missed.push(c.x)}
       if(frenzy&&ok){const f=B.foe,d=(10+Math.min(B.combo,10))*2;f.hp-=d;B.score+=d;kdSlash(false);kdFloat('-'+d,'dmg');kdBars();sfx('slash')}else sfx(ok?'dodge':'miss');
       card.classList.add(yes?'flyr':'flyl',ok?'okc':'badc');i++;setTimeout(()=>{if(frenzy&&B.foe.hp<=0){end();return}show()},ok?170:420)};
     card.addEventListener('pointerdown',e=>{sx=e.clientX;try{card.setPointerCapture(e.pointerId)}catch(_){}});
@@ -2177,8 +2231,8 @@ function kdBarrage(n,totalMs,winMs,onDone,frenzy){
     card.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>60)pick(dx>0);else card.style.transform=''});
     $('bYes').onclick=()=>pick(true);$('bNo').onclick=()=>pick(false);
   };
-  clearInterval(B.bclk);B.bclk=setInterval(()=>{const b=document.getElementById('bBar');if(b)b.style.width=Math.max(0,100-(Date.now()-start)/totalMs*100)+'%'},100);
-  timer=setTimeout(end,totalMs);show();
+  clearInterval(B.bclk);B.bclk=setInterval(()=>{const b=document.getElementById('bBar'),cd=document.getElementById('bCard');if(b&&cd&&!cd.dataset.picked)b.style.width=Math.max(0,100-(Date.now()-start)/perMs*100)+'%'},80);
+  show();
 }
 function kdFoeTurn(){
   if(!B)return;const f=B.foe;B.phase='foe';kdGearRow();
@@ -2194,11 +2248,11 @@ function kdFoeTurn(){
       kdAsk(kdQuestion('word',3),'foe',{kaeshi:win,total:KDV.dodge},(ok,ms)=>{const q=B.q;
         if(ok&&ms<=win){grade(q.x.jp,true,q.x.r);kdCounter(1)}else if(ok){grade(q.x.jp,true,q.x.r);B.dodges++;B.right++;sfx('dodge');kdFloat('Sidestep','dodge');kdLog('Sidestep: right, but faster counters.')}
         else{grade(q.x.jp,false);kdHurt(hit,`${q.x.w} = ${q.x.r}: ${q.x.m}`)}after()});return}
-    const n=f.boss&&f.phase===2?6:5,total=Math.round((f.boss&&f.phase===2?8500:9500)*zs),win=Math.round((f.boss&&f.phase===2?5200:6200)*zs*(B.mods.fox?1.2:1)*(B.mirror?1.3:1));
+    const n=f.boss&&f.phase===2?6:5,per=Math.round((f.boss&&f.phase===2?2600:3000)*zs),win=Math.round((f.boss&&f.phase===2?1500:1800)*zs*(B.mods.fox?1.2:1)*(B.mirror?1.3:1));
     kdLog('Barrage! Swipe each card.');
-    kdBarrage(n,total,win,res=>{
+    kdBarrage(n,per,win,res=>{
       B.right+=res.right;B.wrong+=res.wrong;
-      if(!res.wrong&&res.ms<=win)kdCounter(res.n);
+      if(!res.wrong&&res.slow<=win)kdCounter(res.n);
       else if(!res.wrong){B.dodges++;sfx('dodge');kdFloat('Sidestep','dodge');kdLog('All dodged! Faster to counter.')}
       else kdHurt(Math.round(hit*Math.min(1,.35+res.wrong*.3)),`${res.wrong} card${res.wrong>1?'s':''} got through.`);
       after()});
@@ -2212,7 +2266,7 @@ function kdUnleash(){
   if(!B||B.unleash<100||B.surging||B.phase!=='you')return;
   B.surging=true;B.phase='frenzy';B.unleash=0;if(B.moveFinish)B.moveFinish=()=>{};sfx('unleash');kdFloat('UNLEASH','title');$('kd').classList.add('surge');kdBars();
   kdLog('Unleashed! Every right swipe hits.');
-  kdBarrage(12,KD.unleashSecs*1000,0,res=>{if(!B)return;B.surging=false;const k=$('kd');if(k)k.classList.remove('surge');B.right+=res.right;B.wrong+=res.wrong;
+  kdBarrage(12,1800,0,res=>{if(!B)return;B.surging=false;const k=$('kd');if(k)k.classList.remove('surge');B.right+=res.right;B.wrong+=res.wrong;
     kdLog(`Unleash fades: ${res.right} hits.`);kdBars();setTimeout(()=>{if(!B)return;if(B.foe.hp<=0){kdFoeDown();return}B.turn++;kdFoeTurn()},900)},true);
 }
 
@@ -2228,7 +2282,7 @@ function kdFoeDown(){
   setTimeout(()=>{if(!B)return;if(f.boss||B.sk){kdEnd(true);return}B.stage++;B.php=Math.min(KD.hp,B.php+10);kdNextFoe(false)},1500);
 }
 function kdEnd(won,fled){
-  if(!B)return;clearTimeout(B.surgeT);
+  if(!B)return;clearTimeout(B.surgeT);document.body.classList.remove('kdfull');
   if(B.sk){const sk=B.sk,php=B.php,score=B.score,boss=B.foe&&B.foe.boss,voice=B.voice,missed=B.missed;if(voice)setTyping(false);const res=won?awardSession('battle',score):null;B=null;setBox();
     if(fled){sk.onFlee(php);return}
     if(!won){sk.onEnd(false,0,score);return}
