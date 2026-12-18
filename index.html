@@ -144,6 +144,112 @@ ruby.kn rt{visibility:hidden}ruby.kn{cursor:pointer}ruby.kn.peek rt{visibility:v
 .mgrid .mbad{border:2px solid var(--red);animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .blank{color:var(--red);font-weight:700}
+.kd{--tint:#2a2033;--kdbg:#14111a;--kdink:#f3efe8;--kdmute:#a39fae;--kdok:#5fd38d;background:radial-gradient(120% 80% at 50% 20%,var(--tint) 0%,var(--kdbg) 60%);color:var(--kdink);border-radius:20px;padding:12px 14px 14px;margin:4px -4px 0;position:relative;overflow:hidden;transition:box-shadow .2s}
+.kd .note{color:var(--kdmute)}
+.kd.surge{box-shadow:inset 0 0 0 2px #ff6a3d,inset 0 0 40px rgba(255,106,61,.45);animation:surgebg 1.2s ease-in-out infinite alternate}
+@keyframes surgebg{from{background:radial-gradient(120% 80% at 50% 20%,#3a2030 0%,var(--kdbg) 60%)}to{background:radial-gradient(120% 80% at 50% 20%,#53261f 0%,var(--kdbg) 60%)}}
+.kd.hurt::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 60px rgba(210,58,36,.85);pointer-events:none;animation:fadeout .45s forwards}
+@keyframes fadeout{to{opacity:0}}
+.kdtop{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--kdmute)}.kdtop span:first-child{margin-right:auto}
+.kdtop button{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid #3b3446;background:transparent;color:var(--kdink);font-size:12px}
+.kdname{font-weight:700;font-size:14px;margin-top:6px;letter-spacing:.02em}
+.bar{height:8px;border-radius:999px;background:#2c2735;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;border-radius:999px;transition:width .35s ease}
+.bar.foe i{background:linear-gradient(90deg,#b23cff,#ff4d6d)}.bar.me i{background:linear-gradient(90deg,#3ddc84,#9be15d)}.bar.ul i{background:linear-gradient(90deg,#ff9f1c,#ff4d1c)}
+.arena{position:relative;height:170px;display:flex;align-items:center;justify-content:center}
+.moji{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+.moji b{font-size:68px;font-weight:700;color:#fff;text-shadow:3px 0 #ff2d55,-3px 0 #18e0ff;animation:glitch 1.6s steps(1) infinite;z-index:1}
+.moji span{position:absolute;font-size:22px;color:#cfc8de;opacity:.55;left:50%;top:50%;transform:rotate(calc(var(--i)*60deg)) translate(58px) rotate(calc(var(--i)*-60deg));animation:orbit 6s linear infinite;animation-delay:calc(var(--i)*-1s)}
+.moji.boss b{font-size:86px;text-shadow:4px 0 #ff2d55,-4px 0 #18e0ff,0 0 24px rgba(255,77,109,.6)}
+.moji.boss span{font-size:26px;opacity:.75}
+.moji.rage b{animation:glitch .5s steps(1) infinite}.moji.rage span{animation-duration:2.2s;color:#ff8a8a}
+@keyframes glitch{0%,100%{transform:translate(0,0);clip-path:inset(0 0 0 0)}10%{transform:translate(-3px,1px);clip-path:inset(10% 0 55% 0)}12%{transform:translate(3px,-1px);clip-path:inset(60% 0 5% 0)}14%{transform:translate(0,0);clip-path:inset(0 0 0 0)}61%{transform:skewX(8deg)}63%{transform:skewX(0)}}
+@keyframes orbit{from{transform:rotate(calc(var(--i)*60deg)) translate(58px) rotate(calc(var(--i)*-60deg))}to{transform:rotate(calc(var(--i)*60deg + 360deg)) translate(58px) rotate(calc(var(--i)*-60deg - 360deg))}}
+.slash{position:absolute;left:10%;right:10%;top:50%;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,#fff,transparent);transform:rotate(-24deg) scaleX(0);animation:slash .32s ease-out forwards;box-shadow:0 0 14px #fff}
+.slash.crit{height:6px;background:linear-gradient(90deg,transparent,#ffd34d,#fff,transparent);box-shadow:0 0 22px #ffb703}
+@keyframes slash{0%{transform:rotate(-24deg) scaleX(0);opacity:1}70%{transform:rotate(-24deg) scaleX(1);opacity:1}100%{transform:rotate(-24deg) scaleX(1);opacity:0}}
+.kdfloat{position:absolute;left:50%;top:38%;transform:translate(-50%,0);font-weight:800;font-size:26px;pointer-events:none;animation:floatup 1.2s ease-out forwards;white-space:nowrap;z-index:3}
+.kdfloat.dmg{color:#fff}.kdfloat.crit{color:#ffd34d;font-size:32px;text-shadow:0 0 12px rgba(255,183,3,.7)}.kdfloat.miss{color:#a39fae}.kdfloat.dodge{color:#7fdcff}
+.kdfloat.title{top:6%;font-size:20px;letter-spacing:.08em;color:#ffb3c1}
+.kdfloat.stamp{top:30%;font-size:54px;color:#ff4d4d;border:4px solid #ff4d4d;border-radius:10px;padding:0 10px;animation:stamp 1.2s ease-out forwards;font-family:serif}
+@keyframes floatup{0%{transform:translate(-50%,10px) scale(.8);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
+@keyframes stamp{0%{transform:translate(-50%,0) scale(2.2) rotate(-12deg);opacity:0}18%{transform:translate(-50%,0) scale(1) rotate(-8deg);opacity:1}80%{opacity:1}100%{transform:translate(-50%,0) scale(1) rotate(-8deg);opacity:0}}
+.kdlog{min-height:22px;font-size:14px;margin:2px 0 8px;color:#e9e3f5}
+.kdcard{background:rgba(255,255,255,.06);border:1px solid #3b3446;border-radius:16px;padding:10px 12px}
+.kdcard.foe{border-color:#ff4d6d;box-shadow:0 0 0 1px rgba(255,77,109,.3),0 0 24px rgba(255,77,109,.18)}
+.kdbox{background:#211c29;border-color:#4a4256;color:var(--kdink);min-height:60px;margin-top:6px}.kdbox .state{color:var(--kdmute)}
+.kdprompt{font-size:34px;text-align:center;margin:4px 0 10px;font-weight:600}
+.incoming{position:relative;height:132px;display:flex;align-items:center;justify-content:center;margin:4px 0 8px;overflow:hidden;border-radius:12px}
+.incoming span{font-size:30px;font-weight:700;z-index:1;text-align:center;padding:0 8px}
+.ring{position:absolute;width:92px;height:92px;border-radius:50%;border:4px solid var(--kdok)}
+.kdch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kdch button{min-height:54px;border-radius:14px;border:1px solid #4a4256;background:#211c29;color:var(--kdink);font-size:16px;padding:6px 8px;line-height:1.3}
+.kdch button[lang=ja]{font-size:20px}
+.kdch button.okb{border:2px solid var(--kdok);background:rgba(95,211,141,.18)}.kdch button.bad{border:2px solid #ff4d6d;background:rgba(255,77,109,.18)}
+.kdme{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;font-size:12px;color:var(--kdmute)}
+.kdme button{width:100%;min-height:38px;margin-top:4px;border-radius:999px;border:1px solid #4a4256;background:transparent;color:#6c6478;font-weight:700}
+.kdme button.ready{color:#fff;border-color:#ff6a3d;background:linear-gradient(90deg,#ff6a3d,#ff2d55);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 18px rgba(255,106,61,.8)}}
+#kdCombo{margin:6px 0 0;color:#ffd34d;font-weight:700;min-height:18px}
+.scroll{background:linear-gradient(#fbf6ea,#f3ead3);color:#2a2118;border-radius:18px;padding:18px 16px;border:1px solid #e4d6b4;text-align:center}
+.scroll .note{color:#7b6a52}.scroll .pstats{text-align:left;color:#7b6a52}.scroll .pstats b{color:#2a2118}.scroll .miss{text-align:left}
+.grade{font-size:84px;font-weight:800;line-height:1;margin:6px 0;font-family:serif}.gS{color:#c8102e}.gA{color:#d35400}.gB{color:#2e7d32}.gC{color:#1565c0}.gD{color:#555}
+@media (prefers-reduced-motion:reduce){.moji b,.moji span,.kd.surge,.kdme button.ready{animation:none}}
+
+#toasts{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;width:min(92vw,420px);pointer-events:none}
+.toast{background:#17171a;color:#fff;border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:toastin .3s ease-out}
+.toast.ema{background:linear-gradient(90deg,#7a3e14,#b8641f)}.toast.big{background:linear-gradient(90deg,var(--redink),var(--red))}
+.toast.out{opacity:0;transform:translateY(8px);transition:all .35s}
+@keyframes toastin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.prof{border:1px solid var(--line);border-radius:18px;padding:14px;margin:8px 0 6px}
+.rk{display:flex;align-items:center;gap:12px}.rk>span:last-child{display:flex;flex-direction:column;flex:1;min-width:0}.rk small{color:var(--mute);font-size:12px}
+.emb{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff;background:var(--rc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 25%,transparent)}
+.rk.big .emb{width:58px;height:58px;font-size:20px}.rk.big b{font-size:20px}.ttl{color:var(--redink)!important;font-weight:700}
+.ema{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:6px 0;font-size:14px}.ema small{color:var(--mute)}.ema .pbar{grid-column:1/3;height:6px}
+.ema.done span:first-child{text-decoration:line-through;color:var(--mute)}.ema.done small{color:var(--ok);font-weight:700}
+.hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.hub button{min-height:48px;border-radius:12px;font-weight:700}
+.road{margin:6px 0}.road summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
+.ki{border-top:1px dashed currentColor;border-bottom:1px dashed currentColor;padding:10px 0;margin:10px 0;opacity:.95}.ki>b{font-size:20px}.ki small{opacity:.75}.ki .rk{margin-top:8px;text-align:left}
+.rankup{text-align:center;padding:20px 8px}
+.burst{position:relative;width:150px;height:150px;margin:10px auto;display:flex;align-items:center;justify-content:center;animation:burst 1s cubic-bezier(.2,1.4,.4,1)}
+.burst::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--rc) 0 10deg,transparent 10deg 30deg);animation:spin 14s linear infinite;opacity:.85}
+.burst::after{content:'';position:absolute;inset:20%;border-radius:50%;background:var(--rc);box-shadow:0 0 0 6px var(--bg)}
+.burst span{position:relative;z-index:1;font-size:44px;font-weight:800;color:#fff}
+@keyframes burst{from{transform:scale(.2) rotate(-90deg);opacity:0}to{transform:scale(1);opacity:1}}@keyframes spin{to{rotate:360deg}}
+.trial{border:2px solid var(--ink);border-radius:18px;padding:14px;margin-top:8px}
+.shrine{margin-top:6px}.swtop{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.ground{position:relative;height:190px;border-radius:16px;overflow:hidden;background:linear-gradient(#e9dfc9,#d8c9a6);border:1px solid #cdbb92}
+.leaf{position:absolute;width:24px;height:16px;border-radius:0 70% 0 70%;background:hsl(var(--h) 80% 45%);transform:rotate(var(--r));box-shadow:inset -2px -2px 0 rgba(0,0,0,.15)}
+.leaf.soaked{background:hsl(var(--h) 45% 26%);box-shadow:0 0 0 2px rgba(40,80,160,.35)}
+.leaf.now{outline:3px solid #fff;outline-offset:2px;animation:wiggle .8s ease-in-out infinite}
+@keyframes wiggle{50%{transform:rotate(calc(var(--r) + 14deg)) scale(1.15)}}
+.torii{position:absolute;right:14px;bottom:10px;width:64px;height:58px;border-top:8px solid #c0392b;border-radius:4px}.torii::before,.torii::after{content:'';position:absolute;top:6px;width:6px;height:52px;background:#c0392b}.torii::before{left:8px}.torii::after{right:8px}
+.shrine.clean{text-align:center;padding:30px 10px}
+.swq{margin-top:10px}
+.codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
+.codex button{aspect-ratio:1;min-height:0;padding:0;font-size:20px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--mute)}
+.codex .k0{opacity:.45}.codex .k1{background:var(--bg);color:var(--ink);border-color:var(--ink)}.codex .k2{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cxentry{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+.cxcard{background:var(--bg);color:var(--ink);border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
+.cxk{font-size:84px;text-align:center;margin:0;line-height:1.2}
+.route{position:relative;margin:14px 0;padding-left:8px}
+.stop{display:flex;align-items:center;gap:12px;padding:10px 0;position:relative}.stop>span:nth-child(2){flex:1;display:flex;flex-direction:column}.stop small{color:var(--mute)}
+.stop .dot{flex:none;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;border:2px solid var(--line);background:var(--panel)}
+.stop.done .dot{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stop.here .dot{border-color:var(--red);color:var(--red);box-shadow:0 0 0 6px var(--redsoft);animation:pulse 1.6s ease-in-out infinite}
+.stop.locked{opacity:.45}.stop:not(:last-child)::after{content:'';position:absolute;left:25px;top:62px;height:calc(100% - 52px);border-left:2px dashed var(--line)}
+.stop button{min-height:40px}
+.hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.hrow b{width:2em}.hrow span{flex:1}.hrow small{color:var(--mute)}.hrow.got b{color:var(--red)}.hrow button{min-height:36px}
+@media (prefers-reduced-motion:reduce){.burst,.leaf.now,.stop.here .dot,.toast{animation:none}}
+
+.tale{margin-top:6px}.taletop{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.taletop span{margin-right:auto}.taletop button{min-height:34px;font-size:13px}
+.lines{display:flex;flex-direction:column;gap:8px}
+.tline{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg);cursor:pointer}
+.tline.cur{border-color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.spk{display:inline-block;font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;margin-bottom:2px}
+.tj{font-size:19px;line-height:2.1;margin:0}.ten{margin:0;font-size:14px;color:var(--mute)}.ten.hidden{font-size:12px;opacity:.6}
+.tq{border-top:2px solid var(--ink);margin-top:14px;padding-top:10px}
+.quill{width:40px;height:40px;margin:30px auto 10px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--red);animation:spin 1s linear infinite}
+
+.oen{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
 pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -151,7 +257,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.9</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v6.2</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -304,13 +410,21 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <section id="playView" class="hide">
   <div id="pMenu">
     <h1>Play</h1>
-    <div id="pProg"></div>
+    <div id="pProfile"></div>
+    <details class="road"><summary>Road to N2 · details</summary><div id="pProg"></div></details>
     <p class="note" id="pBank"></p>
     <div id="pGames"></div>
     <p class="note" style="margin-top:14px">Match and Word Recall use only JLPT N5–N2 words. The reading section of the test is practised in Read → Quiz a text. Say It uses your saved lines. Grammar Recall uses grammar from your breakdowns. What you miss comes back sooner.</p>
   </div>
   <div id="pPlace" class="hide"></div>
   <div id="pMatch" class="hide"></div>
+  <div id="pBattle" class="hide"></div>
+  <div id="pTrial" class="hide"></div>
+  <div id="pSweep" class="hide"></div>
+  <div id="pCodex" class="hide"></div>
+  <div id="pJourney" class="hide"></div>
+  <div id="pHenro" class="hide"></div>
+  <div id="pStory" class="hide"></div>
   <div id="pGame" class="hide">
     <div class="gbar"><span><b id="gName"></b><small id="gCount"></small></span><span class="gsc"><b id="gScore">0</b><small id="gStreak"></small></span></div>
     <div class="prog clock" id="gProgWrap"><i id="gProg"></i></div>
@@ -361,13 +475,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v5.9.</p>
+  <p id="updNote" class="note">You're on Yomu v6.2.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='5.9';
+const VERSION='6.2';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -488,6 +602,7 @@ function onTail(){
   if(tab==='watch'&&wStage==='quiz')quizHear(m?tail.slice(0,m.index):tail);
   if(tab==='play'&&G){if(G.speaking){liveTail='';renderBox()}else if(G.state==='q')scheduleCheck()}
   if(tab==='conv'&&C){if(C.speaking){liveTail='';renderBox()}else scheduleConv()}
+  if(tab==='play'&&typeof B!=='undefined'&&B&&B.voice&&B.qActive)scheduleKd();
   clearTimeout(cmdTimer);
   if(m)cmdTimer=setTimeout(fireCmd,canon(m[1])==='fix'?1400:700);
 }
@@ -509,13 +624,15 @@ function fireCmd(){
   renderBox();
   if(tab==='play'&&G&&G.state==='q')scheduleCheck();
   if(tab==='conv'&&C)scheduleConv();
+  if(tab==='play'&&typeof B!=='undefined'&&B&&B.voice&&B.qActive)scheduleKd();
 }
 // boxes
-const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]},conv:{el:'convBox',segs:[],fixes:[]}};
-function setBox(){box=tab==='conv'&&C&&(C.stage==='gate'||C.stage==='mine')&&!C.speaking?boxes.conv:tab==='play'&&G&&G.state==='q'&&!G.speaking?boxes.game:tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'&&readMode!=='quiz'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
+const boxes={setup:{el:'setupBox',segs:[],fixes:[]},read:{el:'readBox',segs:[],fixes:[]},cap:{el:'capBox',segs:[],fixes:[]},retell:{el:'retellBox',segs:[],fixes:[]},learn:{el:'learnBox',segs:[],fixes:[]},game:{el:'gBox',segs:[],fixes:[]},conv:{el:'convBox',segs:[],fixes:[]},kd:{el:'kdBox',segs:[],fixes:[]}};
+function setBox(){box=tab==='play'&&typeof B!=='undefined'&&B&&B.voice&&B.qActive?boxes.kd:tab==='conv'&&C&&(C.stage==='gate'||C.stage==='mine')&&!C.speaking?boxes.conv:tab==='play'&&G&&G.state==='q'&&!G.speaking?boxes.game:tab==='learn'&&learnStage==='input'?boxes.learn:tab==='watch'&&wStage==='setup'?boxes.setup:tab==='read'&&readStage==='input'&&readMode!=='quiz'?boxes.read:tab==='watch'&&wStage==='capture'?boxes.cap:tab==='watch'&&wStage==='retell'&&!retellDone?boxes.retell:null;liveTail='';renderBox()}
 function renderBox(){
   for(const k in boxes){
     const b=boxes[k],el=$(b.el),on=box===b&&typing&&running;
+    if(!el)continue; // e.g. the Kotodama voice box only exists during a battle
     el.classList.toggle('live',on);el.querySelector('.state').textContent=on?'Typing…':running?'Paused (tap Type)':'Mic off';
     el.querySelector('.txt').innerHTML=esc(b.segs.join(''))+(box===b&&liveTail?`<span class="tail">${esc(liveTail)}</span>`:'');
     el.querySelector('.chips').innerHTML=b.fixes.map(f=>`<span class="chip">訂正: ${esc(f)}</span>`).join('');
@@ -781,6 +898,7 @@ function pool(){
 let stats=jget('yomu.stats',{});const saveStats=()=>ls.set('yomu.stats',JSON.stringify(stats));
 const BOX_DAYS=[0,1,2,4,8,16];
 function grade(jp,ok,r){const now=Date.now(),had=!!stats[jp],st=stats[jp]||{b:0,d:0};
+  if(ok&&jp.startsWith('w:')&&typeof KC!=='undefined'){for(const ch of jp.slice(2))if(KJ.test(ch))KC[ch]=(KC[ch]||0)+1;saveKC()}
   // right answers before a line/word is due don't push it further out (no cramming credit); misses always reset it
   if(!(ok&&had&&st.d>now)){st.b=ok?Math.min(5,st.b+1):0;st.d=now+BOX_DAYS[st.b]*864e5}
   if(r)st.r=r;delete st.p;stats[jp]=st;saveStats();if(typeof furiDirty!=='undefined')furiDirty=true}
@@ -794,8 +912,10 @@ let best=jget('yomu.best',{});
 // The scoring changed (endless runs, the clock, the clean bonus), so old best scores are wiped once.
 if(ls.get('yomu.bestReset','')!=='3.4'){best={};ls.set('yomu.best','{}');ls.set('yomu.bestReset','3.4')}
 const GAMES={ // ordered by how much they help on the JLPT
+  battle:{name:'Kotodama 言霊',desc:'Battle the Mojibake: answer to strike, answer fast to counter. Silent.',sec:'JLPT practice'},
   match:{name:'Match',desc:'Silent JLPT practice: meanings, kanji reading, 表記, vocab questions, listening. 3 lives',sec:'JLPT practice'},
   vocab:{name:'Word Recall',desc:'See the meaning, say the word. 3 lives; 5 in a row wins one back',sec:'JLPT practice'},
+  story:{name:'Monogatari 物語',desc:'An adventure in Japanese at your level: read, answer, choose what happens',sec:'JLPT practice'},
   gram:{name:'Grammar Recall',desc:'Make your own sentence with a grammar point. 3 lives',sec:'JLPT practice'},
   say:{name:'Say It',desc:'See the English, say the Japanese line. 15–25 s each, until you miss',sec:'Speaking'}
 };
@@ -804,14 +924,14 @@ function renderPlay(){
   if(!G){pShow('menu')}
   const P=pool();
   $('pBank').textContent=`${P.length} saved line${P.length===1?'':'s'} · ${dueCount(P)} due for Say It`;
-  renderProgress();
+  renderProfile();renderProgress();
   const vp=vocabPool(),now=Date.now(),vdue=vp.filter(x=>!stats[x.jp]||stats[x.jp].d<=now).length;
-  const sub={match:'Silent JLPT practice: meanings · kanji reading · 表記 · vocab · listening (headphones)',vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
+  const sub={story:ST?`Chapter ${ST.chapter} · ${ST.name}: continue your tale`:'An adventure in Japanese at your level (needs internet)',battle:`Battle with your words · best ${kdBest.best.toLocaleString()} · ${kdBest.paths} Paths cleared`,match:'Silent JLPT practice: meanings · kanji reading · 表記 · vocab · listening (headphones)',vocab:`${vdue} due · ${newLeft()} new today (N${currentLevel()})`,gram:`${gramPool().length} grammar points from your breakdowns`};
   let lastSec='';
-  $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>(g.sec!==lastSec?(lastSec=g.sec,`<h3 style="margin:16px 0 0">${esc(g.sec)}</h3>`):'')+`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span><em>Best<b>${(best[k]||0).toLocaleString()}</b></em></button>`).join('');
+  $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>(g.sec!==lastSec?(lastSec=g.sec,`<h3 style="margin:16px 0 0">${esc(g.sec)}</h3>`):'')+`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span>${k==='story'?'':`<em>Best<b>${(k==='battle'?kdBest.best:(best[k]||0)).toLocaleString()}</b></em>`}</button>`).join('');
   $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
 }
-function pShow(w){$('pMatch').classList.toggle('hide',w!=='match');$('pPlace').classList.toggle('hide',w!=='place');$('pMenu').classList.toggle('hide',w!=='menu');$('pGame').classList.toggle('hide',w!=='game');$('pEnd').classList.toggle('hide',w!=='end')}
+function pShow(w){const P={battle:'pBattle',match:'pMatch',place:'pPlace',menu:'pMenu',game:'pGame',end:'pEnd',trial:'pTrial',sweep:'pSweep',codex:'pCodex',journey:'pJourney',henro:'pHenro',story:'pStory'};for(const k in P){const e=$(P[k]);if(e)e.classList.toggle('hide',w!==k)}window.scrollTo({top:0})}
 function leavePlay(){
   if(!G)return;
   if(G.kind==='speed'&&G.state!=='end'){clearInterval(G.tick);clearTimeout(G.auto);G=null;pShow('menu')}
@@ -836,6 +956,8 @@ function speak(text){
 // Word Recall lives: lose one per miss; 5 right in a row wins one back (up to 3).
 const VOCAB_LIVES=3,VOCAB_REGEN=5;
 function startGame(kind){
+  if(kind==='story'){openStory();return}
+  if(kind==='battle'){startKotodama();return}
   if(kind==='match'){startMatch();return}
   if(kind==='vocab'&&!ls.get('yomu.placed','')){startPlacement();return}
   const all=kind==='vocab'?vocabPool():kind==='gram'?gramPool():pool();
@@ -1082,7 +1204,7 @@ function answerG(i,shown){
   clearTimeout(G.timer);clearInterval(G.clk);if(G.state!=='q')return;G.state='a';setBox();
   const q=G.cur,x=q.x,ok=!shown&&G.opts[i]&&G.opts[i].ans;
   if(G.intro){ // learned a new word: it comes back for recall in 3 questions
-    stats[x.jp]={b:0,d:Date.now(),r:x.r};saveStats();useNew();
+    stats[x.jp]={b:0,d:Date.now(),r:x.r};saveStats();useNew();if(!shown)emit('newword');
     G.queue.splice(Math.min(3,G.queue.length),0,{x:{...x,isNew:false},retried:false});
     $('gResult').innerHTML=`<div class="verdict ok">✓ ${shown?'Seen':'Learned'}. It comes back in a few questions.</div>`;
     const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},1100);$('gNext').classList.remove('hide');return}
@@ -1096,11 +1218,13 @@ function answerG(i,shown){
   let pts=0;
   let lifeNote='';
   if(G.kind==='vocab'||G.kind==='gram'){
+    if(ok&&!hinted&&G.kind==='vocab')emit('cleanStreak',G.streak+1);
     if(ok&&!hinted){G.regen++;if(G.regen>=VOCAB_REGEN&&G.lives<VOCAB_LIVES){G.lives++;G.regen=0;lifeNote=' · +1 life ♥'}}
     else if(!ok){G.lives--;G.regen=0;
       // a missed word comes back 3 questions later, while it's still fresh
       if(G.lives>0)G.queue.splice(Math.min(3,G.queue.length),0,{x,retried:true});}
   }
+  if(ok&&G.kind==='say')emit('sayRight');
   if(ok){if(!hinted){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak)}G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):hinted?(G.hint2?25:50):(G.used?100:150);G.score+=pts}
   else{G.streak=0;if(!G.missed.some(m=>m.jp===x.jp))G.missed.push(x);if(G.kind!=='speed'&&!((G.kind==='vocab'||G.kind==='gram')&&G.lives>0))G.over=true}
   G.done++;scoreUI();
@@ -1127,17 +1251,19 @@ function scoreUI(){$('gScore').textContent=G.score.toLocaleString();$('gStreak')
 function endGame(){
   if(!G)return;clearInterval(G.tick);clearInterval(G.clk);clearTimeout(G.auto);clearTimeout(G.timer);try{speechSynthesis.cancel()}catch(e){}
   G.state='end';const k=G.kind,isBest=G.score>(best[k]||0);if(isBest){best[k]=G.score;ls.set('yomu.best',JSON.stringify(best))}
-  pShow('end');
+  pShow('end');G.res=awardSession(k,G.score);
   $('eTitle').textContent=GAMES[k].name+(isBest&&G.score?' · New best!':'');
   $('eScore').textContent=G.score.toLocaleString();
   $('eNote').textContent=k==='speed'?`${G.correct} right in 60 seconds · best streak ${G.bestStreak} · best score ${(best[k]||0).toLocaleString()}`:k==='vocab'||k==='gram'?`${G.correct} right · best streak ${G.bestStreak} · best score ${(best[k]||0).toLocaleString()}`:`${G.correct} in a row · best score ${(best[k]||0).toLocaleString()}`;
   $('eMiss').innerHTML=G.missed.length?`<li style="border:0;padding-bottom:0"><b>${k==='speed'||k==='vocab'||k==='gram'?'Practise these':'The one that got you'}</b></li>`+G.missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts,true)}</span><small>${esc(x.en)}</small></li>`).join(''):'';
+  $('eMiss').insertAdjacentHTML('beforebegin','');let kiEl=$('eKi');if(!kiEl){kiEl=document.createElement('div');kiEl.id='eKi';$('eNote').after(kiEl)}kiEl.innerHTML=sessionHtml(G.res);
   consume();
 }
 $('gHint').onclick=hintG;$('gShow').onclick=()=>{if(G&&G.state==='q'&&!G.fixing)answerG(-1,true)};$('gNext').onclick=()=>{if(!G)return;if(G.state==='q'&&G.compose){gramSubmit();return}if(G.state==='a')nextG()};
 $('gQuit').onclick=()=>{if(!G)return;if(G.kind==='speed'||G.done)endGame();else{leavePlay();G=null;renderPlay()}};
 $('eAgain').onclick=()=>startGame(G?G.kind:'say');$('eBack').onclick=()=>{G=null;renderPlay()};
 function playCmd(cmd){
+  if(typeof B!=='undefined'&&B&&B.voice){kdCmd(cmd);return}
   if(!G)return;
   if(G.state==='q'&&G.kind==='gram'&&G.compose&&cmd==='done'){gramSubmit();return}
   if(G.state==='q'&&G.fixing&&(cmd==='answer'||cmd==='next'))return;
@@ -1206,7 +1332,7 @@ function placeAns(know){
   if(PL.i<10){renderPlace();return}
   PL.done.push({lv:PL.lv,known:PL.known});
   if(PL.known>=8){markLevelKnown(PL.lv);if(PL.lv>2){PL.lv--;PL.i=0;PL.known=0;PL.list=shuffle(JW.filter(j=>j.l===PL.lv)).slice(0,10);renderPlace();return}}
-  ls.set('yomu.placed','1');
+  ls.set('yomu.placed','1');if(typeof META!=='undefined'&&META)placementRankSync();
   const marked=PL.done.filter(d=>d.known>=8).map(d=>'N'+d.lv);
   $('pPlace').innerHTML=`<h1>You'll start at N${currentLevel()}</h1>
     <p>${marked.length?`Marked ${marked.join(' and ')} as known. Those words come back now and then to make sure.`:'Starting from the beginning.'}</p>
@@ -1280,7 +1406,7 @@ function renderRQ(){
     ${q.picked>=0?`<p style="margin:8px 0 0"><b>${q.picked===q.answer?'✓ Right.':'✗ The answer is '+(q.answer+1)+'.'}</b> ${esc(q.explain)}</p>`:''}</div>`).join('')+
     (done===RQ.qs.length?`<div class="verdict ${right/RQ.qs.length>=.6?'ok':'no'}" style="margin-top:12px">${right} of ${RQ.qs.length} right</div><p class="note">N2 reading usually needs about 60% or more.</p>`:'');
   $('rqOut').querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const q=RQ.qs[+b.dataset.rq];if(q.picked>=0)return;q.picked=+b.dataset.k;
-    if(RQ.qs.every(x=>x.picked>=0)&&!RQ.logged){RQ.logged=true;rqlog.push({ts:Date.now(),right:RQ.qs.filter(x=>x.picked===x.answer).length,total:RQ.qs.length});ls.set('yomu.rqlog',JSON.stringify(rqlog))}
+    if(RQ.qs.every(x=>x.picked>=0)&&!RQ.logged){RQ.logged=true;rqlog.push({ts:Date.now(),right:RQ.qs.filter(x=>x.picked===x.answer).length,total:RQ.qs.length});{const rr=RQ.qs.filter(x=>x.picked===x.answer).length/RQ.qs.length;if(rr>=.6)emit('quiz60');const res=awardSession('quiz',rr*1500);if(res)toast(`+${res.ki} Ki${res.notes.length?' · '+res.notes.join(' · '):''}`)}ls.set('yomu.rqlog',JSON.stringify(rqlog))}
     renderRQ()});
 }
 
@@ -1372,8 +1498,9 @@ function matchPick(w,btn){
 }
 function matchEnd(){
   if(!M)return;clearInterval(M.kclk);try{speechSynthesis.cancel()}catch(e){}const isBest=M.score>(best.match||0);if(isBest){best.match=M.score;ls.set('yomu.best',JSON.stringify(best))}
+  const res=awardSession('match',M.score);
   $('pMatch').innerHTML=`<h1>Match${isBest&&M.score?' · New best!':''}</h1><p class="big">${M.score.toLocaleString()}</p>
-    <p class="note">${M.right} matched · ${M.round} round${M.round===1?'':'s'} · best score ${(best.match||0).toLocaleString()}</p>
+    <p class="note">${M.right} matched · ${M.round} round${M.round===1?'':'s'} · best score ${(best.match||0).toLocaleString()}</p>${sessionHtml(res)}
     ${M.missed.length?`<ul class="miss"><li style="border:0;padding-bottom:0"><b>Practise these</b></li>${M.missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts,true)}</span><small>${esc(x.m)}</small></li>`).join('')}</ul>`:''}
     <div class="row"><button type="button" class="go" id="mAgain">Play again</button><button type="button" id="mBack" style="flex:1;min-height:54px">All games</button></div>`;
   M=null;$('mAgain').onclick=startMatch;$('mBack').onclick=()=>{pShow('menu');renderPlay()};
@@ -1461,7 +1588,7 @@ function kanjiCheck(v){
   if(!t){$('mStatus').textContent='Type the reading first.';return}
   if(!/^[ぁ-ゖー]+$/.test(t)){$('mStatus').textContent='Type it in hiragana (kana keyboard), not kanji or romaji.';return}
   const ok=[x.r,...(x.alt||[])].some(r=>hiraOf(r)===t);
-  M.typed=t;kanjiAnswer(ok,false);
+  M.typed=t;if(ok)emit('kanjiMem');kanjiAnswer(ok,false);
 }
 function kanjiAnswer(ok,choice){
   const x=M.kset[M.ki];if(M.kdone)return;M.kdone=true;clearInterval(M.kclk);let msg;
@@ -1620,7 +1747,7 @@ function renderTest(msg){
 }
 function testAnswer(i){
   const t=M.tset[M.ti];if(M.tdone)return;M.tdone=true;clearInterval(M.kclk);try{speechSynthesis.cancel()}catch(e){}
-  const ok=i===t.answer;let msg;
+  const ok=i===t.answer;let msg;if(ok&&t.type==='ortho')emit('ortho');
   if(ok&&M.thalf){M.right++;M.score+=50;msg='✓ Right, with the text shown · +50 (no streak or life progress)'}
   else if(ok){M.right++;M.streak++;if(t.x)grade(t.x.jp,true,t.x.r);
     const left=M.tsecs?Math.max(0,M.kEnd-Date.now())/(M.tsecs*1000):0,pts=Math.round(150+Math.min(M.streak,10)*10+100*left);M.score+=pts;
@@ -1632,6 +1759,551 @@ function testAnswer(i){
   if(M.lives<=0){setTimeout(matchEnd,2200);return}
 }
 function testNext(){if(!M||M.mode!=='test')return;M.tshow=false;M.thalf=false;M.ti++;if(M.ti<M.tset.length){testQ();return}M.mode='';if(online())jqPrefetch(10,6);matchRound()}
+
+// ---------- KOTODAMA (言霊) ----------
+// A turn-based battle against Mojibake (文字化け), garbled clusters of kanji. Read them right to purify them.
+// Your turn: answer to strike (fast = critical). Their turn: a word flies at you. Answer fast for Kaeshi (返し,
+// a counter), slow-but-right to sidestep, wrong or too slow and you're hit. Clean answers fill Unleash.
+// A Path is 3 Mojibake, then the Monban (門番, gatekeeper). Every answer counts toward your word levels.
+const KD={hp:100,foeHp:100,bossHp:240,atk:22,crit:2500,kaeshi:2500,dodge:5000,bossKaeshi:1900,unleashSecs:12};
+let B=null;
+let kdBest=jget('yomu.kd',{best:0,paths:0,wardens:0});const kdSave=()=>ls.set('yomu.kd',JSON.stringify(kdBest));
+let kdMute=ls.get('yomu.kdmute','')==='1';
+const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ----- sound: tiny synth effects (headphones) -----
+let AC=null;
+function sfx(kind){
+  if(kdMute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){return}
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+  const env=(a,d,v)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)};
+  if(kind==='slash'){o.type='sawtooth';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(140,t+.16);env(.005,.18,.25)}
+  else if(kind==='crit'){o.type='square';o.frequency.setValueAtTime(1400,t);o.frequency.exponentialRampToValueAtTime(200,t+.25);env(.005,.28,.28)}
+  else if(kind==='kaeshi'){o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1320,t+.08);env(.005,.5,.35)}
+  else if(kind==='dodge'){o.type='triangle';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(700,t+.12);env(.005,.14,.18)}
+  else if(kind==='hurt'){o.type='sine';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(50,t+.3);env(.005,.32,.5)}
+  else if(kind==='miss'){o.type='triangle';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(180,t+.2);env(.005,.2,.2)}
+  else if(kind==='windup'){o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.linearRampToValueAtTime(180,t+.7);env(.3,.45,.12)}
+  else if(kind==='unleash'){o.type='sawtooth';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(1600,t+.6);env(.02,.7,.3)}
+  else if(kind==='shatter'){o.type='square';o.frequency.setValueAtTime(1200,t);o.frequency.exponentialRampToValueAtTime(60,t+.6);env(.005,.65,.25)}
+  o.start(t);o.stop(t+1);
+}
+// ----- Voice mode: say the word instead of tapping (longer windows, its own best) -----
+const KDV={crit:4000,kaeshi:5000,dodge:10000};
+let kdVoice=ls.get('yomu.kdvoice','')==='1';
+function kdVoiceQ(type){ // English → say the word, or kanji → say it (its reading)
+  const x=kdPick();const alts=altsOf([{t:x.w,r:x.r}],x.w),altList=[alts,...(x.alt||[]).map(a=>altsOf([{t:a,r:''}],a))];
+  return type==='say'?{x,type,prompt:x.w,hint:'Say it out loud',altList,answer:x.w}:{x,type:'sayword',prompt:x.m,hint:'Say the Japanese word',altList,answer:x.w,en:true};
+}
+function kdVoiceText(){const b=boxes.kd;return b.segs.join('')+(box===b?liveTail:'')}
+function scheduleKd(){if(!B||!B.qActive)return;clearTimeout(B.vchk);const b=B;B.vchk=setTimeout(()=>{if(B===b&&b.qActive)kdVoiceCheck()},150)}
+function kdVoiceCheck(){
+  const text=kdVoiceText(),t=normG(text);if(text===B.vlast)return;B.vlast=text;
+  const hit=!!t&&B.q.altList.some(a=>fullMatch(t,a)||looseMatch(t,a)||closeness(t,a)<99);
+  clearTimeout(B.vlock);
+  if(hit){const b=B;B.vlock=setTimeout(()=>{if(B===b&&b.qActive){commitTail();b.vFinish(true)}},450)}
+}
+function kdCmd(cmd){if(!B||!B.qActive)return;if(cmd==='answer'||cmd==='next')B.vFinish(false)} // 答え / ネクスト = give up on this one
+// ----- words and questions -----
+// Only words you've met (and only N5–N2 list words), due ones first.
+function kdPool(){return vocabPool().filter(x=>x.r&&x.m)}
+function kdPick(){
+  const now=Date.now(),recent=B.recent;
+  let cand=B.pool.filter(x=>!recent.includes(x.w));if(!cand.length)cand=B.pool;
+  const due=cand.filter(x=>!stats[x.jp]||stats[x.jp].d<=now);const src=due.length&&Math.random()<.7?due:cand;
+  const x=src[Math.floor(Math.random()*src.length)];recent.push(x.w);if(recent.length>8)recent.shift();return x;
+}
+const sameLevelFirst=(x,list)=>list.sort((a,b)=>(a.l===x.l?0:1)-(b.l===x.l?0:1));
+function kdQuestion(type,n,x0){
+  const x=x0||kdPick(),others=sameLevelFirst(x,shuffle(B.pool.filter(y=>y.w!==x.w)));
+  if(type==='form'){const ch=orthoChoices(x);if(ch)return {x,type,prompt:hiraOf(x.r),hint:'Which kanji?',choices:n===3?shuffle([x.w,...shuffle(ch.filter(c=>c!==x.w)).slice(0,2)]):ch,answer:x.w};type='reading'}
+  if(type==='reading'){let ch=[x.r,...nearMisses(hiraOf(x.r),n-1)];for(const y of others){if(ch.length>=n)break;if(y.r&&!ch.includes(y.r)&&y.r.length===x.r.length)ch.push(y.r)}
+    for(const y of others){if(ch.length>=n)break;if(y.r&&!ch.includes(y.r))ch.push(y.r)}
+    return {x,type,prompt:x.w,hint:'How is it read?',choices:shuffle(ch.slice(0,n)),answer:x.r}}
+  if(type==='word'){const ch=[x.w];for(const y of others){if(ch.length>=n)break;if(!ch.includes(y.w)&&y.m!==x.m)ch.push(y.w)}
+    return {x,type,prompt:x.m,hint:'Which word means this?',choices:shuffle(ch),answer:x.w,en:true}}
+  const ch=[x.m];for(const y of others){if(ch.length>=n)break;if(!ch.includes(y.m))ch.push(y.m)}
+  return {x,type:'meaning',prompt:x.w,hint:'What does it mean?',choices:shuffle(ch),answer:x.m,chEn:true};
+}
+// ----- enemies -----
+const FOE_NAMES=['Inkblot','Smear','Static','Bleed','Hollow','Splinter','Murk','Glitch'];
+function kdFoe(i){
+  const boss=i===3,x=kdPick();
+  const glyphs=[...new Set([...B.pool.map(y=>y.w).join('')].filter(c=>KJ.test(c)))];
+  const core=[...x.w].find(c=>KJ.test(c))||'字';
+  const hp=Math.round((boss?KD.bossHp:KD.foeHp)*zoneScale(B.zone).hp);
+  return {boss,name:boss?ZONES[B.zone].boss:`Mojibake · ${FOE_NAMES[Math.floor(Math.random()*FOE_NAMES.length)]}`,core,
+    glyphs:shuffle(glyphs).slice(0,boss?9:6),hp,max:hp,phase:1,
+    kinds:boss?['form','reading','meaning']:[['meaning','reading'],['reading','meaning'],['meaning','word','reading']][i]};
+}
+// ----- flow -----
+function startKotodama(){
+  if(!ls.get('yomu.placed','')){startPlacement();return}
+  const pool=kdPool();
+  if(pool.length<8){pShow('menu');$('pBank').textContent='Kotodama needs at least 8 words you\'ve met. Play some Word Recall first.';return}
+  if(kdVoice)startMic(true);else if(running&&typing)setTyping(false);
+  const zone=META.journey.at!=null?Math.min(META.journey.at,META.journey.zone):META.journey.zone;META.journey.at=null;saveMeta();
+  B={voice:kdVoice,zone,pool,recent:[],stage:0,php:KD.hp,combo:0,maxCombo:0,unleash:0,score:0,right:0,wrong:0,kaeshi:0,dodges:0,hits:0,crits:0,missed:[],busy:false};
+  sfx('dodge');pShow('battle');kdNextFoe(true);
+}
+function kdNextFoe(first){
+  B.foe=kdFoe(B.stage);B.turn=0;
+  kdRender();
+  kdLog(B.foe.boss?'The Monban blocks the gate.':first?'A Mojibake glitches into view.':'Another Mojibake crawls out of the static.');
+  kdFloat(B.foe.boss?'門番':'文字化け','title');
+  setTimeout(()=>{if(B)kdYourTurn()},first?900:1100);
+}
+function kdRender(){
+  const f=B.foe;
+  $('pBattle').innerHTML=`<div class="kd${B.surging?' surge':''}" id="kd" style="--tint:${ZONES[B.zone].tint}">
+    <div class="kdtop"><span lang="ja">${ZONES[B.zone].jp}</span><span>Path · ${B.stage+1} of 4</span><span>${B.score.toLocaleString()} pts</span><button type="button" id="kdMode" aria-label="Answer mode">${B.voice?'🎙 Voice':'👆 Tap'}</button><button type="button" id="kdMute" aria-label="Sound">${kdMute?'🔇':'🔊'}</button><button type="button" id="kdQuit">Flee</button></div>
+    <div class="kdfoe"><div class="kdname">${esc(f.name)}${f.boss&&f.phase===2?' · enraged':''}</div>
+      <div class="bar foe"><i id="kdFoeHp" style="width:${f.hp/f.max*100}%"></i></div>
+      <div class="arena" id="kdArena"><div class="moji${f.boss?' boss':''}" id="kdMoji" lang="ja">${f.glyphs.map((g,i)=>`<span style="--i:${i}">${esc(g)}</span>`).join('')}<b>${esc(f.core)}</b></div></div></div>
+    <p class="kdlog" id="kdLog" role="status"></p>
+    <div id="kdQ"></div>
+    <div class="kdme"><div><small>You</small><div class="bar me"><i id="kdHp" style="width:${B.php/KD.hp*100}%"></i></div><small id="kdHpN">${B.php} / ${KD.hp}</small></div>
+      <div><small>Unleash</small><div class="bar ul"><i id="kdUl" style="width:${B.unleash}%"></i></div><button type="button" id="kdUnleash" class="${B.unleash>=100&&!B.surging?'ready':''}"${B.unleash>=100&&!B.surging?'':' disabled'}>Unleash</button></div></div>
+    <p class="note" id="kdCombo">${B.combo>=2?`Combo ×${B.combo}`:''}</p>
+  </div>`;
+  $('kdMute').onclick=()=>{kdMute=!kdMute;ls.set('yomu.kdmute',kdMute?'1':'');$('kdMute').textContent=kdMute?'🔇':'🔊'};
+  $('kdQuit').onclick=()=>kdEnd(false,true);
+  $('kdMode').onclick=()=>{kdVoice=!B.voice;ls.set('yomu.kdvoice',kdVoice?'1':'');B.voice=kdVoice;B.modeMixed=true;if(kdVoice)startMic(true);else setTyping(false);$('kdMode').textContent=kdVoice?'🎙 Voice':'👆 Tap';kdLog(kdVoice?'Voice mode: say the words. 答え gives up on one.':'Tap mode.')};
+  $('kdUnleash').onclick=kdUnleash;
+}
+function kdLog(t){const e=$('kdLog');if(e)e.textContent=t}
+function kdBars(){const f=B.foe;$('kdFoeHp').style.width=Math.max(0,f.hp/f.max*100)+'%';$('kdHp').style.width=Math.max(0,B.php/KD.hp*100)+'%';$('kdHpN').textContent=`${Math.max(0,B.php)} / ${KD.hp}`;
+  $('kdUl').style.width=Math.min(100,B.unleash)+'%';const u=$('kdUnleash');const ready=B.unleash>=100&&!B.surging;u.disabled=!ready;u.classList.toggle('ready',ready);
+  $('kdCombo').textContent=B.combo>=2?`Combo ×${B.combo}`:'';}
+// floating numbers and stamps
+function kdFloat(text,cls){const a=$('kdArena');if(!a)return;const s=document.createElement('div');s.className='kdfloat '+(cls||'');s.textContent=text;a.appendChild(s);setTimeout(()=>s.remove(),1300)}
+function kdAnim(el,frames,opts){if(!el||reduceMotion()||!el.animate)return;try{el.animate(frames,opts)}catch(e){}}
+function kdShake(){kdAnim($('kd'),[{transform:'translate(0,0)'},{transform:'translate(-7px,3px)'},{transform:'translate(6px,-4px)'},{transform:'translate(-4px,2px)'},{transform:'translate(0,0)'}],{duration:320})}
+function kdSlash(crit){const a=$('kdArena');if(!a)return;const s=document.createElement('div');s.className='slash'+(crit?' crit':'');a.appendChild(s);setTimeout(()=>s.remove(),500);
+  kdAnim($('kdMoji'),[{filter:'brightness(3)',transform:'translateX(0)'},{filter:'brightness(1)',transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'translateX(0)'}],{duration:380})}
+// ----- turns -----
+function kdAsk(q,who,timeLimit,onAnswer){
+  if(B.voice&&!q.altList)q=kdVoiceQ(who==='foe'||Math.random()<.5?'sayword':'say');
+  const start=Date.now();B.q=q;B.qDone=false;
+  if(B.voice){
+    $('kdQ').innerHTML=`<div class="kdcard ${who}"><p class="note" style="margin:0">${who==='foe'?'Incoming! ':''}${esc(q.hint)}</p>
+      ${who==='foe'?`<div class="incoming"><div class="ring" id="kdRing"></div><span lang="${q.en?'en':'ja'}">${esc(q.prompt)}</span></div>`:`<p class="kdprompt" lang="${q.en?'en':'ja'}">${esc(q.prompt)}</p>`}
+      <div id="kdBox" class="box kdbox"><span class="state">Paused</span><div class="txt" lang="ja"></div><div class="chips"></div></div>
+      <p class="note" style="margin:6px 0 0">Say it. 取り消し undo · 全部消して clear · 答え give up${running?'':' · tap 🎙 Voice to restart the mic'}</p></div>`;
+    if(who==='foe'){const r=$('kdRing');if(r&&!reduceMotion()&&r.animate)r.animate([{transform:'scale(1.4)',opacity:.2,borderColor:'var(--kdok)'},{transform:'scale(1)',opacity:1,borderColor:'var(--kdok)',offset:timeLimit.kaeshi/timeLimit.total},{transform:'scale(.55)',opacity:1,borderColor:'#d23a24'}],{duration:timeLimit.total,fill:'forwards'})}
+    boxes.kd.segs=[];B.vlast=null;consume();B.qActive=true;setBox();if(running&&!typing)setTyping(true);
+    let vt=null;
+    B.vFinish=ok=>{if(B.qDone)return;B.qDone=true;B.qActive=false;clearTimeout(vt);clearTimeout(B.vlock);setBox();
+      const said=boxes.kd.segs.join('');boxes.kd.segs=[];
+      if(!ok){const c=document.querySelector('#kdQ .kdcard');if(c)c.insertAdjacentHTML('beforeend',`<p style="margin:6px 0 0">${esc(q.x.w)}（${esc(q.x.r)}）: ${esc(q.x.m)}</p>`)}
+      onAnswer(ok,Date.now()-start)};
+    if(timeLimit&&timeLimit.total)vt=setTimeout(()=>B&&B.vFinish(false),timeLimit.total);
+    return;
+  }
+  $('kdQ').innerHTML=`<div class="kdcard ${who}">
+    <p class="note" style="margin:0">${who==='foe'?'Incoming! ':''}${esc(q.hint)}</p>
+    ${who==='foe'?`<div class="incoming"><div class="ring" id="kdRing"></div><span lang="${q.en?'en':'ja'}">${esc(q.prompt)}</span></div>`:`<p class="kdprompt" lang="${q.en?'en':'ja'}">${esc(q.prompt)}</p>`}
+    <div class="kdch">${q.choices.map((c,i)=>`<button type="button" data-kd="${i}" lang="${q.chEn?'en':'ja'}">${esc(c)}</button>`).join('')}</div></div>`;
+  if(who==='foe'){const r=$('kdRing');if(r&&!reduceMotion()&&r.animate)r.animate([{transform:'scale(1.4)',opacity:.2,borderColor:'var(--kdok)'},{transform:'scale(1)',opacity:1,borderColor:'var(--kdok)',offset:timeLimit.kaeshi/timeLimit.total},{transform:'scale(.55)',opacity:1,borderColor:'#d23a24'}],{duration:timeLimit.total,fill:'forwards'})}
+  let timer=null;
+  const finish=(i,btn)=>{if(B.qDone)return;B.qDone=true;clearTimeout(timer);const ms=Date.now()-start,ok=i>=0&&q.choices[i]===q.answer;
+    $('kdQ').querySelectorAll('[data-kd]').forEach((b,k)=>{b.disabled=true;if(q.choices[k]===q.answer)b.classList.add('okb');else if(k===i)b.classList.add('bad')});
+    // every answer counts toward the word's level (only fast-and-right counts as right on their turn)
+    onAnswer(ok,ms);};
+  $('kdQ').querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>finish(+b.dataset.kd,b));
+  if(timeLimit&&timeLimit.total)timer=setTimeout(()=>finish(-1),timeLimit.total);
+}
+function kdYourTurn(){
+  if(!B)return;const f=B.foe;const type=f.kinds[Math.floor(Math.random()*f.kinds.length)];
+  kdLog(B.surging?'Unleashed! Strike fast.':'Your turn: answer to strike.');
+  kdAsk(kdQuestion(type,4),'me',null,(ok,ms)=>{
+    const q=B.q;
+    if(ok){grade(q.x.jp,true,q.x.r);B.right++;B.combo++;B.maxCombo=Math.max(B.maxCombo,B.combo);
+      const crit=ms<(B.voice?KDV.crit:KD.crit);let dmg=KD.atk+Math.min(B.combo,10)*3;if(crit)dmg=Math.round(dmg*1.5);if(B.surging)dmg*=2;
+      f.hp-=dmg;B.score+=dmg*(crit?2:1)+10;if(crit){B.crits++;emit('crit')}B.unleash=Math.min(100,B.unleash+(B.surging?0:crit?18:12));
+      sfx(crit?'crit':'slash');kdSlash(crit);kdFloat((crit?'CRIT ':'')+'-'+dmg,crit?'crit':'dmg');kdLog(crit?`Critical! ${q.x.w} = ${q.x.r}, ${q.x.m}`:`${q.x.w} = ${q.x.r}, ${q.x.m}`);
+    }else{grade(q.x.jp,false);B.wrong++;B.combo=0;if(!B.missed.some(m=>m.w===q.x.w))B.missed.push(q.x);sfx('miss');kdFloat('MISS','miss');kdLog(`Miss. ${q.x.w} is ${q.x.r}: ${q.x.m}`)}
+    kdBars();
+    setTimeout(()=>{if(!B)return;if(f.hp<=0){kdFoeDown();return}
+      if(f.boss&&f.phase===1&&f.hp<=f.max/2){f.phase=2;f.kinds=['form','reading'];kdFloat('PHASE 2','title');kdLog('The Monban is enraged: it attacks every turn now, and faster.');sfx('windup');kdShake();
+        const n=$('kdMoji');if(n)n.classList.add('rage');}
+      if(B.surging){kdYourTurn();return}
+      B.turn++;kdFoeTurn()},ok?1100:1700);
+  });
+}
+function kdFoeTurn(){
+  if(!B)return;const f=B.foe;
+  // phase 2 bosses attack every turn; normal foes too, but you always get a turn in between
+  kdLog(`${f.boss?'The Monban':'The Mojibake'} gathers ink…`);sfx('windup');
+  kdAnim($('kdMoji'),[{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1.05)'}],{duration:800,fill:'none'});
+  $('kdQ').innerHTML='<div class="kdcard foe"><p class="note" style="margin:0">Get ready…</p></div>';
+  setTimeout(()=>{if(!B)return;
+    const zs=zoneScale(B.zone).win;const win=zs*(B.voice?(f.boss&&f.phase===2?KDV.kaeshi-1000:KDV.kaeshi):f.boss&&f.phase===2?KD.bossKaeshi:KD.kaeshi),total=B.voice?KDV.dodge:KD.dodge,type=Math.random()<.5?'meaning':'word';
+    kdLog('Answer fast to counter!');
+    kdAsk(kdQuestion(f.boss&&f.phase===2?'reading':type,3),'foe',{kaeshi:win,total},(ok,ms)=>{
+      const q=B.q;
+      if(ok&&ms<=win){grade(q.x.jp,true,q.x.r);B.kaeshi++;emit('kaeshi');B.right++;const dmg=15+Math.min(B.combo,10)*2;f.hp-=dmg;B.score+=dmg*2+20;B.unleash=Math.min(100,B.unleash+25);
+        sfx('kaeshi');kdFloat('返し','stamp');kdFloat('-'+dmg,'crit');kdSlash(true);kdLog(`Kaeshi! You turned it back. ${q.x.w}: ${q.x.m}`)}
+      else if(ok){grade(q.x.jp,true,q.x.r);B.dodges++;B.right++;sfx('dodge');kdFloat('Sidestep','dodge');kdLog('Sidestep: right, but answer faster to counter.')}
+      else{grade(q.x.jp,false);B.hits++;B.wrong++;B.combo=0;if(!B.missed.some(m=>m.w===q.x.w))B.missed.push(q.x);
+        const dmg=Math.round((f.boss?(f.phase===2?32:28):22)*zoneScale(B.zone).dmg);B.php-=dmg;sfx('hurt');kdShake();const k=$('kd');if(k){k.classList.add('hurt');setTimeout(()=>k&&k.classList.remove('hurt'),450)}
+        kdLog(`Hit for ${dmg}! ${q.x.w} = ${q.x.r}: ${q.x.m}`)}
+      kdBars();
+      setTimeout(()=>{if(!B)return;if(B.php<=0){kdEnd(false);return}if(f.hp<=0){kdFoeDown();return}
+        if(f.boss&&f.phase===2&&B.turn%2===1){B.turn++;kdFoeTurn();return} // enraged: sometimes two attacks in a row
+        kdYourTurn()},ok?1000:1600);
+    });
+  },900);
+}
+function kdUnleash(){
+  if(!B||B.unleash<100||B.surging||!B.qDone&&B.q&&$('kdQ').querySelector('.kdcard.foe'))return;
+  B.surging=true;B.unleash=0;sfx('unleash');kdFloat('UNLEASH','title');$('kd').classList.add('surge');kdBars();
+  clearTimeout(B.surgeT);B.surgeT=setTimeout(()=>{if(!B)return;B.surging=false;const k=$('kd');if(k)k.classList.remove('surge');kdLog('Unleash fades.');kdBars()},KD.unleashSecs*1000);
+}
+function kdFoeDown(){
+  const f=B.foe;sfx('shatter');
+  // the glyphs scatter and fade
+  const m=$('kdMoji');if(m&&!reduceMotion())m.querySelectorAll('span,b').forEach(s=>{const a=Math.random()*Math.PI*2,d=120+Math.random()*120;
+    s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${(Math.random()-.5)*720}deg)`,opacity:0}],{duration:900,fill:'forwards',easing:'cubic-bezier(.2,.7,.3,1)'})});
+  else if(m)m.style.opacity=0;
+  B.score+=f.boss?500:150;kdFloat(f.boss?'Gate open':'Purified','title');
+  kdLog(f.boss?'The Monban falls. The gate opens.':'Purified. The static clears.');
+  $('kdQ').innerHTML='';
+  setTimeout(()=>{if(!B)return;if(f.boss){kdEnd(true);return}B.stage++;B.php=Math.min(KD.hp,B.php+10);kdNextFoe(false)},1500);
+}
+function kdEnd(won,fled){
+  if(!B)return;clearTimeout(B.surgeT);
+  const total=B.right+B.wrong,acc=total?B.right/total:0;
+  const grade_=won?(acc>=.92&&B.hits<=1?'S':acc>=.82?'A':acc>=.7?'B':'C'):'D';
+  let travel='';
+  if(won){kdBest.paths++;kdBest.wardens++;emit('path');if(B.voice)emit('voicePath');
+    const J=META.journey;if(B.zone===J.zone&&J.zone<ZONES.length){J.cleared++;if(J.cleared>=ZONE_PATHS&&J.zone<ZONES.length-1){J.zone++;J.cleared=0;travel=`The road to ${ZONES[J.zone].name} ${ZONES[J.zone].jp} is open.`;toast('Journey: '+travel,'big')}else if(J.cleared>=ZONE_PATHS)J.cleared=ZONE_PATHS;saveMeta()}}
+  const res=awardSession('battle',B.score);const bk=B.voice&&!B.modeMixed?'bestVoice':'best';if(B.score>(kdBest[bk]||0))kdBest[bk]=B.score;kdSave();
+  const isBest=B.score>=(kdBest[bk]||0)&&B.score>0;if(B.voice)setTyping(false);
+  $('pBattle').innerHTML=`<div class="scroll">
+    <p class="note" style="margin:0">${won?'Path cleared':fled?'You fled':'You fell'} · Kotodama</p>
+    <div class="grade g${grade_}">${grade_}</div>
+    <p class="big" style="margin:0">${B.score.toLocaleString()}</p><p class="note">${B.voice?'Voice · ':''}${isBest?'New best!':'Best: '+(kdBest[bk]||0).toLocaleString()} · Paths cleared: ${kdBest.paths}</p>
+    ${travel?`<p><b>${esc(travel)}</b></p>`:''}${sessionHtml(res)}
+    <div class="pstats"><span><b>${Math.round(acc*100)}%</b> accuracy</span><span><b>${B.maxCombo}</b> best combo</span><span><b>${B.kaeshi}</b> Kaeshi · <b>${B.dodges}</b> sidesteps</span><span><b>${B.crits}</b> crits · <b>${B.hits}</b> hits taken</span></div>
+    ${B.missed.length?`<ul class="miss"><li style="border:0;padding-bottom:0"><b>Words that got you</b></li>${B.missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts,true)}</span><small>${esc(x.m)}</small></li>`).join('')}</ul>`:''}
+    <div class="row"><button type="button" class="go" id="kdAgain">New Path</button><button type="button" id="kdBack" style="flex:1;min-height:54px">All games</button></div></div>`;
+  kdAnim($('pBattle').querySelector('.scroll'),[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:700,easing:'ease-out'});
+  B=null;setBox();$('kdAgain').onclick=startKotodama;$('kdBack').onclick=()=>{pShow('menu');renderPlay()};
+}
+
+// ---------- PROFILE: Ki 気, Dawn & Onsen bonuses, streak & Omamori, Ema, ranks & Trials, Henro ----------
+let META=jget('yomu.meta',null);
+function dayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+const saveMeta=()=>ls.set('yomu.meta',JSON.stringify(META));
+const dayNum=k=>{const [y,m,d]=String(k).split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/864e5)};
+// ----- toasts -----
+function toast(text,cls){let t=$('toasts');if(!t){t=document.createElement('div');t.id='toasts';t.setAttribute('role','status');document.body.appendChild(t)}
+  const e=document.createElement('div');e.className='toast '+(cls||'');e.textContent=text;t.appendChild(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),400)},2600)}
+// ----- ranks: from words you actually know (N5–N2 list) -----
+const TIERS=[['芽','Sprout',0,'#7cb342'],['若葉','Sapling',300,'#43a047'],['竹','Bamboo',709,'#2e7d32'],['松','Pine',1371,'#00695c'],['桜','Sakura',2060,'#d6578a'],['紅葉','Maple',2750,'#d35400'],['雪','Snow',3448,'#5c7cfa'],['富士','Fuji',4340,'#1e3a8a']];
+const TOP=5237;
+const knownCount=()=>{let n=0;for(const j of JW)if(isKnown(j.w))n++;return n};
+function rawRank(k){let t=0;for(let i=0;i<TIERS.length;i++)if(k>=TIERS[i][2])t=i;const lo=TIERS[t][2],hi=t+1<TIERS.length?TIERS[t+1][2]:TOP;
+  const div=Math.min(2,Math.floor((k-lo)/Math.max(1,(hi-lo))*3));return {t,div,lo,hi}}
+function rankInfo(){
+  const k=knownCount(),r=rawRank(k);
+  const t=Math.min(r.t,META.trialTier),capped=r.t>META.trialTier;
+  const lo=TIERS[t][2],hi=t+1<TIERS.length?TIERS[t+1][2]:TOP,div=capped?2:r.div;
+  const span=(hi-lo)/3,divLo=lo+span*div,pct=capped?100:Math.min(100,(k-divLo)/span*100);
+  return {k,t,div,name:`${TIERS[t][1]} ${['III','II','I'][div]}`,glyph:TIERS[t][0],color:TIERS[t][3],trialReady:capped,next:TIERS[t+1],pct,toNext:capped?0:Math.ceil(divLo+span-k)};
+}
+// ----- Henro (遍路): a free 6-week season track -----
+const SEASON_EPOCH=dayNum('2026-12-1'),SEASON_DAYS=42,HENRO_STEP=400,HENRO_MAX=30;
+const HENRO_REWARDS={1:{title:'Wanderer'},3:{theme:'matcha'},5:{title:'Ink-Stained'},8:{theme:'indigo'},10:{title:'Glyph Breaker'},12:{title:'Kaeshi Artist'},15:{theme:'sakura'},18:{title:'Bane of the Monban'},22:{theme:'gold'},25:{title:'Word Spirit'},30:{title:'Pilgrim of 言霊'}};
+const THEMES={red:['#d23a24','#fcebe6','#a82a17','Shu (default)'],matcha:['#3f7d3a','#e7f2e2','#2d5c29','Matcha'],indigo:['#3b4cca','#e6e9fb','#2a378f','Ai indigo'],sakura:['#d6578a','#fbe7ef','#a63a65','Sakura'],gold:['#b8860b','#f8efd8','#80600a','Kin gold']};
+const seasonNo=()=>Math.floor((dayNum(dayKey())-SEASON_EPOCH)/SEASON_DAYS)+1;
+const henroLevel=()=>Math.min(HENRO_MAX,Math.floor(META.henro.ki/HENRO_STEP));
+function applyTheme(){const th=THEMES[META.theme]||THEMES.red,r=document.documentElement.style;r.setProperty('--red',th[0]);r.setProperty('--redsoft',th[1]);r.setProperty('--redink',th[2])}
+// ----- set up (first run keeps your current rank: no Trials for levels you already know) -----
+if(!META){META={ki:0,streak:0,last:'',omamori:0,dawn:'',onsen:0,quests:{d:'',list:[]},unlocks:{titles:[],themes:['red']},title:'',theme:'red',trialTier:0,henro:{season:0,ki:0},journey:{zone:0,cleared:0,best:0}};
+  META.trialTier=rawRank(knownCount()).t;saveMeta()}
+if(META.henro.season!==seasonNo()){META.henro={season:seasonNo(),ki:0};saveMeta()}
+applyTheme();
+// placement can lift you many levels at once: that's not a promotion you need to prove
+function placementRankSync(){META.trialTier=Math.max(META.trialTier,rawRank(knownCount()).t);saveMeta()}
+// ----- Ema (絵馬): 3 small wishes a day -----
+const EMA_POOL=[
+  {id:'sweep',ev:'sweep',goal:1,text:'Finish a Shrine Sweep'},{id:'kaeshi',ev:'kaeshi',goal:5,text:'Land 5 Kaeshi in Kotodama'},
+  {id:'path',ev:'path',goal:1,text:'Clear a Kotodama Path'},{id:'kanji',ev:'kanjiMem',goal:10,text:'Read 10 kanji from memory in Match'},
+  {id:'new',ev:'newword',goal:5,text:'Learn 5 new words in Word Recall'},{id:'clean',ev:'cleanStreak',goal:8,max:true,text:'8 in a row with no hints in Word Recall'},
+  {id:'conv',ev:'conv',goal:1,text:'Finish a Conversation'},{id:'quiz',ev:'quiz60',goal:1,text:'Score 60%+ on a reading quiz'},
+  {id:'voice',ev:'voicePath',goal:1,text:'Clear a Path in Voice mode'},{id:'say',ev:'sayRight',goal:10,text:'Get 10 lines right in Say It'},
+  {id:'crit',ev:'crit',goal:15,text:'Land 15 crits in Kotodama'},{id:'ortho',ev:'ortho',goal:5,text:'Get 5 表記 right in Match'},
+  {id:'tale',ev:'chapter',goal:1,text:'Read a chapter of Monogatari'}];
+const EMA_KI=60,EMA_ALL=100;
+function emaToday(){
+  if(META.quests.d!==dayKey()){const pick=shuffle(EMA_POOL).slice(0,3).map(q=>({id:q.id,n:0,done:false}));META.quests={d:dayKey(),list:pick,all:false};saveMeta()}
+  return META.quests.list.map(q=>({...EMA_POOL.find(p=>p.id===q.id),...q}));
+}
+function emit(ev,n){
+  if(!META)return;emaToday();let changed=false;
+  for(const q of META.quests.list){const def=EMA_POOL.find(p=>p.id===q.id);if(!def||def.ev!==ev||q.done)continue;
+    q.n=def.max?Math.max(q.n,n||0):q.n+(n||1);changed=true;
+    if(q.n>=def.goal){q.done=true;q.n=def.goal;gainKi(EMA_KI,true);toast(`Ema fulfilled: ${def.text} · +${EMA_KI} Ki`,'ema')}}
+  if(changed&&!META.quests.all&&META.quests.list.every(q=>q.done)){META.quests.all=true;gainKi(EMA_ALL,true);toast(`All three wishes granted · +${EMA_ALL} Ki`,'ema')}
+  if(changed)saveMeta();
+}
+// ----- Ki and the daily streak -----
+function gainKi(n,flat){
+  n=Math.max(0,Math.round(n));const before=henroLevel();
+  META.ki+=n;META.henro.ki+=n;
+  const after=henroLevel();
+  for(let l=before+1;l<=after;l++){const r=HENRO_REWARDS[l];
+    if(r&&r.title&&!META.unlocks.titles.includes(r.title)){META.unlocks.titles.push(r.title);toast(`Henro ${l}: title "${r.title}" unlocked`,'big')}
+    else if(r&&r.theme&&!META.unlocks.themes.includes(r.theme)){META.unlocks.themes.push(r.theme);toast(`Henro ${l}: ${THEMES[r.theme][3]} theme unlocked`,'big')}
+    else toast(`Henro level ${l}`,'big')}
+  saveMeta();return n;
+}
+function touchDay(){
+  const t=dayKey();if(META.last===t)return;
+  const gap=META.last?dayNum(t)-dayNum(META.last):1;
+  if(gap<=1)META.streak++;
+  else{const missed=gap-1;
+    if(META.omamori>=missed){META.omamori-=missed;META.streak++;toast(`Your Omamori kept your ${META.streak-1}-day streak safe`,'big')}
+    else{META.streak=1}
+    if(gap>=3){META.onsen=3;toast('Onsen bonus: +50% Ki for your next 3 sessions. Welcome back.','big')}}
+  if(META.streak>0&&META.streak%7===0&&META.omamori<2){META.omamori++;toast(`${META.streak}-day streak: you earned an Omamori`,'big')}
+  META.last=t;saveMeta();
+}
+// Every game ends here: Ki for the session (Dawn ×2 for the day's first, Onsen ×1.5), shown on its Scroll.
+function awardSession(game,score){
+  if(!META)return null;touchDay();
+  let base=Math.max(5,Math.min(300,Math.round((score||0)/10))),notes=[];
+  if(META.dawn!==dayKey()){META.dawn=dayKey();base*=2;notes.push('Dawn bonus ×2')}
+  if(META.onsen>0){META.onsen--;base=Math.round(base*1.5);notes.push('Onsen bonus ×1.5')}
+  const r=rankInfo();gainKi(base);
+  return {ki:base,notes,rank:r};
+}
+function sessionHtml(res){
+  if(!res)return'';const r=res.rank;
+  return `<div class="ki"><b>+${res.ki} Ki</b>${res.notes.length?` <small>${res.notes.join(' · ')}</small>`:''}
+    <div class="rk"><span class="emb" style="--rc:${r.color}">${r.glyph}</span><span><b>${r.name}</b><small>${r.trialReady?`Trial ready: pass it to reach ${r.next[1]}`:r.next||r.div<2?`${r.toNext} more known words to the next division`:'Top rank'}</small></span></div></div>`;
+}
+// ----- Trials (試練): 15 questions to cross into the next tier -----
+let TR=null;
+function startTrial(){
+  const r=rankInfo();if(!r.trialReady){toast('Not ready yet: know more words first.');return}
+  const pool=vocabPool().filter(x=>x.r&&x.m);if(pool.length<12){toast('Learn a few more words first.');return}
+  const prevB=B;B={pool,recent:[]};const types=['meaning','reading','form','word'];const qs=[];
+  for(let i=0;i<15;i++)qs.push(kdQuestion(types[i%4],4));B=prevB;
+  TR={qs,i:0,right:0,target:r.t+1};pShow('trial');trialQ();
+}
+function trialQ(){
+  const q=TR.qs[TR.i],T=TIERS[TR.target];
+  $('pTrial').innerHTML=`<div class="trial"><p class="note" style="margin:0">試練 Trial · ${TIERS[TR.target-1][1]} → ${T[1]} · question ${TR.i+1} of 15 · ${TR.right} right (need 12)</p>
+    <div class="bar ul" style="margin:8px 0"><i style="width:${TR.i/15*100}%"></i></div>
+    <p class="note">${esc(q.hint)}</p><p class="kdprompt" lang="${q.en?'en':'ja'}" style="color:var(--ink)">${esc(q.prompt)}</p>
+    <div class="opts" lang="${q.chEn?'en':'ja'}">${q.choices.map((c,i)=>`<button type="button" data-tr="${i}"><span style="font-size:18px">${esc(c)}</span></button>`).join('')}</div>
+    <div class="row"><button type="button" id="trQuit">Give up</button></div></div>`;
+  $('pTrial').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const ok=q.choices[+b.dataset.tr]===q.answer;if(ok){TR.right++;grade(q.x.jp,true,q.x.r)}else grade(q.x.jp,false);
+    b.classList.add(ok?'okb':'bad');$('pTrial').querySelectorAll('[data-tr]').forEach(x=>{x.disabled=true;if(q.choices[+x.dataset.tr]===q.answer)x.classList.add('okb')});
+    setTimeout(()=>{TR.i++;if(TR.i<15&&TR.right+(15-TR.i)>=12)trialQ();else trialEnd()},ok?500:1300)});
+  $('trQuit').onclick=()=>{TR.i=15;trialEnd()};
+}
+function trialEnd(){
+  const pass=TR.right>=12,T=TIERS[TR.target];
+  if(pass){META.trialTier=Math.max(META.trialTier,TR.target);saveMeta()}
+  const res=awardSession('trial',pass?1500:TR.right*40);
+  $('pTrial').innerHTML=pass?`<div class="rankup"><div class="burst" style="--rc:${T[3]}"><span>${T[0]}</span></div><h1>${T[1]}</h1><p>Trial passed: ${TR.right} of 15.</p>${sessionHtml(res)}<div class="row"><button type="button" class="go" id="trBack" style="flex:1">Continue</button></div></div>`
+    :`<div class="scroll"><p class="note" style="margin:0">Trial · ${T[1]}</p><div class="grade gD">${TR.right}/15</div><p>Not this time. You need 12. Missed words come back sooner in your games; try again whenever you like.</p>${sessionHtml(res)}<div class="row"><button type="button" class="go" id="trBack" style="flex:1">Back</button></div></div>`;
+  if(pass)sfx('unleash');
+  TR=null;$('trBack').onclick=()=>{pShow('menu');renderPlay()};
+}
+// ----- profile card + Ema at the top of Play -----
+function renderProfile(){
+  const r=rankInfo(),q=emaToday(),hl=henroLevel(),hk=META.henro.ki%HENRO_STEP,days=SEASON_DAYS-((dayNum(dayKey())-SEASON_EPOCH)%SEASON_DAYS);
+  $('pProfile').innerHTML=`<div class="prof">
+    <div class="rk big"><span class="emb" style="--rc:${r.color}">${r.glyph}</span><span><b>${r.name}</b>${META.title?`<small class="ttl">${esc(META.title)}</small>`:''}
+      <span class="pbar" style="margin-top:6px"><i style="width:${r.pct}%;background:${r.color}"></i></span>
+      <small>${r.trialReady?'<b>Trial ready</b>':r.toNext?`${r.toNext} known words to the next division`:'Top rank'} · ${r.k.toLocaleString()} words known</small></span></div>
+    ${r.trialReady?`<button type="button" class="go" id="trGo" style="width:100%;margin-top:10px">Take the ${r.next[1]} Trial 試練</button>`:''}
+    <div class="pstats" style="margin-top:12px"><span><b>${META.ki.toLocaleString()}</b> Ki</span><span><b>${META.streak}</b>-day streak${META.omamori?` · <b>${META.omamori}</b> Omamori`:''}</span>
+      <span><b>Henro ${hl}</b> · season ${META.henro.season}<span class="pbar"><i style="width:${hl>=HENRO_MAX?100:hk/HENRO_STEP*100}%"></i></span></span><span>${META.dawn!==dayKey()?'<b>Dawn bonus</b> ready (×2)':'Dawn bonus used'}${META.onsen?` · Onsen ×1.5 (${META.onsen})`:''}<br><small>${days} days left in the season</small></span></div>
+    <h3 style="margin:14px 0 4px">Ema · today's wishes</h3>
+    ${q.map(x=>`<div class="ema${x.done?' done':''}"><span>${esc(x.text)}</span><small>${x.done?'Granted':`${x.n} / ${x.goal}`}</small><span class="pbar"><i style="width:${x.n/x.goal*100}%"></i></span></div>`).join('')}
+    <div class="hub"><button type="button" id="hSweep">Shrine Sweep</button><button type="button" id="hCodex">Kanji Codex</button><button type="button" id="hJourney">Journey 旅</button><button type="button" id="hHenro">Henro 遍路</button></div>
+  </div>`;
+  if($('trGo'))$('trGo').onclick=startTrial;
+  $('hSweep').onclick=startSweep;$('hCodex').onclick=openCodex;$('hJourney').onclick=openJourney;$('hHenro').onclick=openHenro;
+}
+function openHenro(){
+  pShow('henro');const hl=henroLevel();
+  const rows=[];for(let l=1;l<=HENRO_MAX;l++){const r=HENRO_REWARDS[l];if(!r)continue;const got=l<=hl;
+    rows.push(`<div class="hrow${got?' got':''}"><b>${l}</b><span>${r.title?`Title: "${esc(r.title)}"`:`Theme: ${THEMES[r.theme][3]}`}</span>${got?(r.title?`<button type="button" data-ttl="${esc(r.title)}">${META.title===r.title?'Equipped':'Equip'}</button>`:`<button type="button" data-th="${r.theme}">${META.theme===r.theme?'On':'Use'}</button>`):'<small>Locked</small>'}</div>`)}
+  $('pHenro').innerHTML=`<h1>Henro 遍路</h1><p class="note">Season ${META.henro.season}: a free track. Every Ki you earn moves you along; titles and themes you unlock stay yours forever.</p>
+    <p><b>Level ${hl}</b> of ${HENRO_MAX} · ${META.henro.ki.toLocaleString()} Ki this season</p><span class="pbar"><i style="width:${hl>=HENRO_MAX?100:(META.henro.ki%HENRO_STEP)/HENRO_STEP*100}%"></i></span>
+    <div style="margin-top:12px">${rows.join('')}</div>
+    <h3>Your themes</h3><div class="row" style="flex-wrap:wrap">${META.unlocks.themes.map(t=>`<button type="button" data-th="${t}" style="border-color:${THEMES[t][0]}">${THEMES[t][3]}${META.theme===t?' ✓':''}</button>`).join('')}</div>
+    ${META.title?'<div class="row"><button type="button" id="ttlOff">Remove title</button></div>':''}
+    <div class="row"><button type="button" class="go" id="hBack" style="flex:1">Back</button></div>`;
+  $('pHenro').querySelectorAll('[data-ttl]').forEach(b=>b.onclick=()=>{META.title=b.dataset.ttl;saveMeta();openHenro()});
+  $('pHenro').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{META.theme=b.dataset.th;saveMeta();applyTheme();openHenro()});
+  if($('ttlOff'))$('ttlOff').onclick=()=>{META.title='';saveMeta();openHenro()};
+  $('hBack').onclick=()=>{pShow('menu');renderPlay()};
+}
+
+// ---------- SHRINE SWEEP ----------
+// Today's due words are fallen leaves on the shrine grounds. Sweep each one with a quick answer, against the clock.
+// Soaked leaves (overdue 3+ days) are worth double. A wrong answer leaves the leaf there: it comes round again.
+let SW=null;
+function startSweep(){
+  const now=Date.now(),due=vocabPool().filter(x=>x.r&&x.m&&(!stats[x.jp]||stats[x.jp].d<=now));
+  if(!due.length){pShow('sweep');$('pSweep').innerHTML=`<div class="shrine clean"><h1>The grounds are clean</h1><p>No words are due right now. Come back tomorrow, or learn new ones in Word Recall.</p><div class="row"><button type="button" class="go" id="swBack" style="flex:1">Back</button></div></div>`;$('swBack').onclick=()=>{pShow('menu');renderPlay()};return}
+  const list=pickItems(due,due.length).slice(0,40).map(x=>({x,soaked:!!stats[x.jp]&&now-stats[x.jp].d>3*864e5,id:Math.random().toString(36).slice(2)}));
+  SW={pile:list.slice(),total:list.length,swept:0,soaked:0,wrong:0,t0:Date.now(),leaves:list.map((l,i)=>({...l,x0:Math.random()*86+2,y0:Math.random()*70+8,rot:Math.random()*360,hue:[18,28,40,8][i%4]})),gone:new Set(),missed:[]};
+  if(running&&typing)setTyping(false);
+  pShow('sweep');sweepQ();
+  SW.tick=setInterval(()=>{const e=$('swTime');if(!SW){clearInterval(this);return}if(e)e.textContent=fmtT(Date.now()-SW.t0)},250);
+}
+const fmtT=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function sweepQ(){
+  const l=SW.pile[0];
+  const q=kdQuestionFor(l.x,Math.random()<.5?'meaning':'reading');
+  SW.q=q;
+  $('pSweep').innerHTML=`<div class="shrine"><div class="swtop"><span>${SW.swept} / ${SW.total} swept</span><span id="swTime">${fmtT(Date.now()-SW.t0)}</span></div>
+    <div class="ground" id="swGround">${SW.leaves.filter(v=>!SW.gone.has(v.id)).map(v=>`<i class="leaf${v.soaked?' soaked':''}${v.id===l.id?' now':''}" id="lf${v.id}" style="left:${v.x0}%;top:${v.y0}%;--r:${v.rot}deg;--h:${v.hue}"></i>`).join('')}<div class="torii" aria-hidden="true"></div></div>
+    <div class="swq">${l.soaked?'<p class="note" style="margin:0;color:var(--red)">Soaked leaf · double Ki</p>':''}<p class="note" style="margin:0">${esc(q.hint)}</p><p class="kdprompt" lang="${q.en?'en':'ja'}" style="color:var(--ink);margin:2px 0 8px">${esc(q.prompt)}</p>
+    <div class="opts" lang="${q.chEn?'en':'ja'}">${q.choices.map((c,i)=>`<button type="button" data-sw="${i}"><span style="font-size:17px">${esc(c)}</span></button>`).join('')}</div></div>
+    <div class="row"><button type="button" id="swQuit">Stop sweeping</button></div></div>`;
+  $('pSweep').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>sweepAns(q.choices[+b.dataset.sw]===q.answer,b));
+  $('swQuit').onclick=()=>sweepEnd(true);
+}
+// a 4-choice question about one given word (wrong choices come from your other words)
+function kdQuestionFor(x,type){const B0=B;B={pool:vocabPool().filter(y=>y.r&&y.m),recent:[]};const q=kdQuestion(type,4,x);B=B0;return q}
+function sweepAns(ok,btn){
+  const l=SW.pile[0],q=SW.q;
+  $('pSweep').querySelectorAll('[data-sw]').forEach(b=>{b.disabled=true;if(q.choices[+b.dataset.sw]===q.answer)b.classList.add('okb')});
+  if(ok){grade(l.x.jp,true,l.x.r);SW.swept++;if(l.soaked)SW.soaked++;SW.pile.shift();SW.gone.add(l.id);
+    const lf=$('lf'+l.id);if(lf&&!reduceMotion()&&lf.animate)lf.animate([{transform:`rotate(var(--r)) translate(0,0)`,opacity:1},{transform:`rotate(calc(var(--r) + 260deg)) translate(${(Math.random()<.5?-1:1)*160}px,-120px)`,opacity:0}],{duration:600,fill:'forwards',easing:'ease-out'});
+    sfx('dodge')}
+  else{btn.classList.add('bad');grade(l.x.jp,false);SW.wrong++;if(!SW.missed.some(m=>m.w===l.x.w))SW.missed.push(l.x);
+    SW.pile.push(SW.pile.shift());sfx('miss')} // the leaf stays and comes round again
+  setTimeout(()=>{if(!SW)return;if(!SW.pile.length)sweepEnd(false);else sweepQ()},ok?550:1400);
+}
+function sweepEnd(stopped){
+  clearInterval(SW.tick);const ms=Date.now()-SW.t0,done=!SW.pile.length;
+  if(done)emit('sweep');
+  const res=awardSession('sweep',(SW.swept*10+SW.soaked*10)*10);
+  $('pSweep').innerHTML=`<div class="scroll"><p class="note" style="margin:0">${done?'The grounds are clean':'You stopped sweeping'} · Shrine Sweep</p>
+    <div class="grade ${done&&!SW.wrong?'gS':done?'gA':'gC'}">${done&&!SW.wrong?'S':done?'A':'C'}</div>
+    <p class="big" style="margin:0">${fmtT(ms)}</p><p class="note">${SW.swept} of ${SW.total} leaves swept${SW.soaked?` · ${SW.soaked} soaked`:''} · ${SW.swept?(ms/1000/SW.swept).toFixed(1):'–'} s a leaf</p>
+    ${sessionHtml(res)}
+    ${SW.missed.length?`<ul class="miss"><li style="border:0;padding-bottom:0"><b>Leaves that stuck</b></li>${SW.missed.map(x=>`<li><span lang="ja" style="font-size:18px">${rubyHtml(x.parts,true)}</span><small>${esc(x.m)}</small></li>`).join('')}</ul>`:''}
+    <div class="row"><button type="button" class="go" id="swBack" style="flex:1">Back</button></div></div>`;
+  SW=null;$('swBack').onclick=()=>{pShow('menu');renderPlay()};
+}
+
+// ---------- KANJI CODEX ----------
+// Every N5–N2 kanji. Locked until you meet a word with it; readable once you know one; "defeated" counts right answers.
+let KC=jget('yomu.kc',{});const saveKC=()=>ls.set('yomu.kc',JSON.stringify(KC));
+const KLEVEL={};for(const j of JW)for(const ch of j.w)if(KJ.test(ch)&&!(ch in KLEVEL))KLEVEL[ch]=j.l;
+function kanjiState(ch){let seen=false,known=false;for(const j of JW){if(!j.w.includes(ch))continue;const st=stats[wkey(j.w)];if(st){seen=true;if(st.b>=KNOWN_BOX){known=true;break}}}return known?2:seen?1:0}
+function openCodex(){
+  pShow('codex');
+  const lv={5:[],4:[],3:[],2:[]};for(const ch in KLEVEL)lv[KLEVEL[ch]].push(ch);
+  // one pass over the word list to work out every kanji's state
+  const st={};for(const j of JW){const s=stats[wkey(j.w)];if(!s)continue;const v=s.b>=KNOWN_BOX?2:1;for(const ch of j.w)if(KLEVEL[ch])st[ch]=Math.max(st[ch]||0,v)}
+  const count=l=>lv[l].filter(c=>st[c]===2).length;
+  $('pCodex').innerHTML=`<h1>Kanji Codex</h1><p class="note">Every kanji in the N5–N2 words. Dim: not met yet. Outlined: met. Solid: you can read it in a word you know. Tap one for its entry.</p>
+    ${[5,4,3,2].map(l=>`<h3>N${l} · ${count(l)} / ${lv[l].length} readable</h3><div class="codex" lang="ja">${lv[l].map(c=>`<button type="button" class="k${st[c]||0}" data-kc="${c}">${st[c]?c:'・'}</button>`).join('')}</div>`).join('')}
+    <div class="row"><button type="button" class="go" id="cxBack" style="flex:1">Back</button></div><div id="cxEntry" class="cxentry hide" role="dialog" aria-label="Kanji entry"></div>`;
+  $('pCodex').querySelectorAll('[data-kc]').forEach(b=>b.onclick=()=>codexEntry(b.dataset.kc,st[b.dataset.kc]||0));
+  $('cxBack').onclick=()=>{pShow('menu');renderPlay()};
+}
+function codexEntry(ch,state){
+  const e=$('cxEntry');
+  if(!state){e.innerHTML=`<div class="cxcard"><p class="cxk" lang="ja">？</p><p>Not met yet. It shows up in N${KLEVEL[ch]} words. Meet it in Word Recall to unlock this entry.</p><button type="button" id="cxClose">Close</button></div>`}
+  else{const k=KRD[ch]||{on:[],kun:[]},words=JW.filter(j=>j.w.includes(ch)).slice(0,12);
+    e.innerHTML=`<div class="cxcard"><p class="cxk" lang="ja">${ch}</p><p class="note">N${KLEVEL[ch]} · ${state===2?'Readable':'Met'} · defeated ${KC[ch]||0} time${KC[ch]===1?'':'s'}</p>
+      <p lang="ja"><b>On:</b> ${esc(k.on.join('、')||'–')}<br><b>Kun:</b> ${esc(k.kun.join('、')||'–')}</p>
+      <ul class="miss">${words.map(j=>{const s=stats[wkey(j.w)];return `<li><span lang="ja" style="font-size:18px">${rubyHtml([{t:j.w,r:j.r}],true)}</span> <small>${esc(j.m)} · N${j.l}${s?s.b>=KNOWN_BOX?' · known':' · learning':''}</small></li>`}).join('')}</ul>
+      <button type="button" id="cxClose">Close</button></div>`}
+  e.classList.remove('hide');$('cxClose').onclick=()=>e.classList.add('hide');
+  kdAnim(e.querySelector('.cxcard'),[{transform:'scale(.9)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:220,easing:'ease-out'});
+}
+
+// ---------- JOURNEY 旅 ----------
+// Kotodama as a campaign: each stop has tougher Mojibake and its own Monban. Clear 3 Paths to move on.
+const ZONES=[
+  {name:'Tokyo',jp:'東京',boss:'Monban of the Neon Gate',tint:'#2a2033'},
+  {name:'Gunma',jp:'群馬',boss:'Monban of the Steaming Springs',tint:'#1f2d2a'},
+  {name:'Osaka',jp:'大阪',boss:'Monban of the Canal Lights',tint:'#2e2318'},
+  {name:'Fukuoka',jp:'福岡',boss:'Monban of the Night Stalls',tint:'#1d2433'},
+  {name:'Kumamoto',jp:'熊本',boss:'Monban of the Black Castle',tint:'#281a1a'}];
+const ZONE_PATHS=3;
+const zoneScale=z=>({hp:1+.15*z,dmg:1+.1*z,win:1-.06*z});
+function openJourney(){
+  pShow('journey');const J=META.journey;
+  $('pJourney').innerHTML=`<h1>Journey 旅</h1><p class="note">Kotodama takes you across Japan. Clear ${ZONE_PATHS} Paths at a stop to travel on. Each stop is harder than the last.</p>
+    <div class="route">${ZONES.map((z,i)=>{const st=i<J.zone?'done':i===J.zone?'here':'locked';
+      return `<div class="stop ${st}"><span class="dot" lang="ja">${z.jp}</span><span><b>${z.name}</b><small>${st==='done'?'Cleared':st==='here'?`${J.cleared} / ${ZONE_PATHS} Paths · ${esc(z.boss)}`:'Locked'}</small></span>${st!=='locked'?`<button type="button" data-z="${i}">${st==='here'?'Fight':'Revisit'}</button>`:''}</div>`}).join('')}</div>
+    <div class="row"><button type="button" class="go" id="jBack" style="flex:1">Back</button></div>`;
+  $('pJourney').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{META.journey.at=+b.dataset.z;saveMeta();startKotodama()});
+  $('jBack').onclick=()=>{pShow('menu');renderPlay()};
+}
+
+// ---------- MONOGATARI 物語 ----------
+// An AI-written adventure in Japanese at your level, a chapter at a time. Read each line (tap for English),
+// answer a question about the chapter, then choose what you do next. Your study words show up in the story.
+let ST=jget('yomu.story',null),STC=null;
+const saveST=()=>ls.set('yomu.story',JSON.stringify(ST));
+const GENRES=[['Fantasy quest','a fantasy quest with a magical forest, an old map and a talking fox'],['Tokyo mystery','a mystery in modern Tokyo: a missing phone, a strange café, late trains'],['Samurai era','an Edo-period tale of a wandering swordsman and a village in trouble'],['Neon future','a sci-fi story in a neon future city with a friendly robot']];
+function openStory(){
+  pShow('story');if(running&&typing)setTyping(false);
+  if(!ST){$('pStory').innerHTML=`<h1>Monogatari 物語</h1><p class="note">An adventure written for your level. You're the hero, あなた. Read each line (tap it for the English), answer a question about the chapter, then choose what happens next. Needs internet.</p>
+    <div>${GENRES.map((g,i)=>`<button type="button" class="gcard" data-gen="${i}"><span><b>${esc(g[0])}</b><small>${esc(g[1])}</small></span></button>`).join('')}</div>
+    <div class="row"><button type="button" class="go" id="stBack" style="flex:1">Back</button></div>`;
+    $('pStory').querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{const g=GENRES[+b.dataset.gen];ST={genre:g[1],name:g[0],chapter:0,summary:'',choice:''};saveST();storyNext()});
+    $('stBack').onclick=()=>{pShow('menu');renderPlay()};return}
+  if(STC&&STC.chapter===ST.chapter)storyRender();else storyNext(true);
+}
+async function storyNext(resume){
+  if(!online()){$('pStory').innerHTML=`<h1>Monogatari</h1><p>The story needs internet to write the next chapter.</p><div class="row"><button type="button" class="go" id="stBack" style="flex:1">Back</button></div>`;$('stBack').onclick=()=>{pShow('menu');renderPlay()};return}
+  const ch=resume&&ST.last?ST.chapter:ST.chapter+1;
+  if(resume&&ST.last){STC=ST.last;storyRender();return}
+  $('pStory').innerHTML=`<div class="tale"><p class="note">Chapter ${ch} · ${esc(ST.name)}</p><div class="quill" aria-hidden="true"></div><p>Writing the next chapter…</p></div>`;
+  try{
+    const learning=vocabPool().filter(x=>stats[x.jp]&&stats[x.jp].b<KNOWN_BOX).slice(0,12).map(x=>x.w);
+    const r=(await call({mode:'story',genre:ST.genre,summary:ST.summary,choice:ST.choice,chapter:ch,words:learning})).result;
+    if(!r||!Array.isArray(r.lines))throw new Error('Update Code.gs to the newest version to read Monogatari.');
+    const part=p=>(Array.isArray(p)&&p.length?p.map(x=>({t:String(x.t??''),r:x.r?String(x.r):''})):null);
+    const q=r.question||{};
+    STC={chapter:ch,title:String(r.title||''),lines:r.lines.map(l=>({sp:String(l.speaker||''),jp:String(l.japanese||''),parts:part(l.parts)||autoParts(l.japanese),en:String(l.english||'')})),
+      q:{q:String(q.q||''),choices:(q.choices||[]).map(String),answer:ansIndex({choices:q.choices||[],answer_text:q.answer_text,answer:0}),explain:String(q.explain||'')},
+      options:(r.options||[]).map(o=>({jp:String(o.japanese||''),parts:part(o.parts)||autoParts(o.japanese),en:String(o.english||'')})),summary:String(r.summary||ST.summary),i:0,shown:{},picked:-1};
+    ST.chapter=ch;ST.last=STC;saveST();storyRender();
+  }catch(e){$('pStory').innerHTML=`<h1>Monogatari</h1><p>${esc(isNetErr(e)?'No internet right now.':e.message)}</p><div class="row"><button type="button" class="go" id="stRetry" style="flex:1">Try again</button><button type="button" id="stBack" style="flex:1">Back</button></div>`;
+    $('stRetry').onclick=()=>storyNext(resume);$('stBack').onclick=()=>{pShow('menu');renderPlay()}}
+}
+function storyRender(){
+  const c=STC,done=c.i>=c.lines.length;
+  const shownLines=c.lines.slice(0,Math.min(c.i+1,c.lines.length));
+  $('pStory').innerHTML=`<div class="tale"><div class="taletop"><span>Chapter ${c.chapter} · ${esc(ST.name)}</span><button type="button" id="stNew">New tale</button><button type="button" id="stQuit">Leave</button></div>
+    <h2 lang="ja" style="margin:4px 0 10px">${esc(c.title)}</h2>
+    <div class="lines">${shownLines.map((l,k)=>`<div class="tline${k===c.i&&!done?' cur':''}" data-tl="${k}">${l.sp?`<span class="spk" lang="ja">${esc(l.sp)}</span>`:''}<p lang="ja" class="tj">${rubyHtml(l.parts)}</p>${c.shown[k]?`<p class="ten">${esc(l.en)}</p>`:'<p class="ten hidden">Tap for English</p>'}</div>`).join('')}</div>
+    ${!done?`<button type="button" class="go" id="stNext" style="width:100%;margin-top:10px">Next ▸</button>`
+      :c.picked<0?`<div class="tq"><p class="note" style="margin:0">Question</p><p lang="ja" style="font-size:17px;line-height:2">${rubyAuto(c.q.q)}</p><div class="opts" lang="ja">${c.q.choices.map((x,i)=>`<button type="button" data-sq="${i}"><span>${rubyAuto(x)}</span></button>`).join('')}</div></div>`
+      :`<div class="tq"><p><b>${c.picked===c.q.answer?'✓ Right.':'✗ Not quite.'}</b> ${esc(c.q.explain)}</p><p class="note" style="margin:10px 0 4px">What do you do?</p>
+        <div class="opts" lang="ja">${c.options.map((o,i)=>`<button type="button" data-so="${i}"><span>${rubyHtml(o.parts)}<span class="oen" lang="en">${esc(o.en)}</span></span></button>`).join('')}</div></div>`}
+  </div>`;
+  // the newest line types itself out
+  const cur=$('pStory').querySelector('.tline.cur .tj');
+  if(cur&&!reduceMotion()&&cur.animate)cur.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:Math.min(1400,250+shownLines[shownLines.length-1].jp.length*45),easing:'steps(24,end)'});
+  $('pStory').querySelectorAll('[data-tl]').forEach(e=>e.onclick=()=>{c.shown[+e.dataset.tl]=!c.shown[+e.dataset.tl];saveST();storyRender()});
+  if($('stNext'))$('stNext').onclick=()=>{c.i++;saveST();storyRender();const L=$('pStory').querySelector('.tline.cur')||$('pStory').querySelector('.tq');if(L)L.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  $('pStory').querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{c.picked=+b.dataset.sq;saveST();
+    if(c.picked===c.q.answer){emit('chapter');const res=awardSession('story',800);if(res)toast(`+${res.ki} Ki${res.notes.length?' · '+res.notes.join(' · '):''}`)}else{const res=awardSession('story',300);if(res)toast(`+${res.ki} Ki`)}
+    storyRender()});
+  $('pStory').querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{const o=c.options[+b.dataset.so];ST.choice=`${o.jp} (${o.en})`;ST.summary=c.summary;ST.last=null;saveST();storyNext()});
+  $('stQuit').onclick=()=>{pShow('menu');renderPlay()};
+  $('stNew').onclick=()=>{const b=$('stNew');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again: end this tale';return}storyReset();openStory()};
+}
+function storyReset(){ST=null;STC=null;ls.set('yomu.story','null')}
 
 // ---------- saved list ----------
 function renderList(){
@@ -1728,7 +2400,7 @@ function convCardMine(){
   const o=C.opts;
   $('convCard').innerHTML=`<p class="note" style="margin:0">Your turn${C.lines.length?'':': start the conversation'}</p>
     <p style="margin:2px 0 0;font-size:16px">Say your own reply in Japanese, then <b lang="ja">以上</b>.</p>
-    ${o?`<p class="note" style="margin:10px 0 4px">Ideas (say one all the way through):</p><div class="opts" lang="ja">${o.map((x,i)=>`<button type="button" data-copt="${i}"><span>${rubyHtml(x.a.parts)}<small style="display:block;font-size:13px;color:var(--mute)" lang="en">${esc(x.a.en)}</small></span></button>`).join('')}</div>`:''}
+    ${o?`<p class="note" style="margin:10px 0 4px">Ideas (say one all the way through):</p><div class="opts" lang="ja">${o.map((x,i)=>`<button type="button" data-copt="${i}"><span>${rubyHtml(x.a.parts)}<span class="oen" lang="en">${esc(x.a.en)}</span></span></button>`).join('')}</div>`:''}
     <form class="enrow" id="convEnForm"><input id="convEn" lang="en" placeholder="Don't know how? Type it in English" autocomplete="off" enterkeyhint="go" aria-label="What you want to say, in English"><button type="submit">Go</button></form>`;
   $('convEnForm').onsubmit=ev=>{ev.preventDefault();convSayEn()};
   if(o)$('convCard').querySelectorAll('[data-copt]').forEach(b=>b.onclick=()=>{const x=C.opts[+b.dataset.copt];C.opts=null;convGate(x.a,'me','You picked an idea. Say it to send it.')});
@@ -1799,7 +2471,8 @@ function convCmd(cmd){
 }
 $('convEnd').onclick=()=>{if(!C)return;if(C.stage==='ended'){C=null;convPickTopics();convShow();setS('convStatus','');return}convFinish()};
 function convFinish(){if(!C)return;
-  clearTimeout(C.timer);C.stage='ended';setTyping(false);setBox();convShow();
+  clearTimeout(C.timer);const wasEnded=C.stage==='ended';C.stage='ended';setTyping(false);setBox();convShow();
+  if(!wasEnded&&C.lines.length>=6){emit('conv');const res=awardSession('conv',C.lines.length*100);if(res)toast(`+${res.ki} Ki${res.notes.length?' · '+res.notes.join(' · '):''}`)}
   $('convCard').innerHTML=`<p style="font-size:18px;font-weight:700;margin:0">Nice talk: ${C.lines.length} line${C.lines.length===1?'':'s'}.</p><p class="note">Save any lines you want to keep practising. They go into your bank for the games.</p>`;
   $('convCtl').innerHTML='<button type="button" class="primary" id="convNew" style="flex:1">New conversation</button>';
   $('convNew').onclick=()=>{C=null;convPickTopics();convShow();setS('convStatus','')};
