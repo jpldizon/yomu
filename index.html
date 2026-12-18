@@ -347,6 +347,40 @@ ruby.kn rt{visibility:hidden}ruby.kn{cursor:pointer}ruby.kn.peek rt{visibility:v
 .kd.scene .bcard{animation:incomingCard .32s cubic-bezier(.2,.8,.3,1)}
 @keyframes incomingCard{from{transform:translateY(-190px) scale(.25) rotate(-12deg);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
 @media (prefers-reduced-motion:reduce){.kd.scene .bcard{animation:none}}
+#shiori{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#shiori>*{pointer-events:auto}
+.shbtn{width:56px;min-height:78px;padding:6px 0 10px;border-radius:10px 10px 4px 4px;border:none;background:linear-gradient(#f6ecd6,#e7d6b0);color:#5a2b1d;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)}
+.shbtn b{font-size:26px;line-height:1.1}.shbtn small{font-size:10px;font-weight:600;color:#7a4a32}
+.shbtn::before{content:'';position:absolute;top:-2px;left:50%;width:2px;height:10px;background:#c0392b;transform:translateX(-50%)}
+.shb{max-width:min(340px,82vw);background:#fffaf0;color:#2a2418;border:1px solid #e0cfa8;border-radius:14px 14px 4px 14px;padding:10px 30px 10px 12px;font-size:14px;line-height:1.6;box-shadow:0 6px 22px rgba(0,0,0,.28);position:relative;max-height:46vh;overflow:auto}
+.shb.hide{display:none}.shb p{margin:4px 0}.shx{position:absolute;top:4px;right:4px;min-height:26px;width:26px;padding:0;border:none;background:transparent;font-size:18px;color:#7a6a50}
+.shchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.shchips span{background:#f2e3bd;border-radius:999px;padding:3px 10px;font-size:13px}
+.shglow{outline:3px solid #f0b429!important;outline-offset:2px;box-shadow:0 0 16px rgba(240,180,41,.6)!important;border-radius:6px;animation:shpulse 1.4s ease-in-out infinite}
+.room.shglow{border-radius:50%}.room.shtarget{background:#f0b429!important;color:#14161c!important}
+@keyframes shpulse{50%{box-shadow:0 0 4px rgba(240,180,41,.3)}}
+.shout{opacity:.25!important;text-decoration:line-through}
+body.shon .my{padding-bottom:96px}
+.cond{border-radius:4px;transition:background .3s}.cond.shglow{outline:none!important;box-shadow:none!important;animation:none;background:linear-gradient(transparent 45%,#ffe38a 45%);color:inherit}
+.notice td.shglow,.notice li.shglow{outline-offset:-3px}
+.notice table{table-layout:fixed}.notice th:nth-child(1){width:2.1em}.notice th:nth-child(2){width:25%}.notice th:nth-child(3),.notice th:nth-child(4){width:15%}.notice th:nth-child(5){width:16%}.notice td{overflow:hidden;text-overflow:clip}.notice td.c-kind,.notice td.c-tr{white-space:normal}
+.notice tr.whyrow td{background:#fbe3df;color:#b0302a;font-size:12px;text-align:left;white-space:normal;padding:2px 8px;text-decoration:none;opacity:1}
+.notice tr.struck td{opacity:.45;text-decoration:line-through;text-decoration-color:#c0392b;text-decoration-thickness:2px}
+.notice tr.struck td:first-child{opacity:1;text-decoration:none;position:relative}
+.notice .why{display:block;font-size:10px;line-height:1.2;color:#c0392b;text-decoration:none;white-space:normal;max-width:6em}
+.notice tr.fits td{background:#eef7e8}.notice tr.tpick td{background:#ffe9a8;font-weight:700}
+.notice tr{transition:opacity .3s}
+.steps{margin:6px 0;padding-left:1.4em;line-height:1.9}.steps li.hide{display:none}.steps .ans{color:#c99a1e;font-size:18px}.steps.worked{border:1px dashed var(--line);border-radius:12px;padding:8px 8px 8px 2em;background:var(--bg)}
+.mean{margin:4px 0;padding-left:1.1em}.fam{margin-right:8px;font-size:17px}
+.worked{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;text-align:left}.worked .wk{font-size:26px;margin:0;text-align:center}.worked mark{background:#ffd34d66;color:inherit;border-radius:4px}
+#lookup{position:fixed;left:0;right:0;bottom:0;z-index:60;transform:translateY(110%);transition:transform .25s ease-out;padding:0 10px calc(env(safe-area-inset-bottom) + 10px)}
+#lookup.on{transform:none}.lkcard{max-width:520px;margin:0 auto;background:var(--bg,#fff);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 -6px 24px rgba(0,0,0,.25);position:relative}
+.lkw{font-size:30px;margin:4px 0}.lkm{font-size:17px;margin:2px 0;font-weight:600}
+#pMayoi ruby{cursor:pointer}
+.mentor{display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px}.mface{flex:none;width:46px;height:62px;display:grid;place-items:center;font-size:24px;color:#5a2b1d;background:linear-gradient(#f6ecd6,#e7d6b0);border-radius:8px 8px 3px 3px;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)}
+.mtalk{flex:1;background:#fffaf0;color:#2a2418;border:1px solid #e0cfa8;border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:15px;line-height:1.7}.mtalk p{margin:3px 0}
+.lesson .cond{cursor:pointer}.lesson [data-row],.lesson [data-note]{cursor:pointer}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:12px auto 4px}.lgrid button{min-height:70px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.shglow{animation:none}}
 .oen{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
 .mvname{color:#ffd34d}.kdprompt.en{font-size:22px;font-weight:600}
 .cst{position:relative;height:250px;border-radius:14px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.06),transparent 70%);touch-action:none;user-select:none;-webkit-user-select:none;margin-top:6px}
@@ -386,7 +420,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v7.4</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v7.5</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -604,13 +638,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v7.4.</p>
+  <p id="updNote" class="note">You're on Yomu v7.5.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='7.4';
+const VERSION='7.5';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -1059,7 +1093,7 @@ function renderPlay(){
   $('pGames').innerHTML=Object.entries(GAMES).map(([k,g])=>(g.sec!==lastSec?(lastSec=g.sec,`<h3 style="margin:16px 0 0">${esc(g.sec)}</h3>`):'')+`<button class="gcard" type="button" data-g="${k}"><span><b>${esc(g.name)}</b><small>${esc(sub[k]||g.desc)}</small></span>${k==='battle'?`<em>Region<b>${MY?MY.region:1}</b></em>`:`<em>Best<b>${(best[k]||0).toLocaleString()}</b></em>`}</button>`).join('');
   $('pGames').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
 }
-function pShow(w){if(w!=='battle')document.body.classList.remove('kdfull');const P={battle:'pBattle',match:'pMatch',place:'pPlace',menu:'pMenu',game:'pGame',end:'pEnd',trial:'pTrial',sweep:'pSweep',codex:'pCodex',journey:'pJourney',henro:'pHenro',mayoi:'pMayoi'};for(const k in P){const e=$(P[k]);if(e)e.classList.toggle('hide',w!==k)}window.scrollTo({top:0})}
+function pShow(w){if(w!=='battle')document.body.classList.remove('kdfull');if(w!=='mayoi'&&typeof SH!=='undefined'&&SH)shioriOff();const P={battle:'pBattle',match:'pMatch',place:'pPlace',menu:'pMenu',game:'pGame',end:'pEnd',trial:'pTrial',sweep:'pSweep',codex:'pCodex',journey:'pJourney',henro:'pHenro',mayoi:'pMayoi'};for(const k in P){const e=$(P[k]);if(e)e.classList.toggle('hide',w!==k)}window.scrollTo({top:0})}
 function leavePlay(){
   if(!G)return;
   if(G.kind==='speed'&&G.state!=='end'){clearInterval(G.tick);clearTimeout(G.auto);G=null;pShow('menu')}
@@ -2672,7 +2706,8 @@ function myScrollOpen(r){MY.scrolls=MY.scrolls||{};const g=nextScrollRecipe();if
   (MY.scrolls[r.id]=MY.scrolls[r.id]||[]).push(g.p);CR.recipes.push(g.p);saveCR();saveMY();sfx('unleash');emit('scroll');myRender(`New recipe: ${g.p}`)}
 // ----- workbench -----
 function openBench(msg){
-  crInit();const list=CR.recipes.map(p=>GRBY.get(p)).filter(Boolean);
+  if(!taught('craft')){lessonCraft(()=>openBench(msg));return}
+  shioriOff();crInit();const list=CR.recipes.map(p=>GRBY.get(p)).filter(Boolean);
   const state=g=>gearReady(g.p)?2:CR.made[g.p]?0:1; // worn first, then new, then ready
   list.sort((a,b)=>state(a)-state(b)||b.lv-a.lv);
   const counts={V:0,A:0,N:0};for(const m of CR.mats)counts[m.t]++;
@@ -2698,41 +2733,6 @@ function benchPick(g){
   $('bnBack').onclick=()=>openBench();
   $('pMayoi').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>benchCraft(g,CR.mats[+b.dataset.mi],+b.dataset.mi));
 }
-function benchCraft(g,m,mi){
-  const cc=craftChoices(g,m,m.t);if(!cc){openBench();return}
-  let hinted=false,ok1=false;
-  const step1=()=>{
-    $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span>Craft · 1 of 2</span><button type="button" id="bnBack">Back</button></div>
-      <div class="anvil"><span lang="ja" class="mw">${esc(m.w)}</span><span class="plus">＋</span><span lang="ja" class="mw">${esc(g.p)}</span></div>
-      <p class="note" style="text-align:center">Which is the right way to join them?</p>
-      <div class="opts" lang="ja">${cc.choices.map((c,k)=>`<button type="button" data-c1="${k}"><span style="font-size:19px">${esc(c)}</span></button>`).join('')}</div>
-      <div class="row"><button type="button" id="bnHint" style="flex:1">Show the recipe (practice only, no gear)</button></div><div id="bnHintBox"></div></div>`;
-    $('bnBack').onclick=()=>openBench();
-    $('bnHint').onclick=()=>{hinted=true;$('bnHintBox').innerHTML=recipeCard(g,true);$('bnHint').disabled=true};
-    $('pMayoi').querySelectorAll('[data-c1]').forEach(b=>b.onclick=()=>{ok1=cc.choices[+b.dataset.c1]===cc.answer;
-      $('pMayoi').querySelectorAll('[data-c1]').forEach(x=>{x.disabled=true;if(cc.choices[+x.dataset.c1]===cc.answer)x.classList.add('okb')});if(!ok1)b.classList.add('bad');
-      sfx(ok1?'slash':'miss');kdAnim($('pMayoi').querySelector('.anvil'),[{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:300});
-      setTimeout(step2,ok1?600:1500)});
-  };
-  const step2=()=>{const ch=fillChoices(g);
-    $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span>Craft · 2 of 2</span></div>
-      <p class="note">Temper it: which grammar fits the blank?</p>
-      <p class="fillq" lang="ja">${rubyHtml(exParts(g.before))}<span class="blank">　？　</span>${rubyHtml(exParts(g.after))}</p>
-      <div class="opts" lang="ja">${ch.map((c,k)=>`<button type="button" data-c2="${k}"><span style="font-size:18px">${esc(c)}</span></button>`).join('')}</div><div id="bnRes"></div></div>`;
-    $('pMayoi').querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{const ok2=ch[+b.dataset.c2]===g.tail;
-      $('pMayoi').querySelectorAll('[data-c2]').forEach(x=>{x.disabled=true;if(ch[+x.dataset.c2]===g.tail)x.classList.add('okb')});if(!ok2)b.classList.add('bad');
-      const ok=ok1&&ok2;let head;
-      if(hinted){head=ok?'Good practice. You used the recipe, so no gear this time; your material is kept.':'Practice round: study the recipe and try again.'}
-      else{grade('g:'+g.p,ok);CR.mats.splice(mi,1);
-        if(ok){CR.made[g.p]=Date.now();if(!CR.equip.includes(g.p)&&CR.equip.length<3)CR.equip.push(g.p);emit('craft');sfx('unleash');head=`Crafted: ${GEAR[g.cat][0]} ${g.p} ${GEAR[g.cat][1]} (${GEAR[g.cat][2]}). It holds ${gearUntil(g.p)}.`}
-        else{sfx('shatter');head=`It cracked${!ok1?`: the right form was ${cc.answer}`:''}. The material is lost; the recipe will come up again soon.`}}
-      saveCR();
-      $('bnRes').innerHTML=`<p class="mymsg"><b>${ok?'✓':'✗'}</b> ${esc(head)}</p>${recipeCard(g,true)}<div class="row"><button type="button" class="go" id="bnMore" style="flex:1">Back to the workbench</button></div>`;
-      if(ok&&!hinted){const a=$('pMayoi').querySelector('.blank');if(a){a.textContent=g.tail;a.classList.add('filled')}}
-      $('bnMore').onclick=()=>openBench();$('bnMore').scrollIntoView({block:'nearest',behavior:'smooth'})});
-  };
-  step1();
-}
 // ----- pack: gear pouch (up to 3), recipes, materials -----
 function openPack(){
   crInit();const ready=Object.keys(CR.made).filter(gearReady).map(p=>GRBY.get(p)).filter(Boolean);CR.equip=CR.equip.filter(gearReady);saveCR();
@@ -2740,9 +2740,11 @@ function openPack(){
     <h3>Gear pouch (${CR.equip.length}/3)</h3><p class="note">Equipped gear can be used once per fight. Tap to equip or unequip.</p>
     ${ready.length?`<div class="rlist">${ready.map(g=>`<button type="button" class="rbtn ${CR.equip.includes(g.p)?'on':''}" data-eq="${esc(g.p)}"><span class="gl">${GEAR[g.cat][0]}</span><span><b lang="ja">${esc(g.p)}</b><small>${GEAR[g.cat][1]}: ${GEAR[g.cat][2]} · holds ${gearUntil(g.p)}${CR.equip.includes(g.p)?' · equipped':''}</small></span></button>`).join('')}</div>`:'<p class="note">No gear yet. Craft some at a shrine workbench.</p>'}
     <h3>Recipes (${CR.recipes.length} of ${GR.length})</h3><div class="rlist">${CR.recipes.map(p=>GRBY.get(p)).filter(Boolean).map(g=>`<button type="button" class="rbtn" data-rv="${esc(g.p)}"><span class="gl">${GEAR[g.cat][0]}</span><span><b lang="ja">${esc(g.p)}</b><small>N${g.lv} · ${esc(g.m)}</small></span></button>`).join('')||'<p class="note">None yet: open scrolls in the rooms.</p>'}</div>
+    <h3>Lessons with Shiori</h3><div class="row"><button type="button" data-ls="tabi">Notices</button><button type="button" data-ls="seal">Kanji readings</button><button type="button" data-ls="craft">Crafting</button><button type="button" data-ls="notes">Directions</button></div>
     <h3>Materials (${CR.mats.length})</h3><p lang="ja" class="matline">${CR.mats.map(m=>esc(m.w)).join('　')||'–'}</p></div>`;
   $('pkBack').onclick=()=>myRender();
   $('pMayoi').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const p=b.dataset.eq;if(CR.equip.includes(p))CR.equip=CR.equip.filter(x=>x!==p);else{CR.equip.push(p);if(CR.equip.length>3)CR.equip.shift()}saveCR();openPack()});
+  $('pMayoi').querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>({tabi:lessonTabi,seal:lessonSeal,craft:lessonCraft,notes:lessonNotes})[b.dataset.ls](()=>openPack()));
   $('pMayoi').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const g=GRBY.get(b.dataset.rv);const box=document.createElement('div');box.innerHTML=recipeCard(g,true);b.replaceWith(box.firstElementChild)});
 }
 window.yomuGram=()=>({GR,GRBY,JW,CR}); // for testing
@@ -2826,6 +2828,8 @@ function openMayoi(){
   pShow('mayoi');if(running&&typing)setTyping(false);myAmbient(true);myRender();
 }
 function myRender(msg){
+  if(typeof SH!=='undefined')shioriOff();
+  {const r0=myGen().rooms[MY.pos];if(r0.kind==='note'&&!taught('notes')){lessonNotes(()=>myRender(msg));return}}
   const g=myGen(),here=g.rooms[MY.pos],adj=myAdj(MY.pos),adjIds=adj.map(a=>a.n);
   const known=id=>MY.visited.includes(id)||MY.mapped;
   const cw=100/MY_COLS,ch=100/MY_ROWS,cx=id=>(myXY(id)[0]+.5)*cw,cy=id=>(myXY(id)[1]+.5)*ch;
@@ -2848,6 +2852,7 @@ function myRender(msg){
   $('myLeave').onclick=()=>{myAmbient(false);pShow('menu');renderPlay()};
   $('myMute').onclick=()=>{kdMute=!kdMute;ls.set('yomu.kdmute',kdMute?'1':'');myAmbient(!kdMute);myRender()};
   myBindRoom(here);
+  if(here.kind==='note')shioriSet(noteSteps(here.data,here.id));
 }
 function myRoomHtml(r){
   const g=myGen(),name=`<p class="lm" lang="ja">${rubyHtml(lmP(r.id))}</p><button type="button" class="enpeek" id="myEn">EN</button><span class="ensub hide" id="myEnT">${esc(lmEn(r.id))}</span>`;
@@ -2899,10 +2904,10 @@ function myBindRoom(r){
   if(q('myFight'))q('myFight').onclick=()=>myFight(false);
   if(q('myBoss'))q('myBoss').onclick=()=>myFight(true);
   const nextZ=()=>MY.region<ZONES.length?MY.region:Math.floor(Math.random()*(ZONES.length-1));
-  if(q('myBoard'))q('myBoard').onclick=()=>{myAmbient(false);openTabi(myZone(),nextZ(),'board',ok=>{if(ok)MY.mon+=25;(MY.boards=MY.boards||[]).push(r.id);saveMY();myAmbient(true);myRender(ok?'You read the board right. +25 文':'You misread the board. Every ※ note counts.')})};
-  if(q('myNewRegion'))q('myNewRegion').onclick=()=>{myAmbient(false);const toZ=nextZ();openTabi(myZone(),toZ,'travel',(r1,r2)=>{
-    const keep={mon:MY.mon+(r1?30:0)+(r2?40:0),netsuke:MY.netsuke,equip:MY.equip,region:MY.region+1};myNew();Object.assign(MY,keep);if(!r1)MY.hp=Math.round(myMaxHp()*.6);saveMY();myAmbient(true);
-    myRender(`${r1?'You caught the right train and arrive on time (+30 文).':'You took the wrong train and arrive late at night, worn out (60% HP).'}${r2?' Fare worked out right (+40 文).':''} Welcome to ${ZONES[myZone()].name}. The mist is thick here.`)})};
+  if(q('myBoard'))q('myBoard').onclick=()=>{myAmbient(false);openTabi(myZone(),nextZ(),'board',out=>{const o=out[0];if(o.full)MY.mon+=25;(MY.boards=MY.boards||[]).push(r.id);saveMY();myAmbient(true);myRender(o.full?'You read the board right. +25 文':o.ok?'You worked it out with help. No 文 this time, but now you know the method.':'Not this time. The method: conditions → scan → cross out → check ※ → cheapest.')})};
+  if(q('myNewRegion'))q('myNewRegion').onclick=()=>{myAmbient(false);const toZ=nextZ();openTabi(myZone(),toZ,'travel',out=>{const r1=out[0].ok,r2=out[1]&&out[1].full,f1=out[0].full;
+    const keep={mon:MY.mon+(f1?30:0)+(r2?40:0),netsuke:MY.netsuke,equip:MY.equip,region:MY.region+1};myNew();Object.assign(MY,keep);if(!r1)MY.hp=Math.round(myMaxHp()*.6);saveMY();myAmbient(true);
+    myRender(`${f1?'You caught the right train and arrive on time (+30 文).':r1?'You caught the right train (with help) and arrive on time.':'You took the wrong train and arrive late at night, worn out (60% HP).'}${r2?' Fare worked out right (+40 文).':''} Welcome to ${ZONES[myZone()].name}. The mist is thick here.`)})};
   if(q('mySearch'))q('mySearch').onclick=()=>mySearch(r);
 }
 function mySearch(r){
@@ -2911,11 +2916,12 @@ function mySearch(r){
   const c=r.cache;
   if(c&&!MY.caches.includes(r.id)){MY.caches.push(r.id);emit('cache');let txt;
     if(c.reward.startsWith('netsuke:')){const k=c.reward.split(':')[1];if(!MY.netsuke.includes(k)){MY.netsuke.push(k);txt=`You found the ${NETSUKE[k][1]} Netsuke (${NETSUKE[k][2]}). Equip it at a shrine.`}else{MY.mon+=60;txt='You found 60 文.'}}
-    else{MY.mon+=60;txt='You found a pouch: 60 文.'}
+    else{const half=(MY.noteHinted||[]).includes(r.id);MY.mon+=half?30:60;txt=`You found a pouch: ${half?30:60} 文.`}
     saveMY();sfx('unleash');myRender('Hidden cache! '+txt);return}
   if(Math.random()<.5){crInit();const d=crDrop();saveCR();saveMY();if(d){sfx('dodge');myRender(`No treasure, but you find a word to craft with: ${d.w}.`);return}}
   saveMY();sfx('miss');myRender('Nothing here. Read the notes carefully.');
 }
+const ordn=n=>n+(n%100>=11&&n%100<=13?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th');
 // ----- Tabiji 旅路: travel between regions = JLPT 読解 情報検索 (information retrieval) practice -----
 // A timetable notice with ※ footnotes; read the traveler's conditions first, then scan for the one train that fits.
 const ZJP=['東京{とうきょう}','群馬{ぐんま}','大阪{おおさか}','福岡{ふくおか}','熊本{くまもと}'];
@@ -2939,7 +2945,7 @@ function tabiMake(fromZ,toZ){
       lug:{jp:'大{おお}きなスーツケースを持{も}っていく。',en:'big suitcase',ok:r=>!r.bus,why:()=>'is a bus, and buses don\'t take big luggage (※)'},
       res:{jp:'急{きゅう}に決{き}まった旅行{りょこう}なので、まだ予約{よやく}していない。',en:'nothing booked yet',ok:r=>!r.res,why:()=>'is ◆ reserved-only, which needs booking the day before (※)'}};
     const keys=shuffle(Object.keys(CONS)).slice(0,2);if(keys.includes('lug')&&Math.random()<.55)continue;if(!keys.includes('res')&&Math.random()<.25)continue;if(!rows.some(r=>r.bus)&&keys.includes('lug'))continue;if(!rows.some(r=>r.res)&&keys.includes('res'))continue;
-    const fail=r=>{if(r.i===cancel)return `doesn't run on the ${day}th (※)`;for(const k of keys)if(!CONS[k].ok(r))return CONS[k].why(r);return ''};
+    const fail=r=>{if(r.i===cancel)return `doesn't run on the ${ordn(day)} (※)`;for(const k of keys)if(!CONS[k].ok(r))return CONS[k].why(r);return ''};
     const valid=rows.filter(r=>!fail(r));if(valid.length<2)continue;
     const minP=Math.min(...valid.map(r=>r.price));if(valid.filter(r=>r.price===minP).length>1)continue;
     const ans=valid.find(r=>r.price===minP);if(ans.price===Math.min(...rows.map(r=>r.price)))continue; // the conditions must matter
@@ -2948,10 +2954,10 @@ function tabiMake(fromZ,toZ){
     const disc=X.bus?X.price:Math.round(X.price*.8),total=2*(X.price+disc);
     const wrong=[4*X.price,X.price+disc,4*Math.round(X.price*.8),2*X.price+disc,2*(X.price+Math.round(X.price*.9))].filter(v=>v!==total);
     const ch2=shuffle([total,...[...new Set(wrong)].slice(0,3)]);if(ch2.length<4)continue;
-    return {fromZ,toZ,day,cancel,rows,keys,cons:CONS,
+    return {fromZ,toZ,day,cancel,rows,keys,cons:CONS,X,disc,fails:rows.map(fail),
       q1:{jp:`あなたは${day}日{にち}に${ZJP[toZ]}へ行{い}く。${keys.map(k=>CONS[k].jp).join('')}できるだけ安{やす}く行{い}きたい。どれに乗{の}ればいいか。`,
         choices:rows.map(r=>r.i),answer:ans.i,
-        explain:`The conditions: travel on the ${day}th, ${keys.map(k=>CONS[k].en).join(', ')}, as cheap as possible. `+rows.map(r=>`${r.n} ${r.en}: ${fail(r)||`fits, ${yenE(r.price)}`}`).join(' · ')+`. Cheapest that fits: ${ans.n}.`},
+        explain:`The conditions: travel on the ${ordn(day)}, ${keys.map(k=>CONS[k].en).join(', ')}, as cheap as possible. `+rows.map(r=>`${r.n} ${r.en}: ${fail(r)||`fits, ${yenE(r.price)}`}`).join(' · ')+`. Cheapest that fits: ${ans.n}.`},
       q2:{jp:`学生{がくせい}の友達{ともだち}と二人{ふたり}で、${X.n}の${X.k}で往復{おうふく}する。あなたは学生{がくせい}ではない。料金{りょうきん}は二人{ふたり}で全部{ぜんぶ}でいくらか。`,
         choices:ch2,answer:total,explain:X.bus?`${X.n} is a bus, and the student discount is for trains only (※), so it's ${yenE(X.price)} × 2 people × 2 ways = ${yenE(total)}.`:
           `You pay ${yenE(X.price)}, your friend gets 20% off (2割引): ${yenE(disc)}. Round trip (往復) doubles it: (${yenE(X.price)} + ${yenE(disc)}) × 2 = ${yenE(total)}.`}};
@@ -2960,36 +2966,306 @@ function tabiMake(fromZ,toZ){
 }
 function tabiNotice(t){
   const head=`【${ZJP[t.fromZ]} → ${ZJP[t.toZ]}　交通{こうつう}のご案内{あんない}】`;
-  const rows=t.rows.map(r=>`<tr><td>${r.n}</td><td>${rubyHtml(P(r.k))}${r.res?' ◆':''}</td><td>${fmtHM(r.dep)}</td><td>${fmtHM(r.arr)}</td><td>${r.tr?rubyHtml(P('あり（1回{かい}）')):rubyHtml(P('なし'))}</td><td>${r.price.toLocaleString()}${rubyHtml(P('円{えん}'))}</td></tr>`).join('');
-  const notes=[t.cancel>=0?`${t.rows[t.cancel].n}は${t.day}日{にち}は運休{うんきゅう}です。`:null,
-    '◆の便{びん}は指定席{していせき}のみです。前日{ぜんじつ}までに予約{よやく}が必要{ひつよう}です。',
-    t.rows.some(r=>r.bus)?'バスには大{おお}きな荷物{にもつ}を持{も}ち込{こ}むことができません。':null,
-    '学生{がくせい}は電車{でんしゃ}の料金{りょうきん}が2割引{わりびき}になります（バスは割引{わりびき}なし）。','料金{りょうきん}は片道{かたみち}・大人{おとな}1人{ひとり}の料金{りょうきん}です。'].filter(Boolean);
+  const rows=t.rows.map(r=>`<tr data-row="${r.i}"><td class="c-n">${r.n}</td><td class="c-kind">${rubyHtml(P(r.k))}${r.res?' ◆':''}</td><td class="c-dep">${fmtHM(r.dep)}</td><td class="c-arr">${fmtHM(r.arr)}</td><td class="c-tr">${r.tr?rubyHtml(P('あり（1回{かい}）')):rubyHtml(P('なし'))}</td><td class="c-price">${r.price.toLocaleString()}${rubyHtml(P('円{えん}'))}</td></tr>`).join('');
+  const notes=[t.cancel>=0?['cancel',`${t.rows[t.cancel].n}は${t.day}日{にち}は運休{うんきゅう}です。`]:null,
+    ['res','◆の便{びん}は指定席{していせき}のみです。前日{ぜんじつ}までに予約{よやく}が必要{ひつよう}です。'],
+    t.rows.some(r=>r.bus)?['lug','バスには大{おお}きな荷物{にもつ}を持{も}ち込{こ}むことができません。']:null,
+    ['stu','学生{がくせい}は電車{でんしゃ}の料金{りょうきん}が2割引{わりびき}になります（バスは割引{わりびき}なし）。'],['oneway','料金{りょうきん}は片道{かたみち}・大人{おとな}1人{ひとり}の料金{りょうきん}です。']].filter(Boolean);
   return `<div class="notice" lang="ja"><p class="nh">${rubyHtml(P(head))}</p>
     <table><thead><tr><th></th><th>${rubyHtml(P('種類{しゅるい}'))}</th><th>${rubyHtml(P('出発{しゅっぱつ}'))}</th><th>${rubyHtml(P('到着{とうちゃく}'))}</th><th>${rubyHtml(P('乗{の}り換{か}え'))}</th><th>${rubyHtml(P('料金{りょうきん}'))}</th></tr></thead><tbody>${rows}</tbody></table>
-    <ul>${notes.map(n=>`<li>※ ${rubyHtml(P(n))}</li>`).join('')}</ul></div>`;
+    <ul>${notes.map(n=>`<li data-note="${n[0]}">※ ${rubyHtml(P(n[1]))}</li>`).join('')}</ul></div>`;
 }
 // mode 'travel': both questions, then onDone(right1,right2). mode 'board': question 1 only, practice for a few Mon.
+// ---------- SHIORI 栞: the guide who teaches when you're stuck ----------
+// Hints come in steps (where to look → what matters → a full walk-through) and are tied to the work in front of you.
+// Using a hint keeps the help but not the full reward. Mistakes replay as worked examples, then you get a similar one to try.
+var SH=null;
+const taughtGet=()=>jget('yomu.taught',{}),taught=k=>!!taughtGet()[k],setTaught=k=>{const t=taughtGet();t[k]=1;ls.set('yomu.taught',JSON.stringify(t))};
+function shioriSet(steps,onUse){SH={steps,i:0,onUse};renderShiori()}
+function shioriOff(){SH=null;renderShiori()}
+function renderShiori(){let el=$('shiori');if(!el){el=document.createElement('div');el.id='shiori';document.body.appendChild(el)}
+  const on=SH&&$('pMayoi')&&!$('pMayoi').classList.contains('hide');document.body.classList.toggle('shon',!!on);
+  if(!on){el.innerHTML='';return}
+  el.innerHTML=`<div class="shb hide" id="shBub" role="status"></div><button type="button" class="shbtn" id="shBtn" aria-label="Ask Shiori for a hint"><b lang="ja">栞</b><small>${SH.i<SH.steps.length?`hint ${SH.i+1}/${SH.steps.length}`:'that\'s all'}</small></button>`;
+  $('shBtn').onclick=shioriNext}
+function shioriNext(){if(!SH)return;if(SH.i>=SH.steps.length){shioriSay('That\'s everything I can show you for this one. You\'ve got it!');return}
+  const st=SH.steps[SH.i++];if(SH.onUse)SH.onUse(SH.i);const html=st();renderShiori();shioriSay(html)}
+function shioriSay(html){const b=$('shBub');if(!b)return;b.innerHTML=`<button type="button" class="shx" aria-label="Close">×</button>${html}`;b.classList.remove('hide');b.querySelector('.shx').onclick=()=>b.classList.add('hide');
+  kdAnim(b,[{transform:'translateY(8px)',opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})}
+const glow=sel=>{const r=$('pMayoi');if(r)r.querySelectorAll(sel).forEach(e=>e.classList.add('shglow'))};
+const fadeWrong=(sel,isRight,n)=>{const bs=[...$('pMayoi').querySelectorAll(sel)].filter(b=>!b.disabled&&!isRight(b));shuffle(bs).slice(0,n).forEach(b=>{b.disabled=true;b.classList.add('shout')})};
+const strikeRow=(tr,why)=>{if(!tr||tr.classList.contains('struck'))return;tr.classList.add('struck');const n=tr.children.length;tr.insertAdjacentHTML('afterend',`<tr class="whyrow"><td colspan="${n}">✗ ${tr.querySelector('td').textContent.trim()} ${esc(why)}</td></tr>`)};
+const chipsHtml=list=>`<div class="shchips">${list.map(c=>`<span>${c}</span>`).join('')}</div>`;
+
+// ----- tap any word in the world -----
+const TAPJ='.lm,.say,.note-paper,.sign,.lore,.tabi .tq,.notice,.rex,.lessonq';
+function lookupWord(t,r,next){
+  const hr=hiraOf(r||'');let hit=JW.find(j=>j.w===t&&(!hr||hiraOf(j.r||j.w).startsWith(hr)))||JW.find(j=>j.w===t);
+  if(!hit){const S=stemR().get(t);if(S){const rd=stemPick(S,next||'')||S[0].r;const c=S.find(c=>c.r===rd)||S[0];hit=JW.find(j=>j.w===t+c.oku)}}
+  if(!hit&&t.length>1)for(let L=t.length-1;L>=1&&!hit;L--)hit=JW.find(j=>j.w===t.slice(0,L));
+  return hit||(EXR[t]?{w:t,r:EXR[t],m:'(name / place / number)',l:0}:null);
+}
+document.addEventListener('click',e=>{
+  const lk=$('lookup');if(lk&&lk.classList.contains('on')&&!(e.target.closest&&e.target.closest('#lookup')))lk.classList.remove('on');
+  const rb=e.target.closest&&e.target.closest('ruby');if(!rb||!rb.closest(TAPJ)||!rb.closest('#pMayoi'))return;
+  if(rb.closest('button,.lesson .cond,.lesson [data-row],.lesson [data-note]'))return;
+  // join neighbouring ruby pieces (群+馬) and read the okurigana that follows
+  let a=rb,b=rb;while(a.previousSibling&&a.previousSibling.nodeName==='RUBY')a=a.previousSibling;while(b.nextSibling&&b.nextSibling.nodeName==='RUBY')b=b.nextSibling;
+  let t='',r='';for(let n=a;n;n=n.nextSibling){if(n.nodeName!=='RUBY')break;t+=n.firstChild?n.firstChild.textContent:'';const rt=n.querySelector('rt');r+=rt?rt.textContent:'';if(n===b)break}
+  let next='';for(let n=b.nextSibling;n&&next.length<4;n=n.nextSibling){if(n.nodeType===3)next+=n.textContent;else break}
+  const hit=lookupWord(t,r,next);showLookup(hit,t,r);
+});
+function showLookup(hit,t,r){
+  let el=$('lookup');if(!el){el=document.createElement('div');el.id='lookup';document.body.appendChild(el)}
+  if(!hit){el.innerHTML=`<div class="lkcard"><button type="button" class="shx" id="lkX">×</button><p class="lkw" lang="ja">${rubyHtml([{t,r}],true)}</p><p class="note">Not on the N5–N2 list.</p></div>`}
+  else{const known=!!stats[wkey(hit.w)],box=known?stats[wkey(hit.w)].b:0;
+    el.innerHTML=`<div class="lkcard"><button type="button" class="shx" id="lkX">×</button><p class="lkw" lang="ja">${rubyHtml(splitRuby(hit.w,hit.r||''),true)}</p><p class="lkm">${esc(hit.m)}</p>
+      <p class="note">${hit.l?`JLPT N${hit.l} · `:''}${known?`In your deck (box ${box})`:'Not in your deck yet'}</p>
+      ${hit.l&&!known?`<button type="button" class="go" id="lkAdd" style="width:100%">Collect ＋ (study it, and keep it to craft with)</button>`:''}</div>`}
+  el.classList.add('on');$('lkX').onclick=()=>el.classList.remove('on');
+  if($('lkAdd'))$('lkAdd').onclick=()=>{grade(wkey(hit.w),false,hit.r);if(typeof CR!=='undefined'){crInit();const t2=matType(hit);if(t2){CR.mats.push({w:hit.w,r:hit.r,m:hit.m,t:t2});saveCR()}}sfx('kaeshi');toast(`Collected ${hit.w}: it'll show up in your reviews.`);el.classList.remove('on')};
+}
+
+// ----- timetables (情報検索) -----
+function tabiQ1Html(t){const C=t.cons;
+  return `<span class="cond" data-c="day">あなたは${t.day}日{にち}に${ZJP[t.toZ]}へ行{い}く。</span>${t.keys.map(k=>`<span class="cond" data-c="${k}">${C[k].jp}</span>`).join('')}<span class="cond" data-c="cheap">できるだけ安{やす}く行{い}きたい。</span>どれに乗{の}ればいいか。`}
+function tabiQ2Html(t){return `<span class="cond" data-c="stu">学生{がくせい}の友達{ともだち}と二人{ふたり}で、</span><span class="cond" data-c="x">${t.X.n}の${t.X.k}で</span><span class="cond" data-c="round">往復{おうふく}する。</span><span class="cond" data-c="me">あなたは学生{がくせい}ではない。</span>料金{りょうきん}は二人{ふたり}で全部{ぜんぶ}でいくらか。`}
+const condRuby=src=>src.replace(/<span class="cond" data-c="([a-z]+)">(.*?)<\/span>/g,(m,k,inner)=>`\u0001${k}\u0002${inner}\u0003`);
+function richJa(src){ // furigana for text that also carries condition spans
+  return condRuby(src).split(/(\u0001[a-z]+\u0002.*?\u0003)/).map(seg=>{const m=seg.match(/^\u0001([a-z]+)\u0002(.*)\u0003$/);return m?`<span class="cond" data-c="${m[1]}">${rubyHtml(P(m[2]))}</span>`:rubyHtml(P(seg))}).join('')}
+function tabiChips(t){return [`📅 the ${ordn(t.day)}: check ※ for cancellations`,...t.keys.map(k=>({arr:'🏁 ',dep:'🕐 ',tr:'🔁 ',lug:'🧳 ',res:'🎫 '}[k]+t.cons[k].en)),'💴 cheapest of what fits']}
+function tabiSteps(t,qi){
+  if(qi===0)return [
+    ()=>{glow('.cond');return `<p><b lang="ja">まず、質問{しつもん}から。</b> Read the question first. You need a train that passes every one of these:</p>${chipsHtml(tabiChips(t))}`},
+    ()=>{const sel={arr:'.c-arr',dep:'.c-dep',tr:'.c-tr',lug:'.c-kind,[data-note=lug]',res:'.c-kind,[data-note=res]'};glow('[data-note=cancel],.c-price');t.keys.forEach(k=>glow(sel[k]));
+      return `<p>Now find where each condition lives. The glowing columns and ※ notes are the ones that matter. On the real test, a ※ note is often the trap.</p>`},
+    ()=>{tabiCrossOut(t,0);return `<p>Watch: cross out every row that breaks a rule, check the ※ notes, then take the cheapest that's left.</p>`}];
+  return [
+    ()=>{glow('.cond');return `<p>Three things decide the price:</p>${chipsHtml(['🙋 you pay the full fare','🎓 your friend is a student: 2割引 = 20% off','↔️ 往復 = there and back, so ×2'])}`},
+    ()=>{glow(`[data-row="${t.X.i}"] .c-price,[data-note=stu],[data-note=oneway]`);return `<p>Find the fare for ${t.X.n}, and read the ※ notes about students and about one-way prices. ${t.X.bus?'Look closely: which vehicles get the discount?':''}</p>`},
+    ()=>{tabiCrossOut(t,1);return `<p>${esc(t.q2.explain)}</p>`}];
+}
+function tabiCrossOut(t,qi){
+  const P_=$('pMayoi');if(!P_)return;
+  if(qi===1){const row=P_.querySelector(`[data-row="${t.X.i}"]`);if(row)row.classList.add('tpick');return}
+  t.rows.forEach((r,k)=>setTimeout(()=>{const tr=P_.querySelector(`[data-row="${r.i}"]`);if(!tr)return;const why=t.fails[k];
+    if(why){strikeRow(tr,why);sfx('slash')}else tr.classList.add('fits')},350+k*650));
+  setTimeout(()=>{const tr=P_.querySelector(`[data-row="${t.q1.answer}"]`);if(tr)tr.classList.add('tpick')},350+t.rows.length*650+200);
+}
+// out: one entry per question {ok, full}: full = right on the first try with no hints
 function openTabi(fromZ,toZ,mode,onDone){
-  const t=tabiMake(fromZ,toZ);if(!t){onDone(true,true);return}
-  const qs=mode==='board'?[t.q1]:[t.q1,t.q2],res=[];let i=0;const t0=Date.now();
-  const draw=()=>{const q=qs[i];
+  if(!taught('tabi')){lessonTabi(()=>openTabi(fromZ,toZ,mode,onDone));return}
+  const qn=mode==='board'?1:2,out=[];let qi=0,t=tabiMake(fromZ,toZ);if(!t){onDone([{ok:true,full:true},{ok:true,full:true}]);return}
+  const run=(tt,retry)=>{const q=qi===0?tt.q1:tt.q2;let hinted=false;
     $('pMayoi').innerHTML=`<div class="my tabi" style="--tint:${ZONES[toZ].tint}">
-      <div class="mytop"><span><b lang="ja">${mode==='board'?'掲示板':'旅路'}</b> · ${mode==='board'?'Station notice board':`Travel to ${esc(ZONES[toZ].name)}`}</span><span>${i+1} / ${qs.length}</span></div>
-      <p class="note" style="margin:0 0 8px">JLPT 情報検索 practice: read the question first, then scan the notice for what you need. Check every ※ note.</p>
-      <div class="tq" lang="ja">${rubyHtml(P(q.jp))}</div>
-      ${tabiNotice(t)}
-      <div class="opts" lang="ja">${q.choices.map((c,k)=>`<button type="button" data-tb="${k}"><span style="font-size:17px">${q===t.q1?`${esc(t.rows[c].n)} ${rubyHtml(P(t.rows[c].k))}`:rubyHtml(P(yenT(c)))}</span></button>`).join('')}</div>
+      <div class="mytop"><span><b lang="ja">${mode==='board'?'掲示板':'旅路'}</b> · ${mode==='board'?'Station notice board':`Travel to ${esc(ZONES[toZ].name)}`}${retry?' · a similar one':''}</span><span>${qi+1} / ${qn}</span></div>
+      <p class="note" style="margin:0 0 8px">JLPT 情報検索: read the question first, then scan the notice. Stuck? Tap Shiori (栞).</p>
+      <div class="tq" lang="ja">${richJa(qi===0?tabiQ1Html(tt):tabiQ2Html(tt))}</div>
+      ${tabiNotice(tt)}
+      <div class="opts" lang="ja">${q.choices.map((c,k)=>`<button type="button" data-tb="${k}"><span style="font-size:17px">${qi===0?`${esc(tt.rows[c].n)} ${rubyHtml(P(tt.rows[c].k))}`:rubyHtml(P(yenT(c)))}</span></button>`).join('')}</div>
       <div id="tbAfter"></div></div>`;
-    if(i===0)kdAnim($('pMayoi').querySelector('.notice'),[{transform:'translateY(30px) rotate(-1deg)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'ease-out'});
-    $('pMayoi').querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const ok=q.choices[+b.dataset.tb]===q.answer;res.push(ok);
-      $('pMayoi').querySelectorAll('[data-tb]').forEach(x=>{x.disabled=true;if(q.choices[+x.dataset.tb]===q.answer)x.classList.add('okb')});if(!ok)b.classList.add('bad');
-      sfx(ok?'kaeshi':'miss');
-      $('tbAfter').innerHTML=`<p class="mymsg"><b>${ok?'Right.':'Not that one.'}</b> ${esc(q.explain)}</p><div class="row"><button type="button" class="go" id="tbNext" style="flex:1">${i+1<qs.length?'Next question':mode==='board'?'Back to the forest':'Board the train'}</button></div>`;
-      $('tbNext').scrollIntoView({block:'nearest',behavior:'smooth'});
-      $('tbNext').onclick=()=>{i++;if(i<qs.length){draw();window.scrollTo({top:0})}else{if(res.every(Boolean))emit('tabi');onDone(res[0],res[1],Date.now()-t0)}}});
+    kdAnim($('pMayoi').querySelector('.notice'),[{transform:'translateY(30px) rotate(-1deg)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'ease-out'});
+    shioriSet(tabiSteps(tt,qi),()=>{hinted=true});
+    $('pMayoi').querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const ok=q.choices[+b.dataset.tb]===q.answer;shioriOff();
+      $('pMayoi').querySelectorAll('[data-tb]').forEach(x=>{x.disabled=true;if(q.choices[+x.dataset.tb]===q.answer)x.classList.add('okb')});if(!ok)b.classList.add('bad');sfx(ok?'kaeshi':'miss');
+      const box=$('tbAfter');
+      if(ok){out[qi]={ok:true,full:!hinted&&!retry};
+        box.innerHTML=`<p class="mymsg"><b>Right.</b> ${hinted||retry?'(With help, so no bonus this time.) ':''}${esc(q.explain)}</p><div class="row"><button type="button" class="go" id="tbNext" style="flex:1">${qi+1<qn?'Next question':mode==='board'?'Back to the forest':'Board the train'}</button></div>`}
+      else{ // worked example, then a similar one
+        tabiCrossOut(tt,qi);
+        box.innerHTML=`<p class="mymsg"><b>Not that one.</b> Watch the table: ${esc(q.explain)}</p>
+          <div class="row">${retry?'':`<button type="button" class="go" id="tbRetry" style="flex:1">Try a similar one</button>`}<button type="button" id="tbNext" style="flex:1">${retry?'Continue':'Skip'}</button></div>`;
+        if($('tbRetry'))$('tbRetry').onclick=()=>{const t2=tabiMake(fromZ,toZ);window.scrollTo({top:0});if(qi===0)run(t2,true);else{t2.q2=t2.q2;run(t2,true)}};
+        out[qi]={ok:false,full:false}}
+      $('tbNext').onclick=()=>{qi++;window.scrollTo({top:0});if(qi<qn)run(t,false);else{shioriOff();if(out.every(o=>o.full))emit('tabi');onDone(out)}};
+      $('tbAfter').scrollIntoView({block:'nearest',behavior:'smooth'});
+    });
+    // a right answer on the retry counts as "ok" (no penalty) but never "full"
+    const origDone=onDone;
   };
-  pShow('mayoi');window.scrollTo({top:0});draw();
+  pShow('mayoi');window.scrollTo({top:0});run(t,false);
+}
+
+// ----- kanji seals -----
+function sealSteps(K,q){
+  return [
+    ()=>{const d=KRD[K]||{on:[],kun:[]};const fam=vocabPool().filter(x=>x.w.includes(K)&&x.w!==q.x.w&&x.r).slice(0,3);
+      return `<p><b lang="ja" style="font-size:22px">${esc(K)}</b> can be read: ${d.on.length?`<span lang="ja">${esc(d.on.map(hiraOf).join('・'))}</span> (音読み, mostly in kanji compounds)`:''}${d.kun.length?` · <span lang="ja">${esc(d.kun.map(k=>k.replace(/[.-]/g,'')).join('・'))}</span> (訓読み, mostly alone or with kana after it)`:''}.</p>
+        ${fam.length?`<p>Words you've met with it: ${fam.map(x=>`<span lang="ja" class="fam">${rubyHtml(splitRuby(x.w,x.r),true)}</span>`).join(' ')}</p>`:''}`},
+    ()=>{fadeWrong('[data-sq]',b=>q.choices[+b.dataset.sq]===q.answer,Math.max(1,q.choices.length-2));return `<p>I've cleared away the ones it can't be. Two left.</p>`},
+    ()=>{const b=[...$('pMayoi').querySelectorAll('[data-sq]')].find(b=>q.choices[+b.dataset.sq]===q.answer);if(b)b.classList.add('shglow');
+      return `<p lang="ja">${rubyHtml(splitRuby(q.x.w,q.x.r),true)} <span lang="en">= ${esc(q.x.m)}</span></p>`}];
+}
+function sealWorked(K,x){const parts=splitRuby(x.w,x.r||'');
+  return `<div class="worked"><p class="wk" lang="ja">${parts.map(p=>p.r&&p.t.includes(K)?`<mark>${rubyHtml([p],true)}</mark>`:rubyHtml([p],true)).join('')}</p>
+    <p>${esc(x.w)} is read <b lang="ja">${esc(x.r)}</b>: ${esc(x.m)}.${parts.filter(p=>p.r&&hasKanji(p.t)).length>1?` Piece by piece: ${parts.filter(p=>p.r&&hasKanji(p.t)).map(p=>`<span lang="ja">${esc(p.t)}=${esc(p.r)}</span>`).join(' + ')}.`:''}</p></div>`}
+function mySeal(e,to){
+  if(!taught('seal')){lessonSeal(()=>mySeal(e,to));return}
+  const K=mySealKanji(e),pool=vocabPool().filter(x=>x.r&&x.m),with_=shuffle(pool.filter(x=>x.w.includes(K)));
+  const qs=[];if(with_[0])qs.push(kdQuestionFor(with_[0],'reading'));if(with_[1])qs.push(kdQuestionFor(with_[1],'meaning'));const x3=with_[2]||with_[0];if(x3)qs.push(kdQuestionFor(x3,isKanjiWord(x3.w)&&orthoChoices(x3)?'form':'reading'));
+  if(!qs.length){MY.sealsBroken.push(e);saveMY();myWalk(to);return}
+  if(!$('myRoom'))myRender();
+  const need=Math.min(2,qs.length);let i=0,pts=0;
+  const ask=()=>{const q=qs[i];let hinted=false;
+    $('myRoom').innerHTML=`<div class="sealbox"><p class="sealk" lang="ja">${esc(K)}</p><p class="note">A seal of ${esc(K)} bars the way. Seal strength: ${pts} / ${need} broken (a hinted answer breaks half). Question ${i+1} of ${qs.length}.</p>
+      <p class="note">${esc(q.hint)}</p><p class="kdprompt" lang="${q.en?'en':'ja'}" style="color:var(--ink)">${esc(q.prompt)}</p>
+      <div class="opts" lang="${q.chEn?'en':'ja'}">${q.choices.map((c,k)=>`<button type="button" data-sq="${k}"><span style="font-size:17px">${esc(c)}</span></button>`).join('')}</div><div id="sqAfter"></div></div>`;
+    shioriSet(sealSteps(K,q),()=>{hinted=true});
+    $('myRoom').querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{const ok=q.choices[+b.dataset.sq]===q.answer;shioriOff();
+      if(!hinted||!ok)grade(q.x.jp,ok,q.x.r);if(ok)pts+=hinted?.5:1;
+      $('myRoom').querySelectorAll('[data-sq]').forEach(x=>{x.disabled=true;if(q.choices[+x.dataset.sq]===q.answer)x.classList.add('okb')});if(!ok)b.classList.add('bad');
+      const go=()=>{i++;if(pts>=need)done();else if(i<qs.length&&pts+(qs.length-i)>=need)ask();else done()};
+      if(ok){sfx('slash');setTimeout(go,500)}else{sfx('miss');$('sqAfter').innerHTML=sealWorked(K,q.x)+`<div class="row"><button type="button" class="go" id="sqGo" style="flex:1">Got it</button></div>`;$('sqGo').onclick=go}});
+  };
+  const done=()=>{shioriOff();if(pts>=need){MY.sealsBroken.push(e);saveMY();emit('seal');sfx('unleash');myWalk(to);toast(`The seal of ${K} breaks.`,'big')}
+    else{MY.hp=Math.max(1,MY.hp-10);saveMY();sfx('hurt');myRender(`The seal of ${K} holds and burns you: −10 HP. Collect words with ${K} (tap them in signs and notes) and come back.`)}};
+  sfx('windup');ask();
+}
+
+// ----- crafting -----
+const FORM_NAME={d:'dictionary form',p:'plain form',m:'ます-stem',te:'て-form',ta:'た-form',tara:'た-form + ら',tari:'た-form + り',n:'ない-stem',z:'ない-stem (する→せ)',nai:'ない-form',v:'volitional',e:'ば-stem',s:'stem (drop い)',ku:'く-form',kute:'くて-form',ke:'けれ-stem',no:'noun + の',da:'noun + だ',na:'noun + な',de:'noun + で'};
+function conjSteps(x,t,code,tail,answer){const L=[`<span lang="ja">${esc(x.w)}</span>`];
+  if(t==='V'){const c=vClass(x.w,x.r),l=x.w.slice(-1);
+    L.push(c==='suru'?'a する verb: only する changes':c==='kuru'?'来る is irregular':c==='ichi'?'an ichidan (る) verb: drop る':`a godan verb ending in <span lang="ja">${l}</span>: that last kana changes`);
+    const form=vForm(x.w,x.r,code==='tara'||code==='tari'?'ta':code);
+    let rule='';if(c==='go'&&GO[l]){if(code==='m')rule=`${l}→${GO[l][0]}`;else if(code==='n'||code==='z'||code==='nai')rule=`${l}→${GO[l][1]}${code==='nai'?' + ない':''}`;else if(code==='e')rule=`${l}→${GO[l][2]}`;else if(code==='v')rule=`${l}→${GO[l][3]}う`;
+      else if(['te','ta','tara','tari'].includes(code))rule=x.w==='行く'?'行く is special: 行って / 行った':`${l} → ${{'う':'って','つ':'って','る':'って','く':'いて','ぐ':'いで','す':'して','ぬ':'んで','ぶ':'んで','む':'んで'}[l]}${code==='te'?'':' (た-form: て→た, で→だ)'}`}
+    L.push(`${FORM_NAME[code]||code}${rule?` (<span lang="ja">${esc(rule)}</span>)`:''}: <b lang="ja">${esc(form||'')}</b>`)}
+  else if(t==='A')L.push(`い-adjective ${FORM_NAME[code]}: <b lang="ja">${esc(aForm(x.w,code)||'')}</b>`);
+  else L.push(`${FORM_NAME[code==='n'?'d':code]||'noun'}: <b lang="ja">${esc(nForm(x.w,code)||'')}</b>`);
+  L.push(`+ <span lang="ja">${esc(code==='tara'||code==='tari'?tail.slice(1):tail)}</span> → <b lang="ja" class="ans">${esc(answer)}</b>`);return L}
+function craftSteps1(g,m,cc){const code=g.conn.find(c=>c[0]===m.t)[1];
+  return [
+    ()=>`<p>${esc(g.p)} joins to the <b>${esc(CONN_EN[m.t+':'+code]||code)}</b>.</p><p class="rex" lang="ja">${rubyHtml(exParts(g.before))}<mark>${rubyHtml(exParts(g.tail))}</mark>${rubyHtml(exParts(g.after))}</p>`,
+    ()=>{fadeWrong('[data-c1]',b=>cc.choices[+b.dataset.c1]===cc.answer,Math.max(1,cc.choices.length-2));return '<p>Those two can\'t be right. Which form does the recipe want?</p>'},
+    ()=>`<ol class="steps">${conjSteps(m,m.t,code,g.tail,cc.answer).map(s=>`<li>${s}</li>`).join('')}</ol>`];
+}
+function craftSteps2(g,ch){
+  return [
+    ()=>`<p>What each one means:</p><ul class="mean">${ch.map(c=>{const o=GR.find(x=>x.tail===c);return `<li><b lang="ja">${esc(c)}</b>: ${esc(o?o.m:'')}</li>`}).join('')}</ul>`,
+    ()=>{fadeWrong('[data-c2]',b=>ch[+b.dataset.c2]===g.tail,2);return `<p>The sentence means: “${esc(g.en)}”</p>`},
+    ()=>{const b=[...$('pMayoi').querySelectorAll('[data-c2]')].find(b=>ch[+b.dataset.c2]===g.tail);if(b)b.classList.add('shglow');return `<p><b lang="ja">${esc(g.tail)}</b>: ${esc(g.m)}.</p>`}];
+}
+function benchCraft(g,m,mi,retry){
+  const cc=craftChoices(g,m,m.t);if(!cc){openBench();return}
+  const code=g.conn.find(c=>c[0]===m.t)[1];let hinted=false,ok1=false;
+  const step1=()=>{
+    $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span>Craft · 1 of 2${retry?' · second try':''}</span><button type="button" id="bnBack">Back</button></div>
+      <div class="anvil"><span lang="ja" class="mw">${esc(m.w)}</span><span class="plus">＋</span><span lang="ja" class="mw">${esc(g.p)}</span></div>
+      <p class="note" style="text-align:center">Which is the right way to join them? Stuck? Tap Shiori (栞). Hints turn it into practice (no gear).</p>
+      <div class="opts" lang="ja">${cc.choices.map((c,k)=>`<button type="button" data-c1="${k}"><span style="font-size:19px">${esc(c)}</span></button>`).join('')}</div><div id="bnW"></div></div>`;
+    $('bnBack').onclick=()=>{shioriOff();openBench()};
+    shioriSet(craftSteps1(g,m,cc),()=>{hinted=true});
+    $('pMayoi').querySelectorAll('[data-c1]').forEach(b=>b.onclick=()=>{ok1=cc.choices[+b.dataset.c1]===cc.answer;shioriOff();
+      $('pMayoi').querySelectorAll('[data-c1]').forEach(x=>{x.disabled=true;if(cc.choices[+x.dataset.c1]===cc.answer)x.classList.add('okb')});if(!ok1)b.classList.add('bad');
+      sfx(ok1?'slash':'miss');kdAnim($('pMayoi').querySelector('.anvil'),[{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:300});
+      if(ok1){setTimeout(step2,600);return}
+      // worked example: the word changes shape one step at a time
+      const W=$('bnW');W.innerHTML=`<ol class="steps worked">${conjSteps(m,m.t,code,g.tail,cc.answer).map(s=>`<li class="hide">${s}</li>`).join('')}</ol><div class="row hide" id="bnGo"><button type="button" class="go" style="flex:1">Got it: on to the sentence</button></div>`;
+      [...W.querySelectorAll('li')].forEach((li,k)=>setTimeout(()=>{li.classList.remove('hide');sfx('dodge')},300+k*550));
+      setTimeout(()=>{const r=$('bnGo');if(r){r.classList.remove('hide');r.querySelector('button').onclick=step2}},300+W.querySelectorAll('li').length*550)});
+  };
+  const step2=()=>{const ch=fillChoices(g);let hinted2=false;
+    $('pMayoi').innerHTML=`<div class="my bench"><div class="mytop"><span>Craft · 2 of 2</span></div>
+      <p class="note">Temper it: which grammar fits the blank?</p>
+      <p class="fillq" lang="ja">${rubyHtml(exParts(g.before))}<span class="blank">　？　</span>${rubyHtml(exParts(g.after))}</p>
+      <div class="opts" lang="ja">${ch.map((c,k)=>`<button type="button" data-c2="${k}"><span style="font-size:18px">${esc(c)}</span></button>`).join('')}</div><div id="bnRes"></div></div>`;
+    shioriSet(craftSteps2(g,ch),()=>{hinted=true;hinted2=true});
+    $('pMayoi').querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{const ok2=ch[+b.dataset.c2]===g.tail;shioriOff();
+      $('pMayoi').querySelectorAll('[data-c2]').forEach(x=>{x.disabled=true;if(ch[+x.dataset.c2]===g.tail)x.classList.add('okb')});if(!ok2)b.classList.add('bad');
+      const a=$('pMayoi').querySelector('.blank');if(a){a.textContent=g.tail;a.classList.add('filled')}
+      const ok=ok1&&ok2;let head;
+      if(hinted){head=ok?'Good practice. You had Shiori\'s help, so no gear this time, and your material is kept.':'Practice round: read the recipe below, then try again.'}
+      else{grade('g:'+g.p,ok);CR.mats.splice(CR.mats.indexOf(m)>=0?CR.mats.indexOf(m):mi,1);
+        if(ok){CR.made[g.p]=Date.now();if(!CR.equip.includes(g.p)&&CR.equip.length<3)CR.equip.push(g.p);emit('craft');sfx('unleash');head=`Crafted: ${GEAR[g.cat][0]} ${g.p} ${GEAR[g.cat][1]} (${GEAR[g.cat][2]}). It holds ${gearUntil(g.p)}.`}
+        else{sfx('shatter');head=`It cracked${!ok1?`: the right form was ${cc.answer}`:''}${!ok2?`; the sentence needed ${g.tail}`:''}. The material is lost.`}}
+      saveCR();
+      const types=g.conn.map(c=>c[0]);const other=!ok&&!retry?CR.mats.find(x=>types.includes(x.t)&&x.w!==m.w&&craftChoices(g,x,x.t)):null;
+      $('bnRes').innerHTML=`<p class="mymsg"><b>${ok?'✓':'✗'}</b> ${esc(head)}</p>${recipeCard(g,true)}
+        <div class="row">${other?`<button type="button" class="go" id="bnAgain" style="flex:1">Try it with another word (${esc(other.w)})</button>`:''}<button type="button" ${other?'':'class="go"'} id="bnMore" style="flex:1">Back to the workbench</button></div>`;
+      $('bnMore').onclick=()=>openBench();if($('bnAgain'))$('bnAgain').onclick=()=>benchCraft(g,other,CR.mats.indexOf(other),true);
+      $('bnMore').scrollIntoView({block:'nearest',behavior:'smooth'})});
+  };
+  step1();
+}
+
+// ----- directions in notes -----
+function noteSteps(d,host){
+  return [
+    ()=>`<p>Directions: <b lang="ja">北</b> (きた) north ↑ · <b lang="ja">南</b> (みなみ) south ↓ · <b lang="ja">東</b> (ひがし) east → · <b lang="ja">西</b> (にし) west ←. The map's top is north.</p><p><span lang="ja">AのBにある</span> = "located to the B of A". <span lang="ja">二つ進んだ</span> = "two rooms along". <span lang="ja">AとBの間</span> = "between A and B".</p>`,
+    ()=>{const ids=[d.a,d.b].filter(x=>x!=null);ids.forEach(id=>{const el=document.querySelector(`[data-room="${id}"]`);if(el)el.classList.add('shglow')});
+      return `<p>The note starts from <b lang="ja">${ids.map(id=>esc(plainP(LANDMARKS[myGen().rooms[id].lm][0]))).join('</b> and <b lang="ja">')}</b>. I've lit ${ids.length>1?'them':'it'} on your map${ids.some(id=>!MY.visited.includes(id)&&!MY.mapped)?' (somewhere you haven\'t been yet: the cartographer\'s map helps)':''}.</p>`},
+    ()=>{MY.noteHinted=MY.noteHinted||[];if(!MY.noteHinted.includes(d.target)){MY.noteHinted.push(d.target);saveMY()}const el=document.querySelector(`[data-room="${d.target}"]`);if(el)el.classList.add('shglow','shtarget');
+      return `<p>This is the room. Since I showed you, the cache there will be smaller.</p>`}];
+}
+
+// ----- mentor lessons 道場 (first time you meet each challenge; replay them from your Pack) -----
+function lessonShell(title,body){shioriOff();pShow('mayoi');window.scrollTo({top:0});
+  $('pMayoi').innerHTML=`<div class="my lesson"><div class="mytop"><span><b lang="ja">道場</b> · ${esc(title)}</span></div>
+    <div class="mentor"><span class="mface" lang="ja">栞</span><div class="mtalk" id="lsTalk"></div></div><div id="lsBody">${body||''}</div></div>`}
+const lsSay=html=>{const t=$('lsTalk');if(t){t.innerHTML=html;kdAnim(t,[{opacity:0},{opacity:1}],{duration:250})}};
+function lessonTabi(done){
+  const t={day:25,toZ:1,keys:['arr','tr'],cons:{arr:{jp:'15:00までに群馬{ぐんま}に着{つ}きたい。'},tr:{jp:'乗{の}り換{か}えはしたくない。'}},cancel:3,
+    rows:[{i:0,n:'①',k:'新幹線{しんかんせん}',dep:720,arr:840,tr:0,price:9000},{i:1,n:'②',k:'特急{とっきゅう}',dep:660,arr:870,tr:1,price:7000},{i:2,n:'③',k:'普通{ふつう}列車{れっしゃ}',dep:600,arr:930,tr:0,price:5000},{i:3,n:'④',k:'特急{とっきゅう}',dep:750,arr:890,tr:0,price:8000}]};
+  const why=['','has a transfer','arrives 15:30, too late','doesn\'t run on the 25th (※)'];
+  lessonShell('Reading notices (情報検索)',`<div class="tq lessonq tabi" lang="ja">${richJa(`<span class="cond" data-c="day">あなたは25日{にち}に群馬{ぐんま}へ行{い}く。</span><span class="cond" data-c="arr">15:00までに群馬{ぐんま}に着{つ}きたい。</span><span class="cond" data-c="tr">乗{の}り換{か}えはしたくない。</span><span class="cond" data-c="cheap">できるだけ安{やす}く行{い}きたい。</span>どれに乗{の}ればいいか。`)}</div>
+    <div class="notice lessonq" lang="ja"><p class="nh">${rubyHtml(P('【東京{とうきょう} → 群馬{ぐんま}　交通{こうつう}のご案内{あんない}】'))}</p><table><thead><tr><th></th><th>${rubyHtml(P('種類{しゅるい}'))}</th><th>${rubyHtml(P('出発{しゅっぱつ}'))}</th><th>${rubyHtml(P('到着{とうちゃく}'))}</th><th>${rubyHtml(P('乗{の}り換{か}え'))}</th><th>${rubyHtml(P('料金{りょうきん}'))}</th></tr></thead>
+    <tbody>${t.rows.map(r=>`<tr data-row="${r.i}"><td>${r.n}</td><td>${rubyHtml(P(r.k))}</td><td>${fmtHM(r.dep)}</td><td>${fmtHM(r.arr)}</td><td>${r.tr?rubyHtml(P('あり')):rubyHtml(P('なし'))}</td><td>${r.price.toLocaleString()}${rubyHtml(P('円{えん}'))}</td></tr>`).join('')}</tbody></table>
+    <ul><li data-note="cancel">※ ${rubyHtml(P('④は25日{にち}は運休{うんきゅう}です。'))}</li><li data-note="stu">※ ${rubyHtml(P('学生{がくせい}は2割引{わりびき}になります。'))}</li></ul></div><div id="lsAct"></div>`);
+  const tapped=new Set();lessonTabi.s2=0;
+  lsSay(`<p>Hi, I'm Shiori. On the JLPT, notices like this are a speed test. The trick: <b>read the question first</b>, then scan. Tap each part of the question that's a condition (there are 4).</p>`);
+  $('pMayoi').querySelectorAll('.cond').forEach(c=>c.onclick=()=>{c.classList.add('shglow');tapped.add(c.dataset.c);sfx('dodge');
+    if(tapped.size>=4&&!lessonTabi.s2){lessonTabi.s2=1;step2()}});
+  const step2=()=>{lsSay(`<p>Those are your rules: the 25th, arrive by 15:00, no transfer, cheapest. Now <b>tap every row that breaks a rule</b>.</p>`);const struck=new Set();
+    $('pMayoi').querySelectorAll('[data-row]').forEach(tr=>tr.onclick=()=>{const i=+tr.dataset.row;
+      if(i===1||i===2){if(struck.has(i))return;struck.add(i);strikeRow(tr,why[i]);sfx('slash');
+        if(struck.size===2)step3()}
+      else lsSay(`<p>${i===0?'①':'④'} looks fine against the question... for now. Keep going: one more row breaks a rule.</p>`)})};
+  const step3=()=>{lessonTabi.s2=0;lsSay(`<p>Good. ① and ④ are left, and ④ is cheaper... but <b>always read the ※ notes</b>. Tap the note that matters for your trip.</p>`);
+    $('pMayoi').querySelectorAll('[data-row]').forEach(tr=>tr.onclick=null);
+    $('pMayoi').querySelectorAll('[data-note]').forEach(li=>li.onclick=()=>{if(li.dataset.note!=='cancel'){lsSay('<p>That one\'s about students. Does it change which train you can take? Look for one about the 25th.</p>');return}
+      li.classList.add('shglow');strikeRow($('pMayoi').querySelector('[data-row="3"]'),why[3]);sfx('slash');step4()})};
+  const step4=()=>{lsSay(`<p>There's the trap: ④ doesn't run on the 25th. So which do you ride?</p>`);
+    $('lsAct').innerHTML=`<div class="opts">${t.rows.map(r=>`<button type="button" data-lr="${r.i}">${r.n}</button>`).join('')}</div>`;
+    $('lsAct').querySelectorAll('[data-lr]').forEach(b=>b.onclick=()=>{if(b.dataset.lr!=='0'){b.classList.add('bad');lsSay('<p>Check the crossed-out rows. Only one is left standing.</p>');return}
+      b.classList.add('okb');sfx('unleash');$('pMayoi').querySelector('[data-row="0"]').classList.add('tpick');
+      lsSay(`<p><b>①.</b> That's the whole method: <b>conditions → scan → cross out → check ※ → cheapest</b>. If you get stuck on a real one, tap me and I'll walk you through it.</p>`);
+      $('lsAct').innerHTML=`<div class="row"><button type="button" class="go" id="lsDone" style="flex:1">Got it</button></div>`;$('lsDone').onclick=()=>{setTaught('tabi');done()}})};
+}
+function lessonSeal(done){
+  const ws=[['学生','がくせい','student'],['先生','せんせい','teacher'],['生まれる','うまれる','to be born'],['生きる','いきる','to live']];
+  lessonShell('Kanji readings (音読み・訓読み)',`<p class="sealk" lang="ja" style="text-align:center">生</p><div class="opts lessonq" lang="ja">${ws.map((w,k)=>`<button type="button" data-lw="${k}"><span style="font-size:20px">${rubyHtml(splitRuby(w[0],w[1]),true)}</span><small class="oen">${w[2]}</small></button>`).join('')}</div><div id="lsAct"></div>`);
+  lsSay(`<p>Seals test whether you know a kanji's voices. Most kanji have two kinds of reading: <b>音読み</b> (from Chinese, mostly used in kanji compounds) and <b>訓読み</b> (native Japanese, mostly used alone or with kana after it). Tap the two words where 生 is read <b lang="ja">せい</b>.</p>`);
+  const got=new Set();
+  $('pMayoi').querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>{const k=+b.dataset.lw;if(k>1){b.classList.add('bad');lsSay('<p>Here 生 has kana after it (生まれる, 生きる): that\'s the 訓読み. Look for 生 inside a kanji pair.</p>');return}
+    b.classList.add('okb');got.add(k);sfx('dodge');if(got.size===2)step2()});
+  const step2=()=>{lsSay(`<p>Right: in compounds like 学生 and 先生, it's the 音読み <b lang="ja">せい</b>. With kana after it, it's 訓読み (う・い). So how do you read <b lang="ja">生活</b> (daily life)?</p>`);
+    $('lsAct').innerHTML=`<div class="opts" lang="ja">${shuffle(['せいかつ','なまかつ','いきかつ','うまれかつ']).map(c=>`<button type="button" data-lc="${c}"><span style="font-size:18px">${c}</span></button>`).join('')}</div>`;
+    $('lsAct').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{if(b.dataset.lc!=='せいかつ'){b.classList.add('bad');lsSay('<p>生活 is a kanji compound, so think 音読み.</p>');return}
+      b.classList.add('okb');sfx('unleash');lsSay(`<p><b lang="ja">せいかつ</b>. When a seal stumps you, tap me: I'll show the kanji's readings and words you already know with it. Tap any word in a sign or note to collect it, too.</p>`);
+      $('lsAct').insertAdjacentHTML('beforeend',`<div class="row"><button type="button" class="go" id="lsDone" style="flex:1">Got it</button></div>`);$('lsDone').onclick=()=>{setTaught('seal');done()}})};
+}
+function lessonCraft(done){
+  lessonShell('The workbench (grammar crafting)',`<div class="anvil"><span lang="ja" class="mw">飲む</span><span class="plus">＋</span><span lang="ja" class="mw">～たい</span></div><div id="lsAct"></div>`);
+  lsSay(`<p>Every grammar recipe says what it <b>joins to</b>. <b lang="ja">～たい</b> (want to) joins to the <b>ます-stem</b>: the part before ます, like 飲みます → 飲み.</p><p>飲む is a godan verb ending in む. For the ます-stem, the last kana moves to the い-row: <span lang="ja">む → み</span>. So which is right?</p>`);
+  $('lsAct').innerHTML=`<div class="opts" lang="ja">${shuffle(['飲みたい','飲むたい','飲んたい','飲またい']).map(c=>`<button type="button" data-lc="${c}"><span style="font-size:19px">${c}</span></button>`).join('')}</div>`;
+  $('lsAct').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{if(b.dataset.lc!=='飲みたい'){b.classList.add('bad');lsSay('<p>Find the ます-stem first: 飲みます → 飲み. Then add たい.</p>');return}
+    b.classList.add('okb');sfx('slash');
+    lsSay(`<p><b lang="ja">飲みたい</b>. Step two tempers it: you pick which grammar fits a sentence, like the JLPT's fill-in questions.</p>`);
+    $('lsAct').innerHTML=`<p class="fillq" lang="ja">${rubyHtml(exParts('暑いから、冷たい水が飲み'))}<span class="blank">　？　</span>です。</p><div class="opts" lang="ja">${shuffle(['たい','ましょう','ません']).map(c=>`<button type="button" data-lf="${c}"><span style="font-size:18px">${c}</span></button>`).join('')}</div>`;
+    $('lsAct').querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{if(b.dataset.lf!=='たい'){b.classList.add('bad');lsSay('<p>Read to the end: the sentence finishes with です. Which one can go right before です?</p>');return}
+      b.classList.add('okb');sfx('unleash');
+      lsSay(`<p>That's crafting. Get both right on your own and you get gear. The word changes each time, so you learn the rule, not one sentence. When you're stuck I'll show the rule, then walk the word through it step by step (that turns it into practice).</p>`);
+      $('lsAct').insertAdjacentHTML('beforeend',`<div class="row"><button type="button" class="go" id="lsDone" style="flex:1">Got it</button></div>`);$('lsDone').onclick=()=>{setTaught('craft');done()}})});
+}
+function lessonNotes(done){
+  const grid=[['古{ふる}い木{き}','池{いけ}','橋{はし}'],['小屋{こや}','？','滝{たき}'],['墓{はか}','畑{はたけ}','鐘{かね}']];
+  lessonShell('Reading directions (方角)',`<div class="note-paper lessonq" lang="ja">${rubyHtml(P('池{いけ}の南{みなみ}にある部屋{へや}に、何{なに}かが隠{かく}されている。'))}</div>
+    <div class="lgrid">${grid.flat().map((c,k)=>`<button type="button" data-lg="${k}" lang="ja">${c==='？'?'？':rubyHtml(P(c))}</button>`).join('')}</div><p class="note" style="text-align:center">↑ 北 (きた) north</p><div id="lsAct"></div>`);
+  lsSay(`<p>Notes in the forest give directions in Japanese. <b lang="ja">北</b> north, <b lang="ja">南</b> south, <b lang="ja">東</b> east, <b lang="ja">西</b> west. <span lang="ja">AのBにある</span> = "to the B of A". Tap the room this note means.</p>`);
+  $('pMayoi').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{if(b.dataset.lg!=='4'){b.classList.add('bad');lsSay('<p>Find 池 (the pond) first. 南 is south: the room just below it.</p>');return}
+    b.classList.add('okb');sfx('unleash');lsSay(`<p>Right: south of the pond. In the forest, go there and search the room. If a note stumps you, tap me and I'll light up the landmarks.</p>`);
+    $('lsAct').innerHTML=`<div class="row"><button type="button" class="go" id="lsDone" style="flex:1">Got it</button></div>`;$('lsDone').onclick=()=>{setTaught('notes');done()}});
 }
 
 window.yomuMap=()=>({MY,G:myGen(),adj:myAdj}); // for testing
@@ -3014,23 +3290,6 @@ function mySealKanji(e){
   const pool=vocabPool().filter(x=>x.r&&x.m),cnt={};for(const x of pool)for(const ch of new Set([...x.w].filter(c=>KJ.test(c)&&KRD[c])))cnt[ch]=(cnt[ch]||0)+1;
   const used=Object.values(MY.sealK);const cands=Object.keys(cnt).filter(k=>cnt[k]>=2&&!used.includes(k));
   const k=cands.length?cands[Math.floor(Math.random()*cands.length)]:(Object.keys(cnt)[0]||'言');MY.sealK[e]=k;saveMY();return k;
-}
-function mySeal(e,to){
-  const K=mySealKanji(e),pool=vocabPool().filter(x=>x.r&&x.m),with_=shuffle(pool.filter(x=>x.w.includes(K)));
-  const qs=[];if(with_[0])qs.push(kdQuestionFor(with_[0],'reading'));if(with_[1])qs.push(kdQuestionFor(with_[1],'meaning'));const x3=with_[2]||with_[0];if(x3)qs.push(kdQuestionFor(x3,isKanjiWord(x3.w)&&orthoChoices(x3)?'form':'reading'));
-  let i=0,right=0;
-  const ask=()=>{const q=qs[i];
-    $('myRoom').innerHTML=`<div class="sealbox"><p class="sealk" lang="ja">${esc(K)}</p><p class="note">A seal of ${esc(K)} bars the way. Answer 2 of ${qs.length} to break it. (${i+1} of ${qs.length})</p>
-      <p class="note">${esc(q.hint)}</p><p class="kdprompt" lang="${q.en?'en':'ja'}" style="color:var(--ink)">${esc(q.prompt)}</p>
-      <div class="opts" lang="${q.chEn?'en':'ja'}">${q.choices.map((c,k)=>`<button type="button" data-sq="${k}"><span style="font-size:17px">${esc(c)}</span></button>`).join('')}</div></div>`;
-    $('myRoom').querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{const ok=q.choices[+b.dataset.sq]===q.answer;grade(q.x.jp,ok,q.x.r);if(ok)right++;
-      $('myRoom').querySelectorAll('[data-sq]').forEach(x=>{x.disabled=true;if(q.choices[+x.dataset.sq]===q.answer)x.classList.add('okb')});if(!ok)b.classList.add('bad');
-      setTimeout(()=>{i++;if(i<qs.length&&right<2&&right+(qs.length-i)>=2)ask();else done()},ok?450:1200)});
-  };
-  const done=()=>{if(right>=Math.min(2,qs.length)){MY.sealsBroken.push(e);saveMY();emit('seal');sfx('unleash');kdFloat&&0;myWalk(to);setTimeout(()=>{const p=$('pMayoi').querySelector('.mymsg');},0);toast(`The seal of ${K} breaks.`,'big')}
-    else{MY.hp=Math.max(1,MY.hp-10);saveMY();sfx('hurt');myRender(`The seal of ${K} holds and burns you: −10 HP. Learn its words and come back.`)}};
-  if(!qs.length){MY.sealsBroken.push(e);saveMY();myWalk(to);return}
-  sfx('windup');ask();
 }
 // ----- fights (Kotodama with your HP and Netsuke) -----
 function myFight(boss){
