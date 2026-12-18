@@ -151,7 +151,7 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
 <body>
 <div class="wrap">
 <header>
-  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.8</small></div>
+  <div class="brand"><span class="stamp" aria-hidden="true">読</span>Yomu <small id="verTag">v5.9</small></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabRead" aria-selected="true">Read</button>
     <button role="tab" id="tabWatch" aria-selected="false">Watch</button>
@@ -361,13 +361,13 @@ pre.log{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:0}
   <h3>Mic log</h3><pre id="micLog" class="log">Nothing yet.</pre>
   <h3>Updates</h3>
   <div class="row" style="margin-top:4px"><button id="updBtn" type="button">Check for update</button></div>
-  <p id="updNote" class="note">You're on Yomu v5.8.</p>
+  <p id="updNote" class="note">You're on Yomu v5.9.</p>
 </section>
 </div>
 
 <script>
 {
-const VERSION='5.8';
+const VERSION='5.9';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hasKanji=s=>/[㐀-鿿豈-﫿々]/.test(s);
@@ -857,7 +857,7 @@ function startGame(kind){
   pShow('game');$('gName').textContent=GAMES[kind].name;$('gResult').innerHTML='';$('gOpts').innerHTML='';setS('gStatus','');
   $('gTimer').classList.toggle('hide',kind!=='speed');$('gProgWrap').classList.toggle('hide',kind==='speed');
   $('gCheat').innerHTML='<p>Say it instead of tapping</p><div>'+'<span><b lang="ja">取り消し</b> undo</span><span><b lang="ja">全部消して</b> clear</span>'+(kind==='speed'?'<span><b lang="ja">ネクスト</b> skip (breaks streak)</span><span><b lang="ja">答え</b> show it (breaks streak)</span>':
-    (kind==='gram'?'<span><b lang="ja">以上</b> check my sentence</span><span><b lang="ja">ヒント</b> show an example (half points)</span>':kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (half points)</span>':kind==='vocab'?'<span><b lang="ja">ヒント</b> first sound (half points)</span><span><b lang="ja">ヒント</b> again: 4 choices (¼ points)</span>':'<span><b lang="ja">ヒント</b> show furigana (half points)</span>')+'<span>No undo or clear: +50 bonus</span>'+(kind==='vocab'||kind==='gram'?'<span><b lang="ja">答え</b> show it (costs a life)</span><span><b lang="ja">ネクスト</b> skip (costs a life) / next</span>':'<span><b lang="ja">答え</b> show the answer (ends the run)</span><span><b lang="ja">ネクスト</b> skip (ends the run) / next</span>'))+'</div>';
+    (kind==='gram'?'<span><b lang="ja">以上</b> check my sentence</span><span><b lang="ja">ヒント</b> show an example (50 pts, no streak)</span>':kind==='listen'?'<span><b lang="ja">リピート</b> hear it again</span><span><b lang="ja">ヒント</b> show the line (50 pts, no streak)</span>':kind==='vocab'?'<span><b lang="ja">ヒント</b> first sound (50 pts, no streak)</span><span><b lang="ja">ヒント</b> again: 4 choices (25 pts)</span>':'<span><b lang="ja">ヒント</b> show furigana (50 pts, no streak)</span>')+'<span>No undo or clear: +50 bonus</span>'+(kind==='vocab'||kind==='gram'?'<span><b lang="ja">答え</b> show it (costs a life)</span><span><b lang="ja">ネクスト</b> skip (costs a life) / next</span>':'<span><b lang="ja">答え</b> show the answer (ends the run)</span><span><b lang="ja">ネクスト</b> skip (ends the run) / next</span>'))+'</div>';
   $('gHint').classList.toggle('hide',kind==='speed');
   scoreUI();
   nextG();
@@ -977,19 +977,19 @@ function hintG(){
   if(!G||G.state!=='q'||G.kind==='speed'||G.intro)return;
   if(G.kind==='gram'){if(G.hint||!G.compose)return;G.hint=true;$('gHint').disabled=true;const x=G.cur.x;
     $('gEx').innerHTML=x.ex&&x.ex.parts?`<p class="note" style="margin:8px 0 0">Where you saw it:</p><p lang="ja" style="font-size:18px;line-height:2;margin:0">${rubyHtml(x.ex.parts)}</p><p style="margin:0;font-size:14px;color:var(--mute)">${esc(x.ex.en)}</p>`:'';
-    setS('gStatus','Hint used: this one is worth half.');return}
+    setS('gStatus','Hint used: 50 points, no streak or life progress.');return}
   if(G.kind==='vocab'){
     const x=G.cur.x;
-    if(!G.hint){G.hint=true;const r=[...(x.r||x.w)];$('gV').textContent=r[0]+'＿'.repeat(Math.max(1,r.length-1));setS('gStatus','Hint: worth half. ヒント again for 4 choices.');return}
+    if(!G.hint){G.hint=true;const r=[...(x.r||x.w)];$('gV').textContent=r[0]+'＿'.repeat(Math.max(1,r.length-1));setS('gStatus','Hint used: 50 points, no streak or life progress. ヒント again for 4 choices.');return}
     if(G.hint2)return;G.hint2=true;$('gHint').disabled=true;
     const dec=shuffle(G.all.filter(y=>y.w!==x.w&&(y.r||y.w)!==(x.r||x.w))).slice(0,3).map(y=>({jp:y.w,parts:y.parts,ans:false,n1:normJ(y.w),n2:normJ(y.r||y.w),alts:altsOf(y.parts,y.w)}));
     if(dec.length<3)for(const j of shuffle(JW.filter(j=>j.l===x.l&&j.w!==x.w)).slice(0,3-dec.length))dec.push({jp:j.w,parts:[{t:j.w,r:j.r}],ans:false,n1:normJ(j.w),n2:normJ(j.r||j.w),alts:altsOf([{t:j.w,r:j.r}],j.w)});
-    G.opts=shuffle([G.opts.find(o=>o.ans),...dec]);G.vshow=true;G.lastText=null;renderOpts();setS('gStatus','Say one of these. Worth a quarter now.');return;
+    G.opts=shuffle([G.opts.find(o=>o.ans),...dec]);G.vshow=true;G.lastText=null;renderOpts();setS('gStatus','Say one of these. 25 points, no streak or life progress.');return;
   }
   if(G.hint)return;G.hint=true;$('gHint').disabled=true;
   if(G.kind==='listen'){const L=lq[G.cur.x.jp];$('gQ').innerHTML=`<p class="qline" lang="ja">${rubyHtml(L.parts)}</p>`}
   else renderOpts();
-  setS('gStatus','Hint used: this one is worth half.');
+  setS('gStatus','Hint used: 50 points, no streak or life progress.');
 }
 // An answer only goes through when what you said matches one option completely, then you pause.
 // Each piece of the line can be said in kanji or kana (王都 or おうと), and 1 counts as 一.
@@ -1089,16 +1089,19 @@ function answerG(i,shown){
   if(G.fixing){ // said the corrected grammar sentence
     G.fixing=false;$('gResult').insertAdjacentHTML('beforeend','<div class="verdict ok" style="margin-top:8px">✓ Got it</div>');
     $('gNext').textContent='Next';$('gNext').classList.remove('hide');setS('gStatus','');const g=G;G.auto=setTimeout(()=>{if(G===g&&g.state==='a')nextG()},1500);return}
-  grade(x.jp,ok,G.kind==='vocab'?x.r:undefined);
+  // a hint is neutral: fewer points, no streak, no step toward a life, and the word/line doesn't move up (it comes back soon)
+  const hinted=ok&&(G.hint||G.hint2);
+  if(!hinted)grade(x.jp,ok,G.kind==='vocab'?x.r:undefined);
+  if(hinted&&G.kind!=='speed')G.queue.splice(Math.min(5,G.queue.length),0,{x,retried:true}); // try it again from memory in a few
   let pts=0;
   let lifeNote='';
   if(G.kind==='vocab'||G.kind==='gram'){
-    if(ok){G.regen++;if(G.regen>=VOCAB_REGEN&&G.lives<VOCAB_LIVES){G.lives++;G.regen=0;lifeNote=' · +1 life ♥'}}
-    else{G.lives--;G.regen=0;
+    if(ok&&!hinted){G.regen++;if(G.regen>=VOCAB_REGEN&&G.lives<VOCAB_LIVES){G.lives++;G.regen=0;lifeNote=' · +1 life ♥'}}
+    else if(!ok){G.lives--;G.regen=0;
       // a missed word comes back 3 questions later, while it's still fresh
       if(G.lives>0)G.queue.splice(Math.min(3,G.queue.length),0,{x,retried:true});}
   }
-  if(ok){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):Math.round((G.used?100:150)/(G.hint2?4:G.hint?2:1));G.score+=pts}
+  if(ok){if(!hinted){G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak)}G.correct++;pts=G.kind==='speed'?100*(G.streak>=6?3:G.streak>=3?2:1):hinted?(G.hint2?25:50):(G.used?100:150);G.score+=pts}
   else{G.streak=0;if(!G.missed.some(m=>m.jp===x.jp))G.missed.push(x);if(G.kind!=='speed'&&!((G.kind==='vocab'||G.kind==='gram')&&G.lives>0))G.over=true}
   G.done++;scoreUI();
   $('gOpts').querySelectorAll('[data-o]').forEach((b,j)=>{b.classList.remove('hot');if(G.opts[j].ans)b.classList.add('okb');else if(j===i)b.classList.add('bad')});
@@ -1444,7 +1447,7 @@ function renderKanji(msg){
     ${M.kchoices?`<div class="opts" lang="ja">${M.kchoices.map((c,i)=>`<button type="button" data-kc="${i}" class="${M.kdone?(c===x.r?'okb':(M.kpick===i?'bad':'')):''}"${M.kdone?' disabled':''}><span style="font-size:20px">${esc(c)}</span></button>`).join('')}</div>`
       :M.kdone?'':`<form id="kForm" class="enrow" autocomplete="off"><input id="kIn" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="よみかた" aria-label="Reading in kana" style="font-size:22px;text-align:center"><button type="submit">Check</button></form>`}
     <p class="status" role="status" id="mStatus">${msg||''}</p>
-    <div class="row">${M.kdone?`<button type="button" class="go" id="kNext" style="flex:1">Next</button>`:M.kchoices?'':`<button type="button" id="kChoices" style="flex:1">Show choices (half points)</button>`}<button type="button" id="mQuit">End game</button></div>`;
+    <div class="row">${M.kdone?`<button type="button" class="go" id="kNext" style="flex:1">Next</button>`:M.kchoices?'':`<button type="button" id="kChoices" style="flex:1">Show choices (50 pts, no streak)</button>`}<button type="button" id="mQuit">End game</button></div>`;
   if($('kForm')){const inp=$('kIn');$('kForm').onsubmit=ev=>{ev.preventDefault();kanjiCheck(inp.value)};
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.stopPropagation()});setTimeout(()=>{try{inp.focus()}catch(e){}},50)}
   if($('kChoices'))$('kChoices').onclick=()=>{if(M.kdone)return;M.kchoices=shuffle([x.r,...nearMisses(x.r,3)]);while(M.kchoices.length<4){const pool2=shuffle(M.all).filter(y=>y.r&&!M.kchoices.includes(y.r));const o=pool2.find(y=>y.r.length===x.r.length)||pool2[0];if(!o)break;M.kchoices.push(o.r)}M.kchoices=shuffle(M.kchoices);renderKanji()};
@@ -1463,8 +1466,9 @@ function kanjiCheck(v){
 function kanjiAnswer(ok,choice){
   const x=M.kset[M.ki];if(M.kdone)return;M.kdone=true;clearInterval(M.kclk);let msg;
   const left=Math.max(0,M.kEnd-Date.now()),fast=Math.round(100*left/(KANJI_SECS*1000)); // speed bonus: up to +100
-  if(ok){grade(x.jp,true,x.r);M.right++;M.streak++;const pts=Math.round((150+Math.min(M.streak,10)*10+fast)/(choice?2:1));M.score+=pts;
-    msg=`✓ ${choice?'Right':'Right, from memory'} in ${((KANJI_SECS*1000-left)/1000).toFixed(1)}s · +${pts}`;if(++M.regen>=VOCAB_REGEN&&M.lives<VOCAB_LIVES){M.lives++;M.regen=0;msg+=' · +1 life ♥'}}
+  if(ok&&choice){M.right++;M.score+=50;msg='✓ Right, with choices · +50 (no streak or life progress)'}
+  else if(ok){grade(x.jp,true,x.r);M.right++;M.streak++;const pts=150+Math.min(M.streak,10)*10+fast;M.score+=pts;
+    msg=`✓ Right, from memory in ${((KANJI_SECS*1000-left)/1000).toFixed(1)}s · +${pts}`;if(++M.regen>=VOCAB_REGEN&&M.lives<VOCAB_LIVES){M.lives++;M.regen=0;msg+=' · +1 life ♥'}}
   else{grade(x.jp,false);M.lives--;M.regen=0;M.streak=0;if(!M.missed.some(m=>m.w===x.w))M.missed.push(x);
     msg=`✗ ${M.kTimedOut?'Time\'s up. ':''}It's ${x.r}${!choice&&M.typed&&!M.kTimedOut?` (you typed ${M.typed})`:''}.`;M.queue.splice(Math.min(6,M.queue.length),0,x)}
   renderKanji(msg);
@@ -1611,14 +1615,15 @@ function renderTest(msg){
   $('pMatch').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{if(!M.tdone){M.tpick=+b.dataset.tc;testAnswer(M.tpick)}});
   if($('tNext'))$('tNext').onclick=testNext;
   if($('tReplay'))$('tReplay').onclick=()=>speakListen(t);
-  if($('tShow'))$('tShow').onclick=()=>{M.tshow=true;M.thalf=true;renderTest('Text shown: half points.')};
+  if($('tShow'))$('tShow').onclick=()=>{M.tshow=true;M.thalf=true;renderTest('Text shown: this one is worth 50, with no streak or life progress.')};
   $('mQuit').onclick=matchEnd;
 }
 function testAnswer(i){
   const t=M.tset[M.ti];if(M.tdone)return;M.tdone=true;clearInterval(M.kclk);try{speechSynthesis.cancel()}catch(e){}
   const ok=i===t.answer;let msg;
-  if(ok){M.right++;M.streak++;if(t.x)grade(t.x.jp,true,t.x.r);
-    const left=M.tsecs?Math.max(0,M.kEnd-Date.now())/(M.tsecs*1000):0,pts=Math.round((150+Math.min(M.streak,10)*10+100*left)/(M.thalf?2:1));M.score+=pts;
+  if(ok&&M.thalf){M.right++;M.score+=50;msg='✓ Right, with the text shown · +50 (no streak or life progress)'}
+  else if(ok){M.right++;M.streak++;if(t.x)grade(t.x.jp,true,t.x.r);
+    const left=M.tsecs?Math.max(0,M.kEnd-Date.now())/(M.tsecs*1000):0,pts=Math.round(150+Math.min(M.streak,10)*10+100*left);M.score+=pts;
     msg=`✓ Right · +${pts}`;if(++M.regen>=VOCAB_REGEN&&M.lives<VOCAB_LIVES){M.lives++;M.regen=0;msg+=' · +1 life ♥'}}
   else{M.lives--;M.regen=0;M.streak=0;if(t.x){grade(t.x.jp,false);if(!M.missed.some(m=>m.w===t.x.w))M.missed.push(t.x)}
     msg=`✗ ${M.tTimedOut?'Time\'s up. ':''}The answer is ${t.answer+1}.`}
